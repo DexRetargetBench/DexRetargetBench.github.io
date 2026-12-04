@@ -777,57 +777,16 @@ h2 {
 }
 
 .people {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-  margin: 28px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 36px;
+  margin: 24px 0 0;
   padding: 0;
   list-style: none;
+  font: 500 1.25rem/1.3 var(--serif);
 }
-
-.person {
-  display: flex;
-  align-items: center;
-  height: 100%;
-  padding: 18px 20px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
+.people a {
   color: var(--ink);
-  text-decoration: none;
-  transition: border-color 0.15s ease, transform 0.15s ease;
-}
-.person:hover,
-.person:focus-visible {
-  border-color: var(--line-strong);
-  transform: translateY(-1px);
-}
-
-.person-text {
-  display: grid;
-  gap: 4px;
-  min-width: 0;
-}
-
-.person-name {
-  font: 560 1.125rem/1.2 var(--serif);
-  letter-spacing: -0.01em;
-}
-
-.person-link {
-  overflow: hidden;
-  font: 400 0.75rem/1.4 var(--mono);
-  color: var(--muted);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.person:hover .person-link,
-.person:focus-visible .person-link {
-  color: var(--ink);
-}
-
-.arrow-ne {
-  margin-left: 4px;
 }
 
 /* ---------- Task viewer ---------- */
@@ -911,9 +870,6 @@ h2 {
   .grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .people {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 @media (max-width: 640px) {
@@ -951,9 +907,6 @@ h2 {
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .people {
-    grid-template-columns: 1fr;
-  }
   .clock {
     min-width: 0;
   }
@@ -962,8 +915,5 @@ h2 {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-  .person {
-    transition: none;
   }
 }
