@@ -8,14 +8,13 @@
       name="description"
       content="DexRetargetBench is a benchmark for physical human-to-robot retargeting of dexterous hand–object interaction: 50 tasks from five human demonstration datasets, scored in simulation."
     />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light" />
     <script>
-      // Set the theme before first paint: saved choice first, then the system setting.
+      // Set the theme before first paint: the visitor's saved choice, otherwise light.
       (function () {
         var saved = null;
         try { saved = localStorage.getItem("drb-theme"); } catch (e) {}
-        var dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        document.documentElement.dataset.theme = saved === "dark" ? "dark" : "light";
       })();
     </script>
     <link rel="preload" href="assets/fonts/source-serif-4-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin />
