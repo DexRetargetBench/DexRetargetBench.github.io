@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DexRetargetBench: physical human-to-robot retargeting of dexterous hand–object interaction</title>
+    <meta
+      name="description"
+      content="DexRetargetBench is a benchmark for physical human-to-robot retargeting of dexterous hand–object interaction: 50 tasks from five human demonstration datasets, scored in simulation."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // Set the theme before first paint: saved choice first, then the system setting.
+      (function () {
+        var saved = null;
+        try { saved = localStorage.getItem("drb-theme"); } catch (e) {}
+        var dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+      })();
+    </script>
+    <link rel="preload" href="assets/fonts/source-serif-4-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fonts/ibm-plex-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="assets/css/style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#compare">Skip to content</a>
+
+    <header class="nav">
+      <div class="wrap nav-row">
+        <a class="wordmark" href="#top">DexRetargetBench</a>
+        <nav class="nav-links" aria-label="Sections">
+          <a href="#compare">Overview</a>
+          <a href="#tasks">Tasks</a>
+        </nav>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark background">
+          <svg class="icon-sun" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+            <circle cx="10" cy="10" r="3.4" />
+            <path d="M10 1.8v2.4M10 15.8v2.4M1.8 10h2.4M15.8 10h2.4M4.2 4.2l1.7 1.7M14.1 14.1l1.7 1.7M4.2 15.8l1.7-1.7M14.1 5.9l1.7-1.7" />
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+            <path d="M16.6 12.2A7 7 0 0 1 7.8 3.4a7 7 0 1 0 8.8 8.8Z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero wrap">
+        <div class="hero-title">
+          <h1>DexRetargetBench</h1>
+          <p class="subtitle">A benchmark for physical human&#8209;to&#8209;robot retargeting of dexterous hand–object interaction</p>
+          <ul class="affiliations" aria-label="Affiliations">
+            <li><img src="assets/img/logos/berkeley.svg" alt="University of California, Berkeley" width="76" height="76" /></li>
+            <li><img src="assets/img/logos/stanford.svg" alt="Stanford University" width="76" height="76" /></li>
+            <li><img src="assets/img/logos/tsinghua.svg" alt="Tsinghua University" width="76" height="76" /></li>
+          </ul>
+          <ul class="links">
+            <li>
+              <a class="link-btn" href="https://github.com/DexRetargetBench/h2r-bench" rel="noopener">
+                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                  <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
+                </svg>
+                Code
+              </a>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="compare wrap" id="compare" aria-labelledby="compare-title">
+        <h2 class="visually-hidden" id="compare-title">Human demonstration and robot rollout</h2>
+        <p class="lede">
+          Given a human hand–object demonstration, a method must drive a simulated robot hand so that the object
+          follows the demonstrated motion.
+        </p>
+
+        <div class="stage">
+          <div
+            class="carousel"
+            id="compare-carousel"
+            role="group"
+            aria-roledescription="carousel"
+            aria-label="Human demonstration and robot rollout, five examples"
+          >
+            <button class="arrow prev" id="compare-prev" type="button" aria-label="Previous example">
+              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg>
+            </button>
+            <div class="slides" id="compare-slides"></div>
+            <button class="arrow next" id="compare-next" type="button" aria-label="Next example">
+              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
+            </button>
+          </div>
+
+          <div class="transport">
+            <button class="play" id="compare-play" type="button" aria-label="Play both">
+              <svg class="icon-play" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" /></svg>
+              <svg class="icon-pause" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" /></svg>
+            </button>
+            <input class="scrub" id="compare-scrub" type="range" min="0" max="1000" value="0" step="1" aria-label="Position in the demonstration" />
+            <output class="clock" id="compare-clock" for="compare-scrub"></output>
+          </div>
+        </div>
+
+        <div class="stage-foot">
+          <p class="caption" id="compare-caption"></p>
+          <div class="pager" id="compare-pager"></div>
+        </div>
+      </section>
+
+      <section class="tasks wrap" id="tasks" aria-labelledby="tasks-title">
+        <div class="section-head">
+          <h2 id="tasks-title">Tasks</h2>
+          <p>Fifty human demonstrations, ten from each dataset. Each one is a task.</p>
+        </div>
+
+        <div class="filters">
+          <div class="chips" id="task-filters" role="group" aria-label="Filter by interaction attribute"></div>
+          <p class="count" id="task-count" aria-live="polite"></p>
+        </div>
+
+        <div id="task-groups"></div>
+        <p class="empty" id="task-empty" hidden>No task has all of the selected attributes.</p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer-row">
+        <span>DexRetargetBench</span>
+        <span>
+          Demonstrations from
+          <span id="footer-sources"></span>.
+        </span>
+      </div>
+    </footer>
+
+    <dialog class="viewer" id="viewer" aria-labelledby="viewer-id">
+      <div class="viewer-body">
+        <div class="frame" id="viewer-frame"></div>
+        <div class="viewer-meta">
+          <div class="viewer-text">
+            <span class="viewer-dataset" id="viewer-dataset"></span>
+            <code id="viewer-id"></code>
+          </div>
+          <div class="viewer-tags" id="viewer-tags"></div>
+          <div class="viewer-nav">
+            <button type="button" id="viewer-prev" aria-label="Previous task">
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg>
+            </button>
+            <span class="viewer-pos" id="viewer-pos"></span>
+            <button type="button" id="viewer-next" aria-label="Next task">
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
+            </button>
+            <button type="button" id="viewer-close" aria-label="Close">
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" /></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <script src="assets/js/tasks.js"></script>
+    <script src="assets/js/media.js"></script>
+    <script src="assets/js/main.js"></script>
+  </body>
+</html>
