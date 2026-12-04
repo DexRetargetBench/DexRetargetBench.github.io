@@ -788,7 +788,6 @@ h2 {
 .person {
   display: flex;
   align-items: center;
-  gap: 16px;
   height: 100%;
   padding: 18px 20px;
   border: 1px solid var(--line);
@@ -802,20 +801,6 @@ h2 {
 .person:focus-visible {
   border-color: var(--line-strong);
   transform: translateY(-1px);
-}
-
-.monogram {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border: 1px solid var(--line-strong);
-  border-radius: 50%;
-  background: var(--bg);
-  font: 500 1.0625rem/1 var(--serif);
-  letter-spacing: 0.02em;
-  color: var(--ink);
 }
 
 .person-text {
