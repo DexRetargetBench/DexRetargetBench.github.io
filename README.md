@@ -15,9 +15,11 @@ python3 -m http.server 8000   # then open http://localhost:8000
 | `index.html` | Page structure and the few lines of fixed text |
 | `assets/css/style.css` | Styles; the light and dark palettes are the two token blocks at the top |
 | `assets/js/tasks.js` | Datasets, the 50 tasks (id, attributes, duration) and the media switches |
-| `assets/js/main.js` | Theme toggle, human/robot comparison, task gallery and viewer |
+| `assets/js/leaderboard.js` | Leaderboard data: one comparison group per table, its entries and their results |
+| `assets/js/main.js` | Theme toggle, human/robot comparison, leaderboard, task gallery and viewer |
 | `assets/js/media.js` | Generated list of the clips present in `assets/media/` |
 | `tools/sync_media.py` | Copies rendered clips into `assets/media/` and regenerates `media.js` |
+| `tools/sync_leaderboard.py` | Rewrites `leaderboard.js` from `h2r-bench export-leaderboard` files; method names, links and who evaluated them are in `tools/leaderboard.json` |
 | `assets/img/logos/` | Affiliation seals shown under the title (UC Berkeley, Tsinghua, Stanford) |
 | `assets/fonts/` | Self-hosted Source Serif 4, IBM Plex Sans and IBM Plex Mono (SIL OFL 1.1) |
 

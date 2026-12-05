@@ -322,6 +322,206 @@
   showExample(0);
   requestAnimationFrame(tick);
 
+  /* ---------- Leaderboard ---------- */
+
+  // Columns per metric group. field matches the bench's summary fields (reporting.METRIC_GROUPS);
+  // better is "up" or "down"; a context metric has no direction and is not sortable.
+  const BOARD_TABS = [
+    {
+      key: "tracking",
+      name: "Tracking accuracy",
+      columns: [
+        { field: "success_rate_pct", name: "SR", unit: "%", better: "up", digits: 1 },
+        { field: "add_auc_10_all_pct", name: "AUC10-All", unit: "%", better: "up", digits: 1 },
+        { field: "add_auc_10_success_pct", name: "AUC10-SR", unit: "%", better: "up", digits: 1 },
+        { field: "surface_position_error_cm", name: "Surface position", unit: "cm", better: "down", digits: 2 },
+        { field: "surface_velocity_error_m_s", name: "Surface velocity", unit: "m/s", better: "down", digits: 3 },
+        { field: "object_orientation_error_deg", name: "Orientation", unit: "°", better: "down", digits: 1 },
+        { field: "articulation_joint_error_deg", name: "Articulation", unit: "°", better: "down", digits: 1 },
+      ],
+    },
+    {
+      key: "action",
+      name: "Action quality",
+      columns: [
+        { field: "hand_keypoint_acceleration_m_s2", name: "Keypoint accel.", unit: "m/s²", better: "down", digits: 2 },
+        { field: "hand_keypoint_jerk_m_s3", name: "Keypoint jerk", unit: "m/s³", better: "down", digits: 1 },
+        { field: "wrist_translation_jerk_m_s3", name: "Wrist transl. jerk", unit: "m/s³", better: "down", digits: 1 },
+        { field: "wrist_rotation_jerk_rad_s3", name: "Wrist rot. jerk", unit: "rad/s³", better: "down", digits: 1 },
+        { field: "finger_joint_jerk_rad_s3", name: "Finger jerk", unit: "rad/s³", better: "down", digits: 1 },
+        { field: "contact_chattering_rate_200ms", name: "CCR", unit: "1/(finger·s)", better: "down", digits: 3 },
+        { field: "contact_force_fluctuation_per_s", name: "Force fluct.", unit: "1/s", better: "down", digits: 2 },
+        { field: "contact_coverage_pct", name: "Coverage", unit: "%", digits: 1,
+          hint: "Context, not ranked: share of the task with a finger on the object. Read CCR with it." },
+        { field: "grip_force_to_weight", name: "Grip force", unit: "× weight", digits: 2,
+          hint: "Context, not ranked: summed finger force over object weight. Read force fluctuation with it." },
+      ],
+    },
+    {
+      key: "efficiency",
+      name: "Efficiency",
+      columns: [
+        { field: "synthesis_time_ratio", name: "Processing time", unit: "× demo", better: "down", digits: 1,
+          hint: "Build time (preparation and training) per second of demonstration, reported by the authors." },
+        { field: "hardware", name: "Hardware", text: true },
+        { field: "training_seed", name: "Training seed", text: true },
+      ],
+    },
+  ];
+
+  const L = window.DRB_LEADERBOARD;
+  const SUBMIT_URL = "https://github.com/DexRetargetBench/h2r-bench/blob/main/docs/evaluation/leaderboard.md";
+  const ISSUES_URL = "https://github.com/DexRetargetBench/h2r-bench/issues";
+  const board = {
+    table: $("#board"),
+    group: L.groups[0],
+    tab: BOARD_TABS[0],
+    dataset: "all",
+    sort: { field: "success_rate_pct", better: "up", desc: true },
+  };
+  const allColumns = BOARD_TABS.flatMap((tab) => tab.columns);
+
+  function metricValue(entry, field) {
+    if (field === "hardware" || field === "training_seed") return entry[field] ?? null;
+    return entry.results?.[board.dataset]?.[field] ?? null;
+  }
+
+  function sortedEntries() {
+    const { field, desc } = board.sort;
+    const mean = (entry) => metricValue(entry, field)?.mean;
+    return [...board.group.entries].sort((a, b) => {
+      const x = mean(a);
+      const y = mean(b);
+      if (x == null || y == null) return (x == null) - (y == null); // missing values last
+      return desc ? y - x : x - y;
+    });
+  }
+
+  function methodCell(entry) {
+    const name = entry.links?.paper
+      ? el("a", { href: entry.links.paper, rel: "noopener", text: entry.name })
+      : el("span", { text: entry.name });
+    const bench = entry.evaluated_by === "bench";
+    const badge = el("span", {
+      class: bench ? "badge" : "badge self",
+      text: bench ? "Bench-evaluated" : "Self-evaluated",
+      title: bench
+        ? `Re-run by the maintainers with the submitted controller${entry.evaluated ? `, ${entry.evaluated}` : ""}`
+        : `Run by the authors${entry.evaluated ? ` (${entry.evaluated})` : ""}; controller submitted, awaiting the bench re-run`,
+    });
+    const meta = el("div", { class: "method-meta" }, badge);
+    if (entry.kind) meta.append(el("span", { text: entry.kind }));
+    if (entry.links?.code) meta.append(el("a", { href: entry.links.code, rel: "noopener", text: "Code" }));
+    return el("th", { scope: "row", class: "method" }, el("div", { class: "method-name" }, name), meta);
+  }
+
+  function valueCell(entry, column) {
+    const value = metricValue(entry, column.field);
+    if (column.text) return el("td", { class: "text", text: value == null ? "—" : String(value) });
+    if (value?.mean == null) {
+      return el("td", { class: "none", text: "—", title: value?.note || "No value for this set" });
+    }
+    const cell = el("td", {}, value.mean.toFixed(column.digits));
+    if (value.sd != null) cell.append(el("span", { class: "sd", text: ` ± ${value.sd.toFixed(column.digits)}` }));
+    if (!column.better) cell.classList.add("context");
+    return cell;
+  }
+
+  function headCell(column) {
+    const label = [
+      el("span", { class: "col-name", text: column.name }),
+      column.unit ? el("span", { class: "col-unit", text: column.unit }) : "",
+    ];
+    if (!column.better) {
+      return el("th", { scope: "col", class: column.text ? "text" : "context", title: column.hint || null }, ...label);
+    }
+    const active = board.sort.field === column.field;
+    const button = el(
+      "button",
+      { type: "button", title: column.hint || `Sort by ${column.name}` },
+      ...label,
+      el("span", { class: "col-dir", text: column.better === "up" ? "↑" : "↓", "aria-hidden": "true" })
+    );
+    button.addEventListener("click", () => {
+      // First click puts the best values on top; a second click reverses.
+      const desc = active ? !board.sort.desc : column.better === "up";
+      board.sort = { field: column.field, better: column.better, desc };
+      renderBoard();
+    });
+    const sortState = active ? (board.sort.desc ? "descending" : "ascending") : null;
+    return el("th", { scope: "col", class: active ? "sorted" : null, "aria-sort": sortState }, button);
+  }
+
+  function renderBoard() {
+    const columns = board.tab.columns;
+    board.table.tHead.replaceChildren(
+      el("tr", {}, el("th", { scope: "col", class: "method" }, "Method"), ...columns.map(headCell))
+    );
+    const entries = sortedEntries();
+    const rows = entries.map((entry) =>
+      el("tr", {}, methodCell(entry), ...columns.map((column) => valueCell(entry, column)))
+    );
+    if (!rows.length) {
+      rows.push(
+        el(
+          "tr",
+          { class: "board-empty" },
+          el(
+            "td",
+            { colSpan: columns.length + 1 },
+            "No results yet. ",
+            el("a", { href: SUBMIT_URL, rel: "noopener", text: "How to submit" }),
+            " · ",
+            el("a", { href: ISSUES_URL, rel: "noopener", text: "Questions" })
+          )
+        )
+      );
+    }
+    board.table.tBodies[0].replaceChildren(...rows);
+
+    const g = board.group;
+    const sortColumn = allColumns.find((c) => c.field === board.sort.field);
+    const note = [
+      `Mean ± s.d. over the ${g.seeds.length} evaluation seeds; tasks weighted equally within a seed.`,
+      `Sorted by ${sortColumn.name}.`,
+      g.release ? `Result release ${g.release}${g.frozen ? `, frozen ${g.frozen}` : ""}.` : "",
+      "Self-reported results from a method's own simulator are not listed.",
+    ];
+    $("#board-note").textContent = note.filter(Boolean).join(" ");
+  }
+
+  function segment(container, items, isOn, onPick) {
+    const buttons = items.map((item) => {
+      const button = el("button", { class: "seg-btn", type: "button", text: item.name });
+      button.addEventListener("click", () => {
+        onPick(item);
+        for (const [b, it] of buttons) b.setAttribute("aria-pressed", String(isOn(it)));
+        renderBoard();
+      });
+      return [button, item];
+    });
+    for (const [b, it] of buttons) b.setAttribute("aria-pressed", String(isOn(it)));
+    container.replaceChildren(...buttons.map(([b]) => b));
+  }
+
+  function renderGroupLine() {
+    const g = board.group;
+    const seeds = g.seeds.length > 1 ? `seeds ${g.seeds[0]}–${g.seeds[g.seeds.length - 1]}` : `seed ${g.seeds[0]}`;
+    const parts = [`Suite ${g.suite}`, g.robot_label, g.condition, g.backend, seeds];
+    if (g.protocol_id) parts.push(`protocol ${g.protocol_id.slice(0, 8)}`);
+    $("#board-group").textContent = parts.join(" · ");
+  }
+
+  segment($("#board-metrics"), BOARD_TABS, (tab) => tab === board.tab, (tab) => (board.tab = tab));
+  segment(
+    $("#board-datasets"),
+    [{ key: "all", name: "All" }, ...D.datasets],
+    (ds) => ds.key === board.dataset,
+    (ds) => (board.dataset = ds.key)
+  );
+  renderGroupLine();
+  renderBoard();
+
   /* ---------- Task gallery ---------- */
 
   const gallery = {

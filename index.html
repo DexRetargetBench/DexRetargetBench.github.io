@@ -29,6 +29,7 @@
         <a class="wordmark" href="#top">DexRetargetBench</a>
         <nav class="nav-links" aria-label="Sections">
           <a href="#compare">Overview</a>
+          <a href="#leaderboard">Leaderboard</a>
           <a href="#tasks">Tasks</a>
           <a href="#maintainers">Maintainers</a>
         </nav>
@@ -107,6 +108,27 @@
         </div>
       </section>
 
+      <section class="leaderboard wrap" id="leaderboard" aria-labelledby="leaderboard-title">
+        <div class="section-head">
+          <h2 id="leaderboard-title">Leaderboard</h2>
+          <p>Each method runs its own controller in closed loop on the physics of the bench.</p>
+        </div>
+        <p class="board-group" id="board-group"></p>
+
+        <div class="filters">
+          <div class="seg" id="board-metrics" role="group" aria-label="Metric group"></div>
+          <div class="seg" id="board-datasets" role="group" aria-label="Dataset"></div>
+        </div>
+
+        <div class="board-scroll">
+          <table class="board" id="board" aria-labelledby="leaderboard-title">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="board-note" id="board-note"></p>
+      </section>
+
       <section class="tasks wrap" id="tasks" aria-labelledby="tasks-title">
         <div class="section-head">
           <h2 id="tasks-title">Tasks</h2>
@@ -172,6 +194,7 @@
 
     <script src="assets/js/tasks.js"></script>
     <script src="assets/js/media.js"></script>
+    <script src="assets/js/leaderboard.js"></script>
     <script src="assets/js/main.js"></script>
   </body>
 </html>

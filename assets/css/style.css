@@ -612,6 +612,7 @@ h1 {
 
 /* ---------- Sections ---------- */
 
+.leaderboard,
 .tasks {
   margin-top: clamp(72px, 9vw, 112px);
 }
@@ -751,6 +752,162 @@ h2 {
 
 .empty {
   margin-top: 44px;
+  color: var(--muted);
+}
+
+/* ---------- Leaderboard ---------- */
+
+.board-group {
+  margin-top: 14px;
+  font: 400 0.75rem/1.5 var(--mono);
+  color: var(--muted);
+}
+
+.seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px;
+}
+.seg-btn {
+  padding: 5px 12px;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--muted);
+  border-radius: 999px;
+}
+.seg-btn:hover {
+  color: var(--ink);
+}
+.seg-btn[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.board-scroll {
+  margin-top: 20px;
+  overflow-x: auto;
+  border-top: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.board {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.board th,
+.board td {
+  padding: 12px 14px;
+  text-align: right;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--line);
+}
+.board tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.board thead th {
+  vertical-align: bottom;
+  font-weight: 500;
+  color: var(--muted);
+}
+.board thead button {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  color: inherit;
+}
+.board thead button:hover,
+.board thead .sorted {
+  color: var(--ink);
+}
+.col-name {
+  font-size: 0.8125rem;
+}
+.col-unit {
+  display: block;
+  font: 400 0.6875rem/1.4 var(--mono);
+  color: var(--faint);
+}
+.col-dir {
+  font-size: 0.75rem;
+  color: var(--faint);
+}
+.board thead .sorted .col-dir {
+  color: var(--ink);
+}
+.board .text {
+  text-align: left;
+}
+.board thead .context,
+.board td.context {
+  color: var(--faint);
+}
+.board .sd {
+  font-size: 0.75rem;
+  color: var(--faint);
+}
+.board td.none {
+  color: var(--faint);
+}
+
+.board .method {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 13rem;
+  text-align: left;
+  background: var(--bg);
+}
+.board tbody .method {
+  font-weight: 400;
+  white-space: normal;
+}
+.method-name {
+  font: 500 1rem/1.3 var(--serif);
+}
+.method-name a {
+  text-decoration: none;
+}
+.method-name a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+}
+.method-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 4px;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.badge {
+  padding: 1px 7px;
+  font-size: 0.6875rem;
+  line-height: 1.5;
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+}
+.badge.self {
+  color: var(--muted);
+  border-style: dashed;
+}
+
+.board tr.board-empty td {
+  padding-block: 40px;
+  text-align: left;
+  color: var(--muted);
+}
+
+.board-note {
+  margin-top: 12px;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 
