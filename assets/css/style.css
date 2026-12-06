@@ -1229,6 +1229,11 @@ h2 {
 .board td.none {
   color: var(--faint);
 }
+.board .self-reported {
+  margin-left: 0.15rem;
+  color: var(--faint);
+  cursor: help;
+}
 
 .board .method {
   position: sticky;
