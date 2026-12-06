@@ -12,11 +12,11 @@ python3 -m http.server 8000   # then open http://localhost:8000
 
 | Path | Content |
 | --- | --- |
-| `index.html` | Page structure and the few lines of fixed text |
+| `index.html` | Page structure and its fixed text: the case for a common benchmark (with the table of how existing methods were evaluated), the design, how it works, open challenges and getting started |
 | `assets/css/style.css` | Styles; the light and dark palettes are the two token blocks at the top |
 | `assets/js/tasks.js` | Datasets, the 50 tasks (id, attributes, duration) and the media switches |
 | `assets/js/leaderboard.js` | Leaderboard data: one comparison group per table, its entries and their results |
-| `assets/js/main.js` | Theme toggle, human/robot comparison, leaderboard, task gallery and viewer |
+| `assets/js/main.js` | Theme toggle, suite figures counted from `tasks.js`, human/robot comparison, leaderboard and its metric definitions, task gallery and viewer |
 | `assets/js/media.js` | Generated list of the clips present in `assets/media/` |
 | `tools/sync_media.py` | Copies rendered clips into `assets/media/` and regenerates `media.js` |
 | `tools/sync_leaderboard.py` | Rewrites `leaderboard.js` from `h2r-bench export-leaderboard` files; method names, links and who evaluated them are in `tools/leaderboard.json` |

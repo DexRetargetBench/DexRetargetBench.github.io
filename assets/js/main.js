@@ -33,6 +33,16 @@
 
   const seconds = (s) => `${s.toFixed(1)} s`;
 
+  /* ---------- Task figures, counted from tasks.js ---------- */
+
+  const totalSeconds = tasks.reduce((sum, t) => sum + t.duration, 0);
+  const minutes = `${(totalSeconds / 60).toFixed(1)} min`;
+  {
+    const durations = tasks.map((t) => t.duration);
+    const range = `${Math.min(...durations).toFixed(1)}–${Math.max(...durations).toFixed(1)} s each`;
+    $("#task-stats").textContent = `${range}, ${minutes} in total`;
+  }
+
   function mediaUrl(kind, task, ext) {
     return `${D.media.base}/${kind}/${task.ds.key}/${encodeURIComponent(task.id)}.${ext}`;
   }
@@ -330,41 +340,58 @@
     {
       key: "tracking",
       name: "Tracking accuracy",
+      intro: "whether the objects follow the demonstration.",
       columns: [
-        { field: "success_rate_pct", name: "SR", unit: "%", better: "up", digits: 1 },
-        { field: "add_auc_10_all_pct", name: "AUC10-All", unit: "%", better: "up", digits: 1 },
-        { field: "add_auc_10_success_pct", name: "AUC10-SR", unit: "%", better: "up", digits: 1 },
-        { field: "surface_position_error_cm", name: "Surface position", unit: "cm", better: "down", digits: 2 },
-        { field: "surface_velocity_error_m_s", name: "Surface velocity", unit: "m/s", better: "down", digits: 3 },
-        { field: "object_orientation_error_deg", name: "Orientation", unit: "°", better: "down", digits: 1 },
-        { field: "articulation_joint_error_deg", name: "Articulation", unit: "°", better: "down", digits: 1 },
+        { field: "success_rate_pct", name: "SR", unit: "%", better: "up", digits: 1,
+          def: "Success rate: share of rollouts in which, at every frame, every object stays within 5 cm of its reference (mean distance of its surface points) and within 30° in orientation and hinge angle. Crashes and early terminations are failures." },
+        { field: "add_auc_10_all_pct", name: "AUC10-All", unit: "%", better: "up", digits: 1,
+          def: "How close the objects stay to their reference over the whole task, over all rollouts: each frame scores 1 − d / 10 cm (at least 0), with d the mean surface-point distance; frames after a failure score 0. 100% is exact tracking." },
+        { field: "add_auc_10_success_pct", name: "AUC10-SR", unit: "%", better: "up", digits: 1,
+          def: "AUC10 over successful rollouts only." },
+        { field: "surface_position_error_cm", name: "Surface position", unit: "cm", better: "down", digits: 2,
+          def: "Mean distance of object surface points from their reference positions; successful rollouts." },
+        { field: "surface_velocity_error_m_s", name: "Surface velocity", unit: "m/s", better: "down", digits: 3,
+          def: "Mean difference between surface-point velocities and their reference velocities; successful rollouts." },
+        { field: "object_orientation_error_deg", name: "Orientation", unit: "°", better: "down", digits: 1,
+          def: "Mean rotation angle of each object part relative to its reference; successful rollouts." },
+        { field: "articulation_joint_error_deg", name: "Articulation", unit: "°", better: "down", digits: 1,
+          def: "Mean hinge-angle error of articulated objects; successful rollouts of tasks with a moving object joint." },
       ],
     },
     {
       key: "action",
       name: "Action quality",
+      intro: "how the robot moves and touches, over rollouts that ran the whole task, successful or not.",
       columns: [
-        { field: "hand_keypoint_acceleration_m_s2", name: "Keypoint accel.", unit: "m/s²", better: "down", digits: 2 },
-        { field: "hand_keypoint_jerk_m_s3", name: "Keypoint jerk", unit: "m/s³", better: "down", digits: 1 },
-        { field: "wrist_translation_jerk_m_s3", name: "Wrist transl. jerk", unit: "m/s³", better: "down", digits: 1 },
-        { field: "wrist_rotation_jerk_rad_s3", name: "Wrist rot. jerk", unit: "rad/s³", better: "down", digits: 1 },
-        { field: "finger_joint_jerk_rad_s3", name: "Finger jerk", unit: "rad/s³", better: "down", digits: 1 },
-        { field: "contact_chattering_rate_200ms", name: "CCR", unit: "1/(finger·s)", better: "down", digits: 3 },
-        { field: "contact_force_fluctuation_per_s", name: "Force fluct.", unit: "1/s", better: "down", digits: 2 },
+        { field: "hand_keypoint_acceleration_m_s2", name: "Keypoint accel.", unit: "m/s²", better: "down", digits: 2,
+          def: "RMS acceleration of points along the wrist and fingers." },
+        { field: "hand_keypoint_jerk_m_s3", name: "Keypoint jerk", unit: "m/s³", better: "down", digits: 1,
+          def: "RMS jerk of the same points." },
+        { field: "wrist_translation_jerk_m_s3", name: "Wrist transl. jerk", unit: "m/s³", better: "down", digits: 1,
+          def: "RMS jerk of the wrist position." },
+        { field: "wrist_rotation_jerk_rad_s3", name: "Wrist rot. jerk", unit: "rad/s³", better: "down", digits: 1,
+          def: "RMS jerk of the wrist rotation." },
+        { field: "finger_joint_jerk_rad_s3", name: "Finger jerk", unit: "rad/s³", better: "down", digits: 1,
+          def: "RMS jerk of the finger joint angles." },
+        { field: "contact_chattering_rate_200ms", name: "CCR", unit: "1/(finger·s)", better: "down", digits: 3,
+          def: "Contact chattering rate: brief touches and brief losses of contact (33–200 ms) between a finger and the object, per finger and second." },
+        { field: "contact_force_fluctuation_per_s", name: "Force fluct.", unit: "1/s", better: "down", digits: 2,
+          def: "How fast a loaded finger's contact force changes, relative to its mean force." },
         { field: "contact_coverage_pct", name: "Coverage", unit: "%", digits: 1,
-          hint: "Context, not ranked: share of the task with a finger on the object. Read CCR with it." },
+          def: "Context, not ranked: share of the task with a finger on the object. Read CCR with it." },
         { field: "grip_force_to_weight", name: "Grip force", unit: "× weight", digits: 2,
-          hint: "Context, not ranked: summed finger force over object weight. Read force fluctuation with it." },
+          def: "Context, not ranked: summed finger force while in contact, over the object's weight. Read force fluctuation with it." },
       ],
     },
     {
       key: "efficiency",
       name: "Efficiency",
+      intro: "the cost of turning demonstrations into robot actions.",
       columns: [
         { field: "synthesis_time_ratio", name: "Processing time", unit: "× demo", better: "down", digits: 1,
-          hint: "Build time (preparation and training) per second of demonstration, reported by the authors." },
-        { field: "hardware", name: "Hardware", text: true },
-        { field: "training_seed", name: "Training seed", text: true },
+          def: "Wall-clock time to build the method's controllers (preparation and training) per second of demonstration, from the authors' build records." },
+        { field: "hardware", name: "Hardware", text: true, def: "What the build ran on." },
+        { field: "training_seed", name: "Training seed", text: true, def: "Seed of the build." },
       ],
     },
   ];
@@ -433,12 +460,12 @@
       column.unit ? el("span", { class: "col-unit", text: column.unit }) : "",
     ];
     if (!column.better) {
-      return el("th", { scope: "col", class: column.text ? "text" : "context", title: column.hint || null }, ...label);
+      return el("th", { scope: "col", class: column.text ? "text" : "context", title: column.def || null }, ...label);
     }
     const active = board.sort.field === column.field;
     const button = el(
       "button",
-      { type: "button", title: column.hint || `Sort by ${column.name}` },
+      { type: "button", title: column.def || `Sort by ${column.name}` },
       ...label,
       el("span", { class: "col-dir", text: column.better === "up" ? "↑" : "↓", "aria-hidden": "true" })
     );
@@ -469,10 +496,16 @@
           el(
             "td",
             { colSpan: columns.length + 1 },
-            "No results yet. ",
-            el("a", { href: SUBMIT_URL, rel: "noopener", text: "How to submit" }),
+            el(
+              "div",
+              { class: "board-empty-msg" },
+            `No entries yet. Evaluate your method on suite ${board.group.suite} and `,
+            el("a", { href: "#get-started", text: "submit it" }),
+            " to be the first. ",
+            el("a", { href: SUBMIT_URL, rel: "noopener", text: "Submission guide" }),
             " · ",
             el("a", { href: ISSUES_URL, rel: "noopener", text: "Questions" })
+            )
           )
         )
       );
@@ -488,6 +521,21 @@
       "Self-reported results from a method's own simulator are not listed.",
     ];
     $("#board-note").textContent = note.filter(Boolean).join(" ");
+    renderDefs();
+  }
+
+  function renderDefs() {
+    const tab = board.tab;
+    $("#board-defs-intro").textContent = `${tab.name}: ${tab.intro} ↑ higher is better, ↓ lower is better.`;
+    $("#board-defs").replaceChildren(
+      ...tab.columns.flatMap((column) => {
+        const dir = column.better ? (column.better === "up" ? " ↑" : " ↓") : "";
+        return [
+          el("dt", {}, column.name + dir, column.unit ? el("span", { class: "col-unit", text: column.unit }) : ""),
+          el("dd", { text: column.def }),
+        ];
+      })
+    );
   }
 
   function segment(container, items, isOn, onPick) {
