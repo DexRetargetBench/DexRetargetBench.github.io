@@ -389,8 +389,9 @@
       intro: "the cost of turning demonstrations into robot actions.",
       columns: [
         { field: "synthesis_time_ratio", name: "Processing time", unit: "× demo", better: "down", digits: 1,
-          def: "Wall-clock time to build the method's controllers (preparation and training) per second of demonstration, from the authors' build records." },
-        { field: "hardware", name: "Hardware", text: true, def: "What the build ran on." },
+          selfReported: true,
+          def: "Wall-clock time to build the method's controllers (preparation and training) per second of demonstration. Reported by the authors in their build records, also for bench-evaluated entries: the bench does not re-run training." },
+        { field: "hardware", name: "Hardware", text: true, def: "What the build ran on, as the authors state it; otherwise the GPUs their build records name." },
         { field: "training_seed", name: "Training seed", text: true, def: "Seed of the build." },
       ],
     },
@@ -409,7 +410,8 @@
   const allColumns = BOARD_TABS.flatMap((tab) => tab.columns);
 
   function metricValue(entry, field) {
-    if (field === "hardware" || field === "training_seed") return entry[field] ?? null;
+    if (field === "hardware") return entry.hardware ?? (entry.build?.gpus?.length ? entry.build.gpus.join(", ") : null);
+    if (field === "training_seed") return entry[field] ?? null;
     return entry.results?.[board.dataset]?.[field] ?? null;
   }
 
@@ -451,13 +453,19 @@
     const cell = el("td", {}, value.mean.toFixed(column.digits));
     if (value.sd != null) cell.append(el("span", { class: "sd", text: ` ± ${value.sd.toFixed(column.digits)}` }));
     if (!column.better) cell.classList.add("context");
+    if (column.selfReported) {
+      const b = entry.build;
+      cell.append(el("span", { class: "self-reported", text: "*" }));
+      cell.title = "Reported by the authors; the bench does not re-run training." +
+        (b ? ` Checkpoint hash matched for ${b.n_checkpoint_verified} of ${b.n_cases} cases.` : "");
+    }
     return cell;
   }
 
   function headCell(column) {
     const label = [
       el("span", { class: "col-name", text: column.name }),
-      column.unit ? el("span", { class: "col-unit", text: column.unit }) : "",
+      column.unit ? el("span", { class: "col-unit", text: column.unit + (column.selfReported ? " · self-reported" : "") }) : "",
     ];
     if (!column.better) {
       return el("th", { scope: "col", class: column.text ? "text" : "context", title: column.def || null }, ...label);

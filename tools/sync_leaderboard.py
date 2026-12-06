@@ -12,7 +12,8 @@ group per evaluation mode. What a release does not record is in tools/leaderboar
          "kind": "Per-task RL", "evaluated_by": "authors" | "bench", "evaluated": "YYYY-MM-DD",
          "hardware": "1x L40S", "submission": "https://github.com/DexRetargetBench/h2r-bench/issues/..."}}}
 
-Every method of an export needs an entry there; links, hardware and submission may be left out.
+Every method of an export needs an entry there; links, hardware and submission may be left out (without hardware,
+the page shows the GPUs the build records name).
 """
 
 import argparse
@@ -53,7 +54,8 @@ def main():
                 if info.get("evaluated_by") not in ("authors", "bench"):
                     raise SystemExit(f"Method {entry['method']}: evaluated_by must be authors or bench")
                 entries.append({**{k: info[k] for k in DISPLAY if k in info}, "method": entry["method"],
-                                "training_seed": entry["training_seed"], "results": entry["results"]})
+                                "training_seed": entry["training_seed"], "results": entry["results"],
+                                "build": entry["build"]})
             groups.append({"id": identity, "suite": export["suite"]["version"], "suite_id": export["suite"]["suite_id"],
                            "robot": robot, "robot_label": metadata["robots"][robot], "condition": group["condition"],
                            "backend": BACKENDS.get(export["backend"], export["backend"]), "seeds": export["seeds"],

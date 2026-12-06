@@ -10,6 +10,10 @@
  *     evaluated: "2027-01-31",                // date of the evaluation shown
  *     training_seed: 42, hardware: "1× L40S",
  *     submission: "https://github.com/DexRetargetBench/h2r-bench/issues/...",
+ *     build: {                                // source of the processing time, from the export
+ *       reported_by: "authors", gpus: ["NVIDIA L40S"],  // the bench never re-runs training
+ *       n_cases: 50, n_recorded: 50, n_checkpoint_verified: 50,
+ *     },
  *     results: {                              // "all", then one key per dataset in tasks.js
  *       all: { success_rate_pct: { mean: 0, sd: 0 }, ... },
  *       arctic: { ... },
