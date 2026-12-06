@@ -33,7 +33,7 @@
           <a href="#leaderboard">Leaderboard</a>
           <a href="#tasks">Tasks</a>
           <a href="#get-started">Get started</a>
-          <a href="#maintainers">Maintainers</a>
+          <a href="#people">People</a>
         </nav>
         <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark background">
           <svg class="icon-sun" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
@@ -134,8 +134,8 @@
           <p>
             Physics-based retargeting turns human hand–object demonstrations into robot interactions that hold up
             under physics, a promising way to produce dexterous manipulation data at scale. Each method in this area
-            is evaluated on its own demonstration segments, objects with their own masses and friction, its own robot
-            hands and actuation, its own simulator and its own success criterion. Their numbers cannot be put side by
+            is evaluated on its own demonstration segments, with object masses and friction it set itself, its own robot
+            hands and actuation, its own physics engine and its own success criterion. Their numbers cannot be put side by
             side.
           </p>
           <p class="claim">DexRetargetBench fixes all of these, so that a difference in results is a difference in methods.</p>
@@ -143,8 +143,7 @@
 
         <h3 class="table-title" id="setups-title">How existing methods were evaluated</h3>
         <p class="table-note">
-          Demonstrations, robot, simulator and success criterion as described in each paper’s main retargeting
-          experiments; hand and object physics from each method’s released code. <span class="own">Own values</span>
+          From each method’s paper (main retargeting experiments) and released code. <span class="own">Own values</span>
           are set by the authors without a stated source. Corrections are welcome on
           <a href="https://github.com/DexRetargetBench/h2r-bench/issues" rel="noopener">GitHub Issues</a>.
         </p>
@@ -153,110 +152,101 @@
             <thead>
               <tr>
                 <th scope="col">Method</th>
-                <th scope="col">Demonstrations evaluated</th>
+                <th scope="col">Demonstrations</th>
+                <th scope="col">Object physics</th>
                 <th scope="col">Robot hand</th>
                 <th scope="col">Hand physics</th>
-                <th scope="col">Simulator</th>
-                <th scope="col">Object physics</th>
+                <th scope="col">Physics engine</th>
                 <th scope="col">Success criterion</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <th scope="row"><a href="https://arxiv.org/abs/2503.21860" rel="noopener">ManipTrans</a><span class="venue">CVPR 2025</span></th>
-                <td>~80 OakInk2 validation sequences of 4–20 s; list not published</td>
+                <td>~80 OakInk2 validation sequences of 4–20 s; list not published<span class="speed">Playback: Original speed</span></td>
+                <td><span class="own">Own values:</span> density 200 kg/m³ capped at 0.5 kg. Friction 2.0</td>
                 <td>Inspire (12-DoF model), one or two hands, force-driven floating wrist</td>
-                <td><span class="own">Own values:</span> PD gains, friction 4.0, wrist force scaling; link masses match Unitree’s H1 Inspire model</td>
-                <td>Isaac Gym</td>
-                <td><span class="own">Own values:</span> density 200 kg/m³ capped at 0.5 kg, friction 2.0</td>
-                <td>Trajectory-mean errors: object 3 cm / 30°, hand joints 8 cm, fingertips 6 cm</td>
+                <td><span class="own">Own values:</span> PD gains, wrist force scaling; link masses match Unitree’s H1 Inspire model. Friction 4.0</td>
+                <td>PhysX (Isaac Gym)</td>
+                <td>Reaches the end with no frame off by more than 5.8 cm / 87° (object) or 5.7–8.6 cm (fingertips)</td>
               </tr>
               <tr>
                 <th scope="row"><a href="https://arxiv.org/abs/2505.24853" rel="noopener">DexMachina</a><span class="venue">ICML 2026</span></th>
-                <td>7 ARCTIC clips of 100–300 frames</td>
+                <td>7 ARCTIC clips of 100–300 frames<span class="speed">Playback: <b>ARCTIC played 2× faster</b></span></td>
+                <td><span class="own">Own values:</span> per-part masses, joint damping 0.1. Genesis default friction</td>
                 <td>Inspire, Allegro, XHand, Schunk; two hands, floating wrist</td>
-                <td><span class="own">Own values:</span> tuned PD gains and force limits; link masses and friction are Genesis defaults</td>
+                <td><span class="own">Own values:</span> tuned PD gains and force limits. Link masses and friction are Genesis defaults</td>
                 <td>Genesis</td>
-                <td><span class="own">Own values:</span> per-part masses, joint damping 0.1; Genesis default friction</td>
                 <td>ADD-AUC per object part; no thresholded success rate</td>
               </tr>
               <tr>
                 <th scope="row"><a href="https://arxiv.org/abs/2511.09484" rel="noopener">SPIDER</a><span class="venue">IROS 2026</span></th>
-                <td>A different set per comparison: 16 OakInk2 single-hand picks; 7 ARCTIC 200-frame clips; 7 OakInk2 + 3 GigaHands</td>
+                <td>A different set per comparison: 16 OakInk2 single-hand picks; 7 ARCTIC 200-frame clips; 7 OakInk2 + 3 GigaHands<span class="speed">Playback: <b>ARCTIC 2× faster</b> (in DexMachina’s env), <b>GigaHands 1.67× faster</b>; OakInk2 original speed</span></td>
+                <td>From ManipTrans and DexMachina in those comparisons; <span class="own">own values</span> (density 1000 kg/m³) in its MuJoCo scenes, where friction is 1.0</td>
                 <td>Inspire (12-DoF model) against RL baselines, five hands against kinematic retargeting; floating wrist</td>
                 <td>From ManipTrans and DexMachina in those comparisons; <span class="own">own values</span> (PD gains, armature) in its MuJoCo scenes</td>
-                <td>The simulator of each compared method: Isaac Gym, Genesis, MuJoCo Warp</td>
-                <td>From ManipTrans and DexMachina in those comparisons; <span class="own">own values</span> (density 1000 kg/m³, friction 1.0) in its MuJoCo scenes</td>
+                <td>The engine of each compared method: PhysX (Isaac Gym), Genesis, MuJoCo Warp</td>
                 <td>ADD-AUC up to 10 cm</td>
               </tr>
               <tr>
                 <th scope="row"><a href="https://arxiv.org/abs/2606.03177" rel="noopener">ConTrack</a><span class="venue">ECCV 2026</span></th>
-                <td>13 clips of 2–10 s from GRAB, ARCTIC, DexterHand</td>
-                <td>xHand on an arm (named in the appendix)</td>
-                <td>Vendor xArm7 and XHand models; <span class="own">own</span> PD gains, effort limits, friction 2.0</td>
-                <td>Isaac Lab (named in the code, not the paper)</td>
-                <td><span class="own">Own values:</span> density 200 kg/m³, friction 2.0 for every object</td>
+                <td>13 clips of 2–10 s from GRAB, ARCTIC, DexterHand<span class="speed">Playback: Original speed</span></td>
+                <td><span class="own">Own values:</span> density 200 kg/m³ for every object. Friction 2.0</td>
+                <td>xHand on an xArm7 arm</td>
+                <td>Vendor xArm7 and XHand models; <span class="own">own</span> PD gains and effort limits. Friction 2.0</td>
+                <td>PhysX (Isaac Sim)</td>
                 <td>Progress until an object is off by 10 cm or 1 rad; success rate reported for one clip</td>
               </tr>
               <tr>
                 <th scope="row"><a href="https://arxiv.org/abs/2607.00033" rel="noopener">CHORD</a><span class="venue">CoRL 2026</span></th>
-                <td>1,831 clips from HOT3D, OakInk2, ARCTIC, TACO; 60 of them for the baseline comparison</td>
+                <td>1,831 clips from HOT3D, OakInk2, ARCTIC, TACO; 60 of them for the baseline comparison<span class="speed">Playback: <b>All datasets played at 0.5× speed</b></span></td>
+                <td><span class="own">Own values:</span> 0.3 kg for every rigid object; ARCTIC parts from ArtiGrasp. PhysX default friction</td>
                 <td>Two Sharpa Wave, floating wrist driven by force and torque</td>
-                <td>Vendor Sharpa Wave model; <span class="own">own</span> PD gains, wrist gains, friction 2.0</td>
-                <td>Isaac Lab</td>
-                <td><span class="own">Own values:</span> 0.3 kg for every rigid object, PhysX default friction; ARCTIC parts from ArtiGrasp</td>
+                <td>Vendor Sharpa Wave model; <span class="own">own</span> PD gains and wrist gains. Friction 2.0</td>
+                <td>PhysX (Isaac Sim)</td>
                 <td>Position error under 15 cm and rotation error under 40°; the comparison uses AUC and success rates from other papers</td>
               </tr>
               <tr>
+                <th scope="row"><a href="https://github.com/nvidia-isaac/video_to_data/tree/main/robotic_grounding/flash_chord" rel="noopener">FlashCHORD</a><span class="venue">Code, with CHORD</span></th>
+                <td>Same motion inputs as CHORD<span class="speed">Playback: <b>All datasets played at 0.5× speed</b></span></td>
+                <td>Rigid 0.3 kg and ARCTIC parts from ArtiGrasp, as in CHORD. Friction 1.0</td>
+                <td>Two Sharpa Wave, wrist driven by joint PD</td>
+                <td>Vendor Sharpa Wave model; <span class="own">own</span> PD gains and effort limits. Friction 1.0</td>
+                <td>MuJoCo Warp (via Newton)</td>
+                <td>Reaches the end with no frame off by more than 10 cm / 0.5 rad (object) or 15 cm (wrist)</td>
+              </tr>
+              <tr>
                 <th scope="row"><a href="https://arxiv.org/abs/2607.11874" rel="noopener">ReGrind</a><span class="venue">CoRL 2026</span></th>
-                <td>2 tasks, one demonstration each: ARCTIC scissors and an in-house screwdriver</td>
+                <td>2 tasks, one demonstration each: ARCTIC scissors and an in-house screwdriver<span class="speed">Playback: <b>ARCTIC clip stretched to 0.59× speed</b>; screwdriver original speed</span></td>
+                <td><span class="own">Own values:</span> custom object assets (masses, scissor joint). Friction around 1.0</td>
                 <td>One LEAP (objects scaled up) or WUJI hand</td>
-                <td><span class="own">Own values:</span> LEAP gains, WUJI vendor gains scaled ×400, wrist gains, friction around 1.0</td>
-                <td>Isaac Sim</td>
-                <td><span class="own">Own values:</span> custom object assets (masses, scissor joint), friction around 1.0</td>
+                <td><span class="own">Own values:</span> LEAP gains, WUJI vendor gains scaled ×400, wrist gains. Friction around 1.0</td>
+                <td>PhysX (Isaac Sim)</td>
                 <td>Task events: lift and open and close the scissors; turn the screwdriver a full turn</td>
               </tr>
               <tr>
                 <th scope="row"><a href="https://arxiv.org/abs/2610.01849" rel="noopener">FlashDexRetarget</a><span class="venue">arXiv 2026</span></th>
-                <td>50 motions from TACO, OakInk2, HOT3D</td>
+                <td>50 motions from TACO, OakInk2, HOT3D<span class="speed">Playback: Original speed</span></td>
+                <td><span class="own">Own values:</span> density 800 kg/m³ with mass clamped to 0.05–0.5 kg. Friction 2.0</td>
                 <td>XHand or Sharpa Wave, two hands</td>
-                <td>XHand model and gains from DexMachina, Sharpa Wave from the vendor; <span class="own">own</span> friction 2.0</td>
-                <td>Isaac Sim</td>
-                <td><span class="own">Own values:</span> density 800 kg/m³ with mass clamped to 0.05–0.5 kg, friction 2.0</td>
+                <td>XHand model and gains from DexMachina, Sharpa Wave from the vendor; friction 2.0</td>
+                <td>PhysX (Isaac Sim)</td>
                 <td>Object 3 cm / 30°, with or without hand terms; or 10 cm / 0.5 rad</td>
-              </tr>
-              <tr>
-                <th scope="row"><a href="https://arxiv.org/abs/2610.19089" rel="noopener">DexMimic</a><span class="venue">arXiv 2026</span></th>
-                <td>50 bimanual tasks from OakInk2 and HOT3D (main comparison)</td>
-                <td>Wuji, floating wrist driven by force and torque</td>
-                <td><span class="ns">Code not released</span></td>
-                <td>Isaac Gym</td>
-                <td><span class="ns">Code not released</span></td>
-                <td>Completes the reference with time-averaged errors under 3 cm / 30° (object), 8 cm (hand), 6 cm (fingertips)</td>
-              </tr>
-              <tr>
-                <th scope="row"><a href="https://arxiv.org/abs/2609.33882" rel="noopener">DexTaG</a><span class="venue">arXiv 2026</span></th>
-                <td>Own glove recordings of 2 tools; 204 OakInk2 trajectories for the comparison</td>
-                <td>WUJI on an xArm, one hand</td>
-                <td>Vendor WUJI and xArm7 models; <span class="own">own</span> PD gains and force limits</td>
-                <td>Genesis</td>
-                <td><span class="own">Own values:</span> per-object masses, friction 0.8</td>
-                <td>Share of the trajectory tracked before fingertip, object or contact limits are exceeded</td>
               </tr>
               <tr class="ours">
                 <th scope="row">DexRetargetBench</th>
-                <td>50 sequences from ARCTIC, OakInk2, HOT3D, TACO, DexterHand, at their original speed</td>
+                <td>50 sequences from ARCTIC, OakInk2, HOT3D, TACO, DexterHand<span class="speed">Playback: original speed</span></td>
+                <td>Fixed in each task, the same for every method</td>
                 <td>Two Sharpa Wave on free wrists, the same for every method</td>
                 <td>Vendor Sharpa Wave model, the same for every method</td>
-                <td>MuJoCo / MJWarp, the same for every method</td>
-                <td>Fixed in each task, the same for every method</td>
+                <td>MuJoCo / MJWarp, the same for every method, accessed through <a href="https://github.com/unilabsim/unisim" rel="noopener">UniSim</a></td>
                 <td>The same per-frame criterion for every method</td>
               </tr>
             </tbody>
           </table>
         </div>
         <p class="table-after">
-          Even when one paper re-runs another’s method, it does so in its own simulator, on its own robot hand, or with
+          Even when one paper re-runs another’s method, it does so on its own physics engine, on its own robot hand, or with
           its own success criterion.
         </p>
 
@@ -339,7 +329,7 @@
         <div class="section-head">
           <h2 id="how-title">How it works</h2>
         </div>
-        <div class="flow" role="img" aria-label="The bench gives your method the task. Your method builds a controller in its own repository and simulator. The controller exchanges joint targets and observations with the bench's physics server, which records the rollout and scores it for the leaderboard.">
+        <div class="flow" role="img" aria-label="The bench gives your method the task. Your method builds a controller in its own repository, on the bench's physics engine. The controller exchanges joint targets and observations with the bench's physics server, which records the rollout and scores it for the leaderboard.">
           <p class="flow-side bench-side">The bench</p>
           <p class="flow-side your-side">Your side</p>
 
@@ -466,20 +456,46 @@ uv sync --locked --extra evaluation \
         </ol>
       </section>
 
-      <section class="maintainers wrap" id="maintainers" aria-labelledby="maintainers-title">
+      <section class="community wrap" id="people" aria-labelledby="people-title">
         <div class="section-head">
-          <h2 id="maintainers-title">Maintainers</h2>
+          <h2 id="people-title">People</h2>
+          <p>
+            Actively maintained and growing. Suggestions and requests are welcome on
+            <a href="https://github.com/DexRetargetBench/h2r-bench/issues" rel="noopener">GitHub Issues</a>
+            or by email to <span class="nowrap">Mingrui Yu (<a href="mailto:mingrui@berkeley.edu">mingrui@berkeley.edu</a>).</span>
+          </p>
         </div>
-        <p class="contact">
-          DexRetargetBench is actively maintained and growing. Suggestions and requests are welcome on
-          <a href="https://github.com/DexRetargetBench/h2r-bench/issues" rel="noopener">GitHub Issues</a>
-          or by email to <span class="nowrap">Mingrui Yu (<a href="mailto:mingrui@berkeley.edu">mingrui@berkeley.edu</a>).</span>
-        </p>
+
+        <h3 class="sub-title" id="maintainers">Maintainers</h3>
         <ul class="people">
           <li><a href="https://mingrui-yu.github.io/" rel="noopener">Mingrui Yu</a></li>
           <li><a href="https://github.com/TATP-233" rel="noopener">Yufei Jia</a></li>
           <li><a href="https://changhaowang.github.io/" rel="noopener">Changhao Wang</a></li>
           <li><a href="https://scholar.google.com/citations?user=MDfnboEAAAAJ&amp;hl=en" rel="noopener">Yongpeng Jiang</a></li>
+        </ul>
+        <!-- Contributors: add a "Contributors" sub-title and list here (same markup as Maintainers) once there are any:
+             authors who submitted a method, and people who contributed tasks, robots, engines or fixes. -->
+
+        <h3 class="sub-title">Get involved</h3>
+        <ul class="features features-4">
+          <li>
+            <h3>Submit your method</h3>
+            <p>Evaluate it on the fifty tasks and open a leaderboard submission.</p>
+            <a class="more" href="https://github.com/DexRetargetBench/h2r-bench/blob/main/docs/evaluation/leaderboard.md" rel="noopener">Submission guide</a>
+          </li>
+          <li>
+            <h3>Propose demonstrations</h3>
+            <p>Suggest interactions or datasets the suite should cover, and help turn them into tasks.</p>
+          </li>
+          <li>
+            <h3>Add a robot or an engine</h3>
+            <p>Bring a new hand, arm or physics backend; engines connect through UniSim.</p>
+          </li>
+          <li>
+            <h3>Report a problem</h3>
+            <p>Anything that looks wrong in a task, the evaluation or this page, including the table of existing methods.</p>
+            <a class="more" href="https://github.com/DexRetargetBench/h2r-bench/issues/new/choose" rel="noopener">Open an issue</a>
+          </li>
         </ul>
       </section>
     </main>
