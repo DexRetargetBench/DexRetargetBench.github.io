@@ -6,6 +6,7 @@
  *   {
  *     name: "Method", links: { paper: "https://...", code: "https://..." },  // either link may be absent
  *     kind: "Per-task RL",                    // short description of the method type
+ *     reproduced_by: "Who",                   // only when the entry is not from the method's authors
  *     evaluated_by: "authors" | "bench",      // self-evaluated, or re-run by the maintainers
  *     evaluated: "2027-01-31",                // date of the evaluation shown
  *     training_seed: 42, hardware: "1× L40S",

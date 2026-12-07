@@ -9,11 +9,13 @@ group per evaluation mode. What a release does not record is in tools/leaderboar
     {"robots": {"<robot name>": "label shown on the page"},
      "methods": {"<method identity>": {
          "name": "Display name", "links": {"paper": "https://...", "code": "https://..."},
-         "kind": "Per-task RL", "evaluated_by": "authors" | "bench", "evaluated": "YYYY-MM-DD",
+         "kind": "Per-task RL", "reproduced_by": "who, for an entry not from the method's authors",
+         "evaluated_by": "authors" | "bench", "evaluated": "YYYY-MM-DD",
          "hardware": "1x L40S", "submission": "https://github.com/DexRetargetBench/h2r-bench/issues/..."}}}
 
 Every method of an export needs an entry there; links, hardware and submission may be left out (without hardware,
-the page shows the GPUs the build records name).
+the page shows the GPUs the build records name). `evaluated_by` "authors" means the submitters. An entry with
+`reproduced_by` is a reproduction and needs a code link; without it the entry is the authors' official one.
 """
 
 import argparse
@@ -25,7 +27,7 @@ TARGET = SITE / "assets/js/leaderboard.js"
 METADATA = SITE / "tools/leaderboard.json"
 FORMAT = "h2r-leaderboard-v1"
 BACKENDS = {"mujoco": "MuJoCo", "mjwarp": "MJWarp"}
-DISPLAY = ("name", "links", "kind", "evaluated_by", "evaluated", "hardware", "submission")
+DISPLAY = ("name", "links", "kind", "reproduced_by", "evaluated_by", "evaluated", "hardware", "submission")
 
 
 def main():
@@ -53,6 +55,8 @@ def main():
                     raise SystemExit(f"Method {entry['method']} has no entry in {METADATA.name}")
                 if info.get("evaluated_by") not in ("authors", "bench"):
                     raise SystemExit(f"Method {entry['method']}: evaluated_by must be authors or bench")
+                if "reproduced_by" in info and not (info["reproduced_by"] and info.get("links", {}).get("code")):
+                    raise SystemExit(f"Method {entry['method']}: a reproduction names who made it and links its code")
                 entries.append({**{k: info[k] for k in DISPLAY if k in info}, "method": entry["method"],
                                 "training_seed": entry["training_seed"], "results": entry["results"],
                                 "build": entry["build"]})

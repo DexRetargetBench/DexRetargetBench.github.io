@@ -435,8 +435,8 @@
       columns: [
         { field: "synthesis_time_ratio", name: "Processing time", unit: "× demo", better: "down", digits: 1,
           selfReported: true,
-          def: "Wall-clock time to build the method's controllers (preparation and training) per second of demonstration. Reported by the authors in their build records, also for bench-evaluated entries: the bench does not re-run training." },
-        { field: "hardware", name: "Hardware", text: true, def: "What the build ran on, as the authors state it; otherwise the GPUs their build records name." },
+          def: "Wall-clock time to build the method's controllers (preparation and training) per second of demonstration. Reported by the submitters in their build records, also for bench-evaluated entries: the bench does not re-run training." },
+        { field: "hardware", name: "Hardware", text: true, def: "What the build ran on, as the submitters state it; otherwise the GPUs their build records name." },
         { field: "training_seed", name: "Training seed", text: true, def: "Seed of the build." },
       ],
     },
@@ -481,12 +481,19 @@
       text: bench ? "Bench-evaluated" : "Self-evaluated",
       title: bench
         ? `Re-run by the maintainers with the submitted controller${entry.evaluated ? `, ${entry.evaluated}` : ""}`
-        : `Run by the authors${entry.evaluated ? ` (${entry.evaluated})` : ""}; controller submitted, awaiting the bench re-run`,
+        : `Run by the submitters${entry.evaluated ? ` (${entry.evaluated})` : ""}; controller submitted, awaiting the bench re-run`,
     });
+    const title = el("div", { class: "method-name" }, name);
+    if (entry.reproduced_by)
+      title.append(el("span", {
+        class: "reproduced",
+        text: `reproduced by ${entry.reproduced_by}`,
+        title: "Integrated and trained by someone other than the method's authors; not an official result of the method",
+      }));
     const meta = el("div", { class: "method-meta" }, badge);
     if (entry.kind) meta.append(el("span", { text: entry.kind }));
     if (entry.links?.code) meta.append(el("a", { href: entry.links.code, rel: "noopener", text: "Code" }));
-    return el("th", { scope: "row", class: "method" }, el("div", { class: "method-name" }, name), meta);
+    return el("th", { scope: "row", class: "method" }, title, meta);
   }
 
   function valueCell(entry, column) {
@@ -501,7 +508,7 @@
     if (column.selfReported) {
       const b = entry.build;
       cell.append(el("span", { class: "self-reported", text: "*" }));
-      cell.title = "Reported by the authors; the bench does not re-run training." +
+      cell.title = "Reported by the submitters; the bench does not re-run training." +
         (b ? ` Checkpoint hash matched for ${b.n_checkpoint_verified} of ${b.n_cases} cases.` : "");
     }
     return cell;
