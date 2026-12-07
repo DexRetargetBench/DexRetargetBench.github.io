@@ -496,14 +496,26 @@
     return el("th", { scope: "row", class: "method" }, title, meta);
   }
 
-  function valueCell(entry, column) {
+  // Best mean of a ranked column among the entries, compared at the precision shown.
+  function bestValue(entries, column) {
+    if (!column.better) return null;
+    const means = entries.map((entry) => metricValue(entry, column.field)?.mean).filter((m) => m != null);
+    if (!means.length) return null;
+    return (column.better === "up" ? Math.max : Math.min)(...means).toFixed(column.digits);
+  }
+
+  function valueCell(entry, column, best) {
     const value = metricValue(entry, column.field);
-    if (column.text) return el("td", { class: "text", text: value == null ? "—" : String(value) });
+    const sorted = board.sort.field === column.field ? "sorted" : "";
+    if (column.text) return el("td", { class: `text ${sorted}`.trim(), text: value == null ? "—" : String(value) });
     if (value?.mean == null) {
-      return el("td", { class: "none", text: "—", title: value?.note || "No value for this set" });
+      return el("td", { class: `none ${sorted}`.trim(), text: "—", title: value?.note || "No value for this set" });
     }
-    const cell = el("td", {}, value.mean.toFixed(column.digits));
+    const shown = value.mean.toFixed(column.digits);
+    const cell = el("td", {}, shown);
     if (value.sd != null) cell.append(el("span", { class: "sd", text: ` ± ${value.sd.toFixed(column.digits)}` }));
+    if (sorted) cell.classList.add("sorted");
+    if (best != null && shown === best && board.group.entries.length > 1) cell.classList.add("best");
     if (!column.better) cell.classList.add("context");
     if (column.selfReported) {
       const b = entry.build;
@@ -515,20 +527,23 @@
   }
 
   function headCell(column) {
-    const label = [
-      el("span", { class: "col-name", text: column.name }),
-      column.unit ? el("span", { class: "col-unit", text: column.unit + (column.selfReported ? " · self-reported" : "") }) : "",
-    ];
+    // Name, then unit and arrow kept together: on one line when the column has room, else under the name.
+    const unit = column.unit
+      ? el("span", { class: "col-unit", text: column.unit + (column.selfReported ? " · self-reported" : "") })
+      : "";
+    const dir = column.better
+      ? el("span", { class: "col-dir", text: column.better === "up" ? "↑" : "↓", "aria-hidden": "true" })
+      : "";
+    const label = [el("span", { class: "col-name", text: column.name }), el("span", { class: "col-meta" }, unit, dir)];
     if (!column.better) {
-      return el("th", { scope: "col", class: column.text ? "text" : "context", title: column.def || null }, ...label);
+      return el(
+        "th",
+        { scope: "col", class: column.text ? "text" : "context", title: column.def || null },
+        el("span", { class: "col-label" }, ...label)
+      );
     }
     const active = board.sort.field === column.field;
-    const button = el(
-      "button",
-      { type: "button", title: column.def || `Sort by ${column.name}` },
-      ...label,
-      el("span", { class: "col-dir", text: column.better === "up" ? "↑" : "↓", "aria-hidden": "true" })
-    );
+    const button = el("button", { type: "button", class: "col-label", title: column.def || `Sort by ${column.name}` }, ...label);
     button.addEventListener("click", () => {
       // First click puts the best values on top; a second click reverses.
       const desc = active ? !board.sort.desc : column.better === "up";
@@ -545,8 +560,9 @@
       el("tr", {}, el("th", { scope: "col", class: "method" }, "Method"), ...columns.map(headCell))
     );
     const entries = sortedEntries();
+    const best = columns.map((column) => bestValue(entries, column));
     const rows = entries.map((entry) =>
-      el("tr", {}, methodCell(entry), ...columns.map((column) => valueCell(entry, column)))
+      el("tr", {}, methodCell(entry), ...columns.map((column, i) => valueCell(entry, column, best[i])))
     );
     if (!rows.length) {
       rows.push(
