@@ -26,9 +26,9 @@
 window.DRB_LEADERBOARD = {
   groups: [
     {
-      id: "v0.2-sim-mujoco",
-      suite: "v0.2",
-      suite_id: "197443ec8a2dd6e60f90636c328e353254f37d50a1caf470bc9094ce22fa6e36",
+      id: "v0.4-sim-mujoco",
+      suite: "v0.4",
+      suite_id: "069350517d35ebd8b951ccd6208c2d1b7d50494222e3fc004338dbaca2e21c07",
       robot: "vw_free_sharpa_wave",
       robot_label: "Sharpa Wave ×2 on free virtual wrists",
       condition: "sim",
