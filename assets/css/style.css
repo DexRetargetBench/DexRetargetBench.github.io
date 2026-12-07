@@ -796,9 +796,7 @@ h1 {
 /* ---------- Sections ---------- */
 
 .why,
-.design,
 .how,
-.challenges,
 .leaderboard,
 .tasks,
 .start {
@@ -1283,7 +1281,7 @@ h2 {
   white-space: nowrap;
 }
 
-/* ---------- Feature lists (design, open challenges) ---------- */
+/* ---------- Feature lists (get involved) ---------- */
 
 .features {
   display: grid;
@@ -1311,11 +1309,6 @@ h2 {
 
 .features em {
   color: var(--ink);
-}
-
-/* The design principles carry a heavier rule than the open challenges right after them. */
-.features.principles li {
-  border-top: 2px solid var(--ink);
 }
 
 /* ---------- How it works ---------- */
