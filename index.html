@@ -299,6 +299,36 @@
         </aside>
       </section>
 
+      <section class="scope wrap" id="scope" aria-labelledby="scope-title">
+        <div class="section-head">
+          <h2 id="scope-title">What it measures</h2>
+          <p>Retargeting as data synthesis: turning each human demonstration into robot actions that reproduce it under physics.</p>
+        </div>
+        <ul class="features">
+          <li>
+            <h3>Any method</h3>
+            <p>
+              Optimization, planning, per-task reinforcement learning or anything else. The method gets each task in
+              advance and may train on it.
+            </p>
+          </li>
+          <li>
+            <h3>Judged in a fresh rollout</h3>
+            <p>
+              Your controller runs in closed loop on the bench’s physics and sends only joint targets: no resets, no extra
+              forces, no setting the object’s state. The object must follow the demonstrated motion.
+            </p>
+          </li>
+          <li>
+            <h3>Not a generalization test</h3>
+            <p>
+              There are no held-out tasks and no zero-shot requirement. Fitting each demonstration is the point: the
+              result is robot data, not a general policy.
+            </p>
+          </li>
+        </ul>
+      </section>
+
       <section class="leaderboard wrap" id="leaderboard" aria-labelledby="leaderboard-title">
         <div class="section-head">
           <h2 id="leaderboard-title">Leaderboard</h2>
