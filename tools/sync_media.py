@@ -1,12 +1,23 @@
 #!/usr/bin/env python3
-"""Copy rendered clips into the site and rewrite the list of clips the page may request.
+"""Copy rendered clips and 3D scenes into the site and rewrite the list of media the page may request.
 
     python3 tools/sync_media.py human /path/to/human-demo/videos
+    python3 tools/sync_media.py compare/human /path/to/square/human-demo/videos
+    python3 tools/sync_media.py compare/robot /path/to/square/robot-rollout/videos
+    python3 tools/sync_media.py web3d /path/to/web3d
 
-The source directory holds <dataset>--<sequence id>.mp4 with two stills of the same name: .jpg, the
-poster, and .start.jpg, the first frame. Clips are copied to
-assets/media/<kind>/<dataset>/<sequence id>.*; assets/js/media.js is then regenerated from what is
-on disk, so it never lists a clip that is not there.
+human holds the 16:9 demonstrations of every task (task cards and viewer); compare/human and
+compare/robot hold the square clips of the human / robot comparison at the top of the page. For
+these, the source directory holds <dataset>--<sequence id>.mp4 with two stills of the same name:
+.jpg, the poster, and .start.jpg, the first frame. Clips are copied to
+assets/media/<kind>/<dataset>/<sequence id>.*.
+
+For web3d, the source is the output of the media repository's website/web3d_export.py: one
+<dataset>--<sequence id>/ directory per scene (scene.json, data.bin.gz, textures), copied to
+assets/media/web3d/<dataset>/<sequence id>/, and the files every scene shares (the hand subdivision,
+mano.*, and the AgX table, agx-*), copied to assets/media/web3d/.
+
+assets/js/media.js is then regenerated from what is on disk, so it never lists media that is not there.
 """
 
 import argparse
@@ -16,33 +27,64 @@ import shutil
 
 SITE = Path(__file__).resolve().parent.parent
 MEDIA = SITE / "assets/media"
-KINDS = ("human", "robot")
+KINDS = ("human", "compare/human", "compare/robot")
 SUFFIXES = (".mp4", ".jpg", ".start.jpg")  # the clip, its poster, its first frame
+SCENE_FILES = ("scene.json", "data.bin.gz")
+SHARED_3D = ("mano.json", "mano.bin.gz", "agx-base-srgb-33.bin.gz")
+
+
+def copy_web3d(source):
+    target = MEDIA / "web3d"
+    target.mkdir(parents=True, exist_ok=True)
+    for name in SHARED_3D:
+        if not (source / name).is_file():
+            raise SystemExit(f"Missing {name} in {source}")
+        shutil.copyfile(source / name, target / name)
+    copied = 0
+    for scene in sorted(p for p in source.glob("*--*") if p.is_dir()):
+        dataset, sequence = scene.name.split("--", 1)
+        if not all((scene / name).is_file() for name in SCENE_FILES):
+            raise SystemExit(f"Incomplete scene {scene.name}")
+        destination = target / dataset / sequence
+        if destination.exists():
+            shutil.rmtree(destination)  # textures are named by content; drop ones a new export no longer uses
+        shutil.copytree(scene, destination)
+        copied += 1
+    return copied
+
+
+def copy_clips(kind, source):
+    copied = 0
+    for video in sorted(source.glob("*--*.mp4")):
+        dataset, sequence = video.stem.split("--", 1)
+        target = MEDIA / kind / dataset
+        target.mkdir(parents=True, exist_ok=True)
+        for suffix in SUFFIXES:
+            file = video.with_suffix(suffix)
+            if not file.is_file():
+                raise SystemExit(f"Missing {file.name}")
+            shutil.copyfile(file, target / f"{sequence}{suffix}")
+        copied += 1
+    return copied
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("kind", choices=KINDS)
+    parser.add_argument("kind", choices=KINDS + ("web3d",))
     parser.add_argument("source", type=Path)
     args = parser.parse_args()
-    copied = 0
-    for video in sorted(args.source.glob("*--*.mp4")):
-        dataset, sequence = video.stem.split("--", 1)
-        target = MEDIA / args.kind / dataset
-        target.mkdir(parents=True, exist_ok=True)
-        for suffix in SUFFIXES:
-            source = video.with_suffix(suffix)
-            if not source.is_file():
-                raise SystemExit(f"Missing {source.name}")
-            shutil.copyfile(source, target / f"{sequence}{suffix}")
-        copied += 1
+    copied = copy_web3d(args.source) if args.kind == "web3d" else copy_clips(args.kind, args.source)
     manifest = {kind: sorted(f"{clip.parent.name}/{clip.stem}" for clip in (MEDIA / kind).glob("*/*.mp4")
                              if all(clip.with_suffix(suffix).is_file() for suffix in SUFFIXES)) for kind in KINDS}
+    shared = all((MEDIA / "web3d" / name).is_file() for name in SHARED_3D)
+    manifest["web3d"] = sorted(f"{scene.parent.parent.name}/{scene.parent.name}"
+                               for scene in (MEDIA / "web3d").glob("*/*/scene.json")
+                               if shared and (scene.parent / "data.bin.gz").is_file())
     (SITE / "assets/js/media.js").write_text(
         "/* Generated by tools/sync_media.py from the files in assets/media. Do not edit. */\n"
         f"Object.assign(window.DRB.media, {json.dumps(manifest, indent=2)});\n")
     size = sum(f.stat().st_size for f in MEDIA.rglob("*") if f.is_file())
-    print(f"Copied {copied} {args.kind} clips. On disk: " + ", ".join(f"{len(v)} {k}" for k, v in manifest.items())
+    print(f"Copied {copied} {args.kind} {'scenes' if args.kind == 'web3d' else 'clips'}. On disk: " + ", ".join(f"{len(v)} {k}" for k, v in manifest.items())
           + f"; {size / 1e6:.1f} MB in assets/media.")
 
 
