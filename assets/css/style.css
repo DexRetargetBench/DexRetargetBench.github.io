@@ -254,6 +254,10 @@ svg {
 /* ---------- Hero ---------- */
 
 .hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: clamp(32px, 5vw, 72px);
   padding-top: clamp(40px, 6vw, 60px);
   padding-bottom: 36px;
 }
@@ -271,25 +275,37 @@ h1 {
   text-wrap: balance;
 }
 
+/* The logos and the links sit to the right of the title, set off by a hairline; the links span the logo row. */
+.hero-aside {
+  display: grid;
+  justify-items: stretch;
+  row-gap: 20px;
+  padding: 6px 0 6px clamp(32px, 5vw, 72px);
+  border-left: 1px solid var(--line);
+}
+
 .affiliations {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  justify-items: center;
   align-items: center;
-  gap: 22px;
-  margin-top: 26px;
+  gap: 8px;
 }
 .affiliations img {
   display: block;
-  width: clamp(64px, 7vw, 76px);
-  height: clamp(64px, 7vw, 76px);
+  width: clamp(60px, 6vw, 76px);
+  height: clamp(60px, 6vw, 76px);
   object-fit: contain;
 }
 
 .links {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
-  margin-top: 22px;
+}
+.links .link-btn {
+  justify-content: center;
+  width: 100%;
 }
 
 .link-btn {
@@ -306,6 +322,14 @@ h1 {
 }
 .link-btn:hover {
   border-color: var(--ink);
+}
+.link-btn-primary {
+  color: var(--bg);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.link-btn-primary:hover {
+  opacity: 0.86;
 }
 .link-btn svg {
   flex: none;
@@ -404,68 +428,206 @@ h1 {
   text-wrap: pretty;
 }
 
-.carousel {
-  position: relative;
+/*
+ * Coverflow. The current card sits in the middle at --card-w; its neighbours stand behind it at
+ * either side, turned towards it, scaled down and dimmed, and reach into the page margins.
+ * A card holds two square clips side by side, the human demonstration and the robot rollout. Its
+ * width also follows the window height, so the whole card and its controls fit on screen.
+ */
+.compare {
+  container-type: inline-size;
+  --card-ratio: 2 / 1;
+  --card-w: min(920px, (100vh - 250px) * 2, 100cqw - 2 * clamp(20px, 12cqw, 300px));
+  --card-radius: 6px;
+  /* Room left at each side of the middle card, and how far a side card shifts into it: about a
+     third of the side card shows past the middle card, and its outer edge never comes closer than
+     --side-gap to the window. A turned card at scale 1 spans about 0.52 of its own width either
+     side of its centre. */
+  --room: calc((100cqw - var(--card-w)) / 2);
+  --side-scale: 0.58;
+  --side-gap: 28px;
+  --side-half: calc(0.52 * var(--side-scale) * var(--card-w));
+  --side-x: min(
+    calc(var(--card-w) / 2 + var(--room) - var(--side-gap) - var(--side-half) - 0.04 * var(--card-w)),
+    calc(var(--card-w) / 2 - var(--side-half) / 3)
+  );
+  --side-turn: 38deg;
+  --side-opacity: 0.75;
+  --side-filter: none;
+}
+:root[data-theme="dark"] .compare {
+  --side-opacity: 1;
+  --side-filter: brightness(0.5);
 }
 
-/* Slides share one grid cell; only the current one (and the one sliding out) is shown. */
+.compare .lede {
+  margin-inline: auto;
+  text-align: center;
+}
+
+.coverflow {
+  overflow-x: clip;
+  padding-block: 8px 26px;
+  margin-block: -8px -26px;
+}
+
 .slides {
-  display: grid;
-  overflow: hidden;
+  position: relative;
+  width: var(--card-w);
+  aspect-ratio: var(--card-ratio);
+  margin-inline: auto;
+  perspective: 1200px;
   touch-action: pan-y;
 }
 
-.pair {
+.slide {
+  position: absolute;
+  inset: 0;
+  transition:
+    transform 0.7s cubic-bezier(0.25, 0.1, 0.25, 1),
+    opacity 0.7s cubic-bezier(0.25, 0.1, 0.25, 1),
+    filter 0.7s ease;
+  will-change: transform, opacity;
+}
+.slide[data-pos="0"] {
+  z-index: 3;
+}
+.slide[data-pos="-1"],
+.slide[data-pos="1"] {
+  z-index: 2;
+  cursor: pointer;
+  opacity: var(--side-opacity);
+  filter: var(--side-filter);
+}
+.slide[data-pos="-1"] {
+  transform: translateX(calc(-1 * var(--side-x))) rotateY(var(--side-turn)) scale(var(--side-scale));
+}
+.slide[data-pos="1"] {
+  transform: translateX(var(--side-x)) rotateY(calc(-1 * var(--side-turn))) scale(var(--side-scale));
+}
+.slide[data-pos="-2"],
+.slide[data-pos="2"] {
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+}
+.slide[data-pos="-2"] {
+  transform: translateX(calc(-1.4 * var(--side-x))) rotateY(var(--side-turn)) scale(calc(0.7 * var(--side-scale)));
+}
+.slide[data-pos="2"] {
+  transform: translateX(calc(1.4 * var(--side-x))) rotateY(calc(-1 * var(--side-turn))) scale(calc(0.7 * var(--side-scale)));
+}
+.slide[data-pos="-1"]:hover,
+.slide[data-pos="1"]:hover {
+  opacity: calc(var(--side-opacity) + 0.15);
+}
+.slide:focus-visible {
+  outline: none;
+}
+.slide:focus-visible .diptych {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* The two clips share one frame, split by a hairline; both are rendered on white. */
+.diptych {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16px;
+  gap: 1px;
+  height: 100%;
+  overflow: hidden;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius);
+  box-shadow: 0 10px 28px -16px rgba(0, 0, 0, 0.3);
+  transition: box-shadow 0.7s ease;
+}
+.slide[data-pos="0"] .diptych {
+  box-shadow: 0 22px 60px -24px rgba(0, 0, 0, 0.38);
+}
+:root[data-theme="dark"] .diptych {
+  border-color: transparent;
+  box-shadow: none;
 }
 
-.slide {
-  grid-area: 1 / 1;
-  visibility: hidden;
+.half {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
 }
-.slide.is-current,
-.slide.is-leaving {
-  visibility: visible;
+.half .frame {
+  height: 100%;
+  aspect-ratio: auto; /* the half sets the shape: square here, not the 16:9 of other frames */
+  border: 0;
+  border-radius: 0;
 }
-
-/* Arrows sit on the outer edges, level with the middle of the frames (not the labels under them). */
-.arrow {
+.half-tag {
   position: absolute;
-  top: calc(50% - 15px);
-  z-index: 2;
+  top: 10px;
+  left: 12px;
+  z-index: 1;
+  font: 600 0.75rem/1.3 var(--sans);
+  color: #1f1f1d;
+  pointer-events: none;
+}
+.half-tag .note {
+  font-weight: 400;
+  color: #6b6a66;
+}
+
+/* A side card carries a play disc: clicking it brings that example forward. */
+/* The disc sits over the outer part of the card, the part left in view. */
+.veil {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center start;
+  /* Centre of the strip in view, in the card's own pixels (about 0.74 of a screen pixel there,
+     turned and scaled), less half the disc. */
+  padding-inline: max(8px, (var(--side-x) + var(--side-half) - var(--card-w) / 2) / 2 / 0.74 - 40px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+.slide[data-pos="-1"] .veil,
+.slide[data-pos="1"] .veil {
+  opacity: 1;
+}
+.slide[data-pos="1"] .veil {
+  justify-items: end;
+}
+.disc {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  margin-top: -20px;
-  color: var(--ink);
-  background: var(--bg);
-  border: 1px solid var(--line-strong);
+  width: 80px;
+  height: 80px;
+  color: #fff;
   border-radius: 50%;
+  background: rgba(20, 20, 20, 0.55);
+  backdrop-filter: blur(4px);
+  transition: transform 0.3s ease;
 }
-.arrow.prev {
-  left: -20px;
+/* Below this the strips in view are too narrow to hold it. */
+@container (max-width: 1199px) {
+  .veil {
+    display: none;
+  }
 }
-.arrow.next {
-  right: -20px;
+.disc svg {
+  width: 26px;
+  height: 26px;
+  margin-left: 4px;
+  fill: currentColor;
+  stroke: none;
 }
-.arrow:hover {
-  border-color: var(--ink);
+.slide:hover .disc {
+  transform: scale(1.08);
 }
 
-.pane figcaption {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 10px;
-  font-size: 0.8125rem;
-  color: var(--muted);
-}
-.pane-tag {
-  font-weight: 600;
-  color: var(--ink);
+/* Controls and caption line up with the middle card. */
+.stage-controls {
+  width: var(--card-w);
+  margin-inline: auto;
 }
 
 .transport {
@@ -544,16 +706,32 @@ h1 {
 
 .stage-foot {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px 40px;
-  margin-top: 22px;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+  text-align: center;
 }
 
 .pager {
   display: flex;
   flex: none;
-  margin: 2px -4px 0 0;
+  align-items: center;
+  margin: 0;
+}
+.dots {
+  display: flex;
+}
+.step {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  color: var(--muted);
+  border-radius: 50%;
+}
+.step:hover {
+  color: var(--ink);
 }
 .dot {
   padding: 10px 4px;
@@ -769,6 +947,58 @@ h2 {
   color: var(--muted);
 }
 
+/* ---------- News ---------- */
+
+/* A slim dated list under the overview: label on the left, entries on the right. */
+.news {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: 12px 32px;
+  margin-top: clamp(48px, 6vw, 64px);
+}
+
+.news-title {
+  padding-top: 14px;
+  border-top: 1px solid var(--line-strong);
+  font: 560 1.25rem/1.2 var(--serif);
+  letter-spacing: -0.01em;
+}
+
+.news-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line-strong);
+}
+
+.news-list li {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: 4px 24px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.news-list li:last-child {
+  border-bottom: 0;
+}
+
+.news-list time {
+  padding-top: 2px;
+  font: 400 0.8125rem/1.5 var(--mono);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.news-list p {
+  color: var(--ink);
+}
+
+.news-list .more {
+  margin-top: 0;
+  white-space: nowrap;
+}
+
 /* ---------- Why: prose and the setups table ---------- */
 
 /* The problem on the left, the bench's answer on the right, across the full width. */
@@ -903,6 +1133,118 @@ h2 {
   font-weight: 600;
 }
 
+/* Overview first: each cell shows its one-line summary, and a chosen column opens to the full text.
+   Without the script the table stays complete, so .short only shows once main.js marks it compact. */
+/* The view picker reads as a control: a label in front, outlined options, and the chosen one filled in ink. */
+.setups-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-top: 18px;
+}
+
+.setups-bar[hidden] {
+  display: none;
+}
+
+.setups-bar-label {
+  font: 500 0.6875rem/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.setups-bar .seg {
+  gap: 2px;
+  border-color: var(--line-strong);
+}
+
+.setups-bar .seg-btn {
+  color: var(--ink);
+}
+
+.setups-bar .seg-btn:hover {
+  background: var(--surface);
+}
+
+.setups-bar .seg-btn[aria-pressed="true"],
+.viewer-mode .seg-btn[aria-pressed="true"] {
+  color: var(--bg);
+  background: var(--ink);
+  box-shadow: none;
+}
+
+.setups .short {
+  display: none;
+}
+
+.setups.is-compact {
+  min-width: 960px;
+}
+
+.setups.is-compact .short {
+  display: block;
+}
+
+.setups.is-compact .full,
+.setups.is-compact .open .short {
+  display: none;
+}
+
+.setups.is-compact .open .full {
+  display: block;
+}
+
+.setups.is-compact td.open {
+  min-width: 20rem;
+}
+
+.setups.is-compact .open {
+  background: var(--surface);
+}
+
+.setups .pace {
+  display: block;
+  margin-top: 3px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.setups .pace::before {
+  content: "Played at ";
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.setups thead button {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+}
+
+.setups thead button:hover,
+.setups thead .open button {
+  color: var(--ink);
+}
+
+.setups thead button::after {
+  content: "+";
+  font: 400 0.75rem/1 var(--mono);
+  color: var(--faint);
+}
+
+.setups thead button[aria-expanded="true"]::after {
+  content: "−";
+}
+
+.setups:not(.is-compact) thead button::after {
+  content: none;
+}
+
 .table-after {
   margin-top: 16px;
   font: italic 400 1rem/1.5 var(--serif);
@@ -969,6 +1311,11 @@ h2 {
 
 .features em {
   color: var(--ink);
+}
+
+/* The design principles carry a heavier rule than the open challenges right after them. */
+.features.principles li {
+  border-top: 2px solid var(--ink);
 }
 
 /* ---------- How it works ---------- */
@@ -1047,20 +1394,6 @@ h2 {
 
 .flow-link .gap {
   margin-top: 8px;
-}
-
-.rules {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px 32px;
-  margin-top: 32px;
-  font-size: 0.9375rem;
-  color: var(--muted);
-}
-
-.rules strong {
-  font-weight: 500;
-  color: var(--ink);
 }
 
 /* ---------- Get started ---------- */
@@ -1392,10 +1725,10 @@ h2 {
   align-self: flex-start;
 }
 
-/* Same four columns as the "Get involved" items below, so the two rows line up. */
+/* One row for all maintainers on wide screens. */
 .people {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 20px 32px;
   margin: 24px 0 0;
   padding: 0;
@@ -1414,6 +1747,12 @@ h2 {
   font: 560 1.125rem/1.3 var(--serif);
   letter-spacing: -0.005em;
   color: var(--ink);
+}
+
+.people .affiliation {
+  margin-top: 4px;
+  font-size: 0.8125rem;
+  color: var(--muted);
 }
 
 /* ---------- Task viewer ---------- */
@@ -1485,6 +1824,158 @@ h2 {
   margin-left: 10px;
 }
 
+/* Under a 3D scene: the comparison's transport, a reset of the view, and the 3D / video switch. */
+.viewer-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px 24px;
+  margin-top: 12px;
+}
+.viewer-controls[hidden],
+.viewer-transport[hidden] {
+  display: none;
+}
+.viewer-transport {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 16px;
+}
+.viewer-reset {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+.viewer-reset:hover {
+  border-color: var(--ink);
+}
+
+/* The scene fills the frame; the poster covers it until it has loaded. The frame stays white in both
+   themes, as the videos are rendered on white, so its labels are fixed colours. */
+.frame .scene3d {
+  position: absolute;
+  inset: 0;
+}
+.frame .scene3d canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+.frame .scene3d canvas:active {
+  cursor: grabbing;
+}
+.frame.is-3d .cover {
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.frame.is-3d:not(.is-loading) .cover {
+  opacity: 0;
+}
+.scene3d-status {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding: 5px 9px;
+  font: 400 0.6875rem/1 var(--mono);
+  color: #6b6a66;
+  background: rgba(255, 255, 255, 0.88);
+  border-radius: 999px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+/* The trackball: translucent, so the scene shows through, and passed through by the pointer, so a drag
+   that starts on it turns the view. Its arrows pulse until the first drag. */
+.trackball {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  opacity: 0.62;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+.trackball-ball {
+  width: clamp(84px, 9vw, 120px);
+  height: auto;
+  overflow: visible;
+}
+.tb-sphere {
+  stroke: rgba(31, 31, 29, 0.3);
+  stroke-width: 0.8;
+}
+.tb-front {
+  fill: none;
+  stroke: #1f1f1d;
+  stroke-opacity: 0.55;
+  stroke-width: 1.1;
+}
+.tb-back {
+  fill: none;
+  stroke: #1f1f1d;
+  stroke-opacity: 0.2;
+  stroke-width: 0.8;
+  stroke-dasharray: 1.5 2.5;
+}
+.tb-shadow {
+  stroke: none;
+}
+.tb-shine {
+  fill: #fff;
+  stroke: none;
+  opacity: 0.85;
+}
+.tb-arrow {
+  fill: none;
+  stroke: #1f1f1d;
+  stroke-opacity: 0.7;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.frame:not(.interacted) .tb-arrow {
+  animation: tb-pulse 2.4s ease-in-out infinite;
+}
+@keyframes tb-pulse {
+  0%,
+  100% {
+    stroke-opacity: 0.3;
+  }
+  50% {
+    stroke-opacity: 0.85;
+  }
+}
+.trackball-caption {
+  font: 400 0.6875rem/1.2 var(--mono);
+  color: #6b6a66;
+  white-space: nowrap;
+  transition: opacity 0.4s;
+}
+.frame.is-loading .trackball-caption::before {
+  content: "Loading 3D · ";
+}
+.frame.interacted .trackball-caption {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .frame .tb-arrow {
+    animation: none;
+  }
+}
+.scene3d-status.on {
+  opacity: 1;
+}
+
 /* ---------- Responsive ---------- */
 
 @media (max-width: 1100px) {
@@ -1494,6 +1985,16 @@ h2 {
 }
 
 @media (max-width: 900px) {
+  .hero {
+    grid-template-columns: 1fr;
+    row-gap: 28px;
+  }
+  .hero-aside {
+    justify-self: start;
+    padding: 0;
+    border-left: 0;
+  }
+
   .grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -1505,11 +2006,20 @@ h2 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .rules {
+  .why-body {
     grid-template-columns: 1fr;
   }
 
-  .why-body {
+  .news {
+    grid-template-columns: 1fr;
+  }
+
+  .news-title {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .news-list li {
     grid-template-columns: 1fr;
   }
 }
@@ -1524,27 +2034,18 @@ h2 {
   .theme-toggle {
     margin-left: auto;
   }
-  .pair {
-    grid-template-columns: 1fr;
+  /* The side cards only show their edges here, and the labels shrink to fit the small halves. */
+  .compare {
+    --card-w: calc(100cqw - 2 * 18px);
+    --side-gap: -40px;
   }
-  /* Panes stack here, so the arrows move to the middle of the upper frame. */
-  .carousel {
-    container-type: inline-size;
+  .half-tag {
+    top: 7px;
+    left: 8px;
+    font-size: 0.6875rem;
   }
-  .arrow {
-    top: calc(100cqw * 9 / 32);
-    width: 36px;
-    height: 36px;
-    margin-top: -18px;
-  }
-  .arrow.prev {
-    left: -14px;
-  }
-  .arrow.next {
-    right: -14px;
-  }
-  .stage-foot {
-    flex-direction: column-reverse;
+  .half-tag .note {
+    display: none;
   }
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1582,10 +2083,37 @@ h2 {
   .defs dd {
     margin-bottom: 8px;
   }
+
+  /* Wrapped onto several lines the shared pill turns into a blob, so each option gets its own outline. */
+  .setups-bar .seg {
+    gap: 6px;
+    padding: 0;
+    border: 0;
+  }
+
+  .setups-bar .seg-btn {
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+  }
+
+  /* On a phone an opened dimension shows alone beside the method names, like a tab. */
+  .setups.has-open {
+    min-width: 0;
+  }
+
+  .setups.has-open tr > :not(:first-child):not(.open) {
+    display: none;
+  }
+
+  .setups.has-open td.open {
+    min-width: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .slide {
+    transition-duration: 0.01s;
   }
 }

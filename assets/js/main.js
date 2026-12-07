@@ -132,11 +132,11 @@
     clock: $("#compare-clock"),
     items: [],
     current: null,
-    animations: [],
     videos: [],
     task: null,
     time: 0,
     playing: false,
+    scrubbing: false,
     visible: true,
   };
 
@@ -202,85 +202,131 @@
     lastFrame = now;
     const [lead, follower] = stage.videos;
     const on = stage.playing && stage.visible;
-    if (follower) runPair(lead, follower, on);
+    // A finished pair hands over to the next one, as long as no one is holding the scrubber.
+    const advance = on && !stage.scrubbing && stage.items.length > 1;
+    if (advance && stage.videos.some((video) => video.ended)) stepExample(1);
+    else if (follower) runPair(lead, follower, on);
     else if (lead) run(lead, on);
-    if (lead) stage.time = lead.currentTime;
-    else if (on) stage.time = (stage.time + dt) % stage.task.duration;
-    if (lead || stage.playing) paintClock();
+    if (stage.videos[0]) stage.time = stage.videos[0].currentTime;
+    else if (on) {
+      stage.time += dt;
+      if (stage.time >= stage.task.duration) {
+        if (advance) stepExample(1);
+        else stage.time %= stage.task.duration;
+      }
+    }
+    if (stage.videos[0] || stage.playing) paintClock();
     requestAnimationFrame(tick);
   }
 
-  // One slide per compared task: human on the left, robot on the right. Until a pair plays, each
-  // pane shows its clip's first frame, so the two start from the same moment and view.
-  const SLIDE_GAP = 16;
+  // One card per compared task: the human demonstration and the robot rollout joined into one
+  // diptych (side by side, stacked on phones). The current card plays in the middle; its
+  // neighbours stand angled at either side, showing their first frames, and bring themselves
+  // forward when clicked.
+  const PLAY_ICON = '<svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M4.5 2.5v11l9-5.5z" /></svg>';
 
   function buildSlide(task, index, count) {
     const human = el("div", { class: "frame" });
     const robot = el("div", { class: "frame" });
-    const pane = (frame, title, note) =>
+    const half = (frame, title, note) =>
       el(
         "figure",
-        { class: "pane" },
+        { class: "half" },
         frame,
-        el("figcaption", {}, el("span", { class: "pane-tag", text: title }), el("span", { text: note }))
+        el("figcaption", { class: "half-tag" }, title, note ? el("span", { class: "note", text: ` · ${note}` }) : "")
       );
+    const veil = el("span", { class: "veil", "aria-hidden": "true" }, el("span", { class: "disc" }));
+    veil.firstChild.innerHTML = PLAY_ICON;
     const node = el(
       "div",
-      { class: "pair slide", role: "group", "aria-roledescription": "slide", "aria-label": `Example ${index + 1} of ${count}` },
-      pane(human, "Human demonstration", "reference"),
-      pane(robot, "Robot rollout", `${D.robot} · simulated`)
+      { class: "slide" },
+      el("div", { class: "diptych" }, half(human, "Human demonstration"), half(robot, "Robot rollout", D.robot)),
+      veil
     );
     const clip = (frame, kind, label) =>
       fillFrameWhole(frame, kind, task, label, { poster: mediaUrl(kind, task, "start.jpg") });
     const videos = [
-      clip(human, "human", "human demonstration · 16:9 video"),
-      clip(robot, "robot", "robot rollout · 16:9 video"),
+      clip(human, "compare/human", "human demonstration · 1:1 video"),
+      clip(robot, "compare/robot", "robot rollout · 1:1 video"),
     ].filter(Boolean);
-    // A pair wraps as one (runPair), so neither clip loops on its own.
-    if (videos.length === 2) for (const video of videos) video.loop = false;
-    const dot = el("button", { class: "dot", type: "button", "aria-label": `Example ${index + 1} of ${count}` });
+    // A pair plays through as one (runPair) and then hands over, so neither clip loops on its own.
+    for (const video of videos) video.loop = false;
+    const label = `Example ${index + 1} of ${count}`;
+    const dot = el("button", { class: "dot", type: "button", "aria-label": label });
     dot.addEventListener("click", () => showExample(index));
-    return { task, node, videos, dot };
+    const item = { task, node, videos, dot, label };
+    node.addEventListener("click", () => {
+      if (item !== stage.current) showExample(index);
+    });
+    node.addEventListener("keydown", (event) => {
+      if (item === stage.current || (event.key !== "Enter" && event.key !== " ")) return;
+      event.preventDefault();
+      showExample(index);
+    });
+    return item;
   }
 
-  // direction: 1 brings the new slide in from the right, -1 from the left, 0 swaps without motion.
-  function showExample(index, direction) {
+  // Where each card stands: 0 in the middle, -1 and 1 at the sides, -2 and 2 out of sight behind
+  // them. Offsets wrap around, so the first and last examples are neighbours.
+  function placeSlides() {
+    const count = stage.items.length;
+    const at = stage.items.indexOf(stage.current);
+    for (const [index, item] of stage.items.entries()) {
+      let offset = (((index - at) % count) + count) % count;
+      if (offset > count / 2) offset -= count;
+      const pos = Math.max(-2, Math.min(2, offset));
+      const side = Math.abs(pos) === 1;
+      item.node.dataset.pos = String(pos);
+      item.node.inert = pos !== 0 && !side;
+      item.node.setAttribute("aria-hidden", String(pos !== 0));
+      if (side) {
+        item.node.setAttribute("role", "button");
+        item.node.setAttribute("tabindex", "0");
+        item.node.setAttribute("aria-label", `Show ${item.label.toLowerCase()}`);
+        item.node.removeAttribute("aria-hidden");
+      } else {
+        item.node.setAttribute("role", "group");
+        item.node.setAttribute("aria-roledescription", "slide");
+        item.node.setAttribute("aria-label", item.label);
+        item.node.removeAttribute("tabindex");
+      }
+      item.dot.setAttribute("aria-current", String(pos === 0));
+    }
+  }
+
+  function showExample(index) {
     const count = stage.items.length;
     const next = stage.items[(index + count) % count];
     const previous = stage.current;
     if (next === previous) return;
-    if (direction === undefined) {
-      direction = previous ? Math.sign(stage.items.indexOf(next) - stage.items.indexOf(previous)) : 0;
-    }
 
-    for (const animation of stage.animations) animation.cancel();
-    stage.animations = [];
-    if (previous) for (const video of previous.videos) video.pause();
-    for (const item of stage.items) {
-      item.node.classList.remove("is-leaving");
-      item.node.classList.toggle("is-current", item === next);
-      item.node.inert = item !== next;
-      item.dot.setAttribute("aria-current", String(item === next));
+    // The card leaving the middle goes back to its first frame, like the other side cards.
+    if (previous) {
+      for (const video of previous.videos) {
+        video.pause();
+        video.playbackRate = 1;
+        if (video.readyState > 0) video.currentTime = 0;
+      }
     }
-
-    if (previous && direction && !reducedMotion) {
-      const offset = (sign) => `translateX(calc(${sign * 100}% + ${sign * SLIDE_GAP}px))`;
-      const timing = { duration: 460, easing: "cubic-bezier(0.22, 0.7, 0.2, 1)" };
-      previous.node.classList.add("is-leaving");
-      const leave = previous.node.animate([{ transform: "none" }, { transform: offset(-direction) }], timing);
-      const enter = next.node.animate([{ transform: offset(direction) }, { transform: "none" }], timing);
-      leave.onfinish = () => previous.node.classList.remove("is-leaving");
-      stage.animations = [leave, enter];
-    }
-
     stage.current = next;
+    placeSlides();
+
     stage.videos = next.videos;
     stage.task = next.task;
     stage.time = 0;
     for (const video of next.videos) {
       loadWhole(video);
-      video.currentTime = 0;
+      if (video.readyState > 0) video.currentTime = 0;
     }
+    // Fetch the next pair once this one can play through, so the hand-over does not stall.
+    const upcoming = stage.items[(stage.items.indexOf(next) + 1) % count];
+    const preload = () => {
+      if (stage.current === next) for (const video of upcoming.videos) loadWhole(video);
+    };
+    const lead = next.videos[0];
+    if (!lead || lead.readyState >= 4) preload();
+    else lead.addEventListener("canplaythrough", preload, { once: true });
+
     stage.caption.replaceChildren(
       "Left, the reference: human hands and object as recorded. " +
         "Right, a robot rollout of the same task in simulation, on the same clock.",
@@ -292,7 +338,7 @@
     paintClock();
   }
 
-  const stepExample = (direction) => showExample(stage.items.indexOf(stage.current) + direction, direction);
+  const stepExample = (direction) => showExample(stage.items.indexOf(stage.current) + direction);
 
   const compared = D.comparison.map(([key, id]) => taskOf(D.datasets.find((ds) => ds.key === key), id));
   stage.items = compared.map((task, index) => buildSlide(task, index, compared.length));
@@ -301,7 +347,8 @@
 
   $("#compare-prev").addEventListener("click", () => stepExample(-1));
   $("#compare-next").addEventListener("click", () => stepExample(1));
-  stage.carousel.addEventListener("keydown", (event) => {
+  $("#compare").addEventListener("keydown", (event) => {
+    if (event.target === stage.scrub) return;
     const direction = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
     if (!direction) return;
     event.preventDefault();
@@ -324,10 +371,12 @@
 
   stage.play.addEventListener("click", () => setPlaying(!stage.playing));
   stage.scrub.addEventListener("input", () => seek((stage.scrub.value / 1000) * stageDuration()));
+  stage.scrub.addEventListener("pointerdown", () => (stage.scrubbing = true));
+  for (const type of ["pointerup", "pointercancel"]) stage.scrub.addEventListener(type, () => (stage.scrubbing = false));
 
   new IntersectionObserver(([entry]) => {
     stage.visible = entry.isIntersecting;
-  }).observe(stage.slides);
+  }).observe(stage.carousel);
 
   showExample(0);
   requestAnimationFrame(tick);
@@ -578,6 +627,29 @@
   renderGroupLine();
   renderBoard();
 
+  /* ---------- News ---------- */
+
+  {
+    const news = (window.DRB_NEWS || [])
+      .slice()
+      .sort((a, b) => b.date.localeCompare(a.date))
+      .slice(0, 3);
+    if (news.length) {
+      const fmt = new Intl.DateTimeFormat("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
+      $("#news-list").replaceChildren(
+        ...news.map((item) => {
+          const body = el("p", {}, item.text);
+          if (item.link) {
+            const external = !item.link.href.startsWith("#");
+            body.append(" ", el("a", { class: "more", href: item.link.href, rel: external ? "noopener" : null, text: item.link.label }));
+          }
+          return el("li", {}, el("time", { dateTime: item.date, text: fmt.format(new Date(`${item.date}T00:00:00Z`)) }), body);
+        })
+      );
+      $("#news").hidden = false;
+    }
+  }
+
   /* ---------- Task gallery ---------- */
 
   const gallery = {
@@ -728,18 +800,214 @@
     id: $("#viewer-id"),
     tags: $("#viewer-tags"),
     pos: $("#viewer-pos"),
+    controls: $("#viewer-controls"),
+    transport: $("#viewer-transport"),
+    play: $("#viewer-play"),
+    scrub: $("#viewer-scrub"),
+    clock: $("#viewer-clock"),
+    modes: [...document.querySelectorAll("#viewer-mode button")],
     index: 0,
+    mode: "3d", // the visitor's choice, kept from task to task
+    scene: null, // the open 3D scene
+    token: 0, // bumped whenever the frame changes, so a scene that loads late is dropped
   };
 
-  function showInViewer(index) {
+  const has3d = (task) => (D.media.web3d || []).includes(`${task.ds.key}/${task.id}`);
+  // Path tracing refines a paused view; too slow for phones and tablets, which keep the real-time view.
+  const coarsePointer = matchMedia("(pointer: coarse)").matches;
+
+  function clearViewer() {
+    viewer.token++;
+    viewer.scene?.dispose();
+    viewer.scene = null;
+  }
+
+  function paintClockAt(time, duration, playing) {
+    const fraction = duration ? Math.min(time / duration, 1) : 0;
+    viewer.scrub.value = Math.round(fraction * 1000);
+    viewer.scrub.style.setProperty("--p", `${fraction * 100}%`);
+    viewer.scrub.setAttribute("aria-valuetext", `${seconds(time)} of ${seconds(duration)}`);
+    viewer.clock.textContent = `${time.toFixed(1).padStart(4, "0")} / ${seconds(duration)}`;
+    viewer.play.setAttribute("aria-pressed", String(playing));
+    viewer.play.setAttribute("aria-label", playing ? "Pause" : "Play");
+  }
+
+  function paintViewerClock() {
+    const view = viewer.scene;
+    if (view?.meta) paintClockAt(view.time, view.duration, view.playing);
+  }
+
+  /* Where the open view is in the demonstration, so switching between 3D and video continues there. */
+  function viewerPosition() {
+    const view = viewer.scene;
+    if (view?.meta) return { time: view.time, playing: view.playing };
+    const video = viewer.frame.querySelector("video");
+    if (video) return { time: video.currentTime, playing: !video.paused && !video.ended };
+    return null;
+  }
+
+  function showVideo(task, resume) {
+    const video = fillFrameWhole(viewer.frame, "human", task, `human demonstration · ${seconds(task.duration)}`, {
+      controls: true,
+      autoplay: resume ? resume.playing : true,
+    });
+    if (!video) return;
+    if (resume) video.addEventListener("loadedmetadata", () => (video.currentTime = resume.time), { once: true });
+    loadWhole(video);
+  }
+
+  /* A translucent trackball in the frame's corner says the scene can be turned. Its rings are the
+     scene's equator and two meridians, drawn as the camera sees them, so the ball turns with the view;
+     the near half of each ring is solid, the far half faint. Arrows around it point along the drags. */
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  function svgEl(tag, attrs = {}) {
+    const node = document.createElementNS(SVG_NS, tag);
+    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+    return node;
+  }
+
+  function trackball() {
+    const R = 30;
+    const svg = svgEl("svg", { viewBox: "-50 -50 100 100", class: "trackball-ball", "aria-hidden": "true" });
+    const fill = svgEl("radialGradient", { id: "trackball-fill", cx: "38%", cy: "30%", r: "78%" });
+    for (const [offset, color, alpha] of [[0, "#ffffff", 0.97], [0.5, "#eef0f3", 0.92], [0.85, "#cfd4db", 0.94], [1, "#b8bec8", 0.96]]) {
+      fill.append(svgEl("stop", { offset, "stop-color": color, "stop-opacity": alpha }));
+    }
+    // A soft contact shadow under the ball, so it sits in the frame like an object.
+    const shade = svgEl("radialGradient", { id: "trackball-shadow" });
+    for (const [offset, alpha] of [[0, 0.22], [1, 0]]) {
+      shade.append(svgEl("stop", { offset, "stop-color": "#1f1f1d", "stop-opacity": alpha }));
+    }
+    const defs = svgEl("defs");
+    defs.append(fill, shade);
+    const back = svgEl("path", { class: "tb-back" });
+    const front = svgEl("path", { class: "tb-front" });
+    // An arc of radius r from a0 to a1 degrees (counter-clockwise, y up) with a head at both ends.
+    const arrow = (a0, a1, r) => {
+      const point = (a) => [r * Math.cos((a * Math.PI) / 180), -r * Math.sin((a * Math.PI) / 180)];
+      const head = (a, sign) => {
+        const [x, y] = point(a);
+        const t = (a * Math.PI) / 180;
+        const [dx, dy] = [-Math.sin(t) * sign, -Math.cos(t) * sign]; // direction of travel there
+        const wing = (turn) => {
+          const c = Math.cos(turn), s = Math.sin(turn);
+          return [x - 5 * (dx * c - dy * s), y - 5 * (dx * s + dy * c)];
+        };
+        const [l, rr] = [wing(0.55), wing(-0.55)];
+        return `M${l[0].toFixed(2)},${l[1].toFixed(2)}L${x.toFixed(2)},${y.toFixed(2)}L${rr[0].toFixed(2)},${rr[1].toFixed(2)}`;
+      };
+      const [x0, y0] = point(a0), [x1, y1] = point(a1);
+      return `M${x0.toFixed(2)},${y0.toFixed(2)}A${r},${r} 0 0 0 ${x1.toFixed(2)},${y1.toFixed(2)}` + head(a1, 1) + head(a0, -1);
+    };
+    svg.append(
+      defs,
+      svgEl("ellipse", { cx: 0, cy: R + 3.5, rx: R * 0.75, ry: 3.2, fill: "url(#trackball-shadow)", class: "tb-shadow" }),
+      svgEl("circle", { r: R, class: "tb-sphere", fill: "url(#trackball-fill)" }),
+      back,
+      front,
+      svgEl("ellipse", { cx: -10, cy: -14, rx: 9, ry: 4.2, transform: "rotate(-30 -10 -14)", class: "tb-shine" }),
+      svgEl("path", { class: "tb-arrow", d: arrow(232, 308, 41) }), // left and right
+      svgEl("path", { class: "tb-arrow", d: arrow(142, 218, 41) }) // up and down
+    );
+    const caption = el("span", {
+      class: "trackball-caption",
+      text: coarsePointer ? "Drag to rotate · pinch to zoom" : "Drag to rotate · scroll to zoom",
+    });
+    const root = el("div", { class: "trackball" }, svg, caption);
+
+    const circles = [
+      [[1, 0, 0], [0, 1, 0]], // equator, z up
+      [[1, 0, 0], [0, 0, 1]],
+      [[0, 1, 0], [0, 0, 1]],
+    ];
+    const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const update = ({ right, up, back: towards }) => {
+      let near = "", far = "";
+      for (const [u, v] of circles) {
+        let side = null;
+        for (let i = 0; i <= 96; i++) {
+          const t = (i / 96) * 2 * Math.PI;
+          const w = [0, 1, 2].map((k) => u[k] * Math.cos(t) + v[k] * Math.sin(t));
+          const xy = `${(dot(w, right) * R).toFixed(2)},${(-dot(w, up) * R).toFixed(2)}`;
+          const isNear = dot(w, towards) >= 0;
+          if (isNear !== side) {
+            // Close the side just left at this point, so the two halves meet without a gap.
+            if (side !== null) side ? (near += `L${xy}`) : (far += `L${xy}`);
+            isNear ? (near += `M${xy}`) : (far += `M${xy}`);
+            side = isNear;
+          } else {
+            isNear ? (near += `L${xy}`) : (far += `L${xy}`);
+          }
+        }
+      }
+      front.setAttribute("d", near);
+      back.setAttribute("d", far);
+    };
+    // The videos' view (azimuth 90°, elevation -30°) until the scene reports its own.
+    update({ right: [1, 0, 0], up: [0, 0.5, 0.866], back: [0, -0.866, 0.5] });
+    return { root, update };
+  }
+
+  /* The demonstration as a 3D scene: drag to turn it, and once it rests a path tracer refines the view
+     towards the rendered video's look. The poster stands in while the scene downloads. */
+  async function show3d(task, resume) {
+    const token = viewer.token;
+    const frame = viewer.frame;
+    frame.replaceChildren();
+    frame.classList.remove("ph", "interacted");
+    frame.classList.add("is-3d", "is-loading");
+    const stage = el("div", { class: "scene3d" });
+    const status = el("span", { class: "scene3d-status", "aria-live": "polite" });
+    const ball = trackball();
+    frame.append(stage, el("img", { class: "cover", src: mediaUrl("human", task, "jpg"), alt: "" }), ball.root, status);
+    stage.addEventListener("pointerdown", () => frame.classList.add("interacted"), { once: true });
+    let view;
+    try {
+      const { Scene3D } = await import("./scene3d.js");
+      if (token !== viewer.token) return;
+      view = viewer.scene = new Scene3D(stage, { traceAfter: coarsePointer ? null : 600 });
+      await view.load(`${D.media.base}/web3d`, `${task.ds.key}/${encodeURIComponent(task.id)}`);
+    } catch (error) {
+      console.error(error);
+      if (token !== viewer.token) return;
+      clearViewer(); // no WebGL, or the scene failed: the video instead
+      frame.classList.remove("is-3d", "is-loading");
+      viewer.transport.hidden = true;
+      showVideo(task, resume);
+      return;
+    }
+    if (token !== viewer.token) return;
+    frame.classList.remove("is-loading");
+    view.onChange(paintViewerClock);
+    view.onView(ball.update);
+    if (resume) view.seek(resume.time);
+    if (resume ? resume.playing : !reducedMotion) view.play();
+    paintViewerClock();
+    const report = () => {
+      if (token !== viewer.token) return;
+      status.textContent = view.showingTrace ? `Path tracing · ${Math.floor(view.samples)} samples` : "";
+      status.classList.toggle("on", view.showingTrace);
+      requestAnimationFrame(report);
+    };
+    report();
+  }
+
+  /* resume, from viewerPosition(), continues at that moment; a newly opened task starts at its beginning. */
+  function showInViewer(index, resume = null) {
     const list = gallery.shown;
     viewer.index = (index + list.length) % list.length;
     const task = list[viewer.index];
-    const video = fillFrameWhole(viewer.frame, "human", task, `human demonstration · ${seconds(task.duration)}`, {
-      controls: true,
-      autoplay: true,
-    });
-    if (video) loadWhole(video);
+    clearViewer();
+    // The bar shows where the view will start, also while a 3D scene is still loading.
+    paintClockAt(resume ? resume.time : 0, task.duration, resume ? resume.playing : !reducedMotion);
+    viewer.frame.classList.remove("is-3d", "is-loading");
+    const offer3d = has3d(task);
+    const use3d = offer3d && viewer.mode === "3d";
+    viewer.controls.hidden = !offer3d;
+    viewer.transport.hidden = !use3d;
+    for (const button of viewer.modes) button.setAttribute("aria-pressed", String(button.dataset.mode === (use3d ? "3d" : "video")));
+    if (use3d) show3d(task, resume);
+    else showVideo(task, resume);
     viewer.dataset.textContent = task.ds.name;
     viewer.id.textContent = task.id;
     viewer.id.title = task.id;
@@ -756,13 +1024,64 @@
   $("#viewer-next").addEventListener("click", () => showInViewer(viewer.index + 1));
   $("#viewer-close").addEventListener("click", () => viewer.dialog.close());
   viewer.dialog.addEventListener("keydown", (event) => {
+    if (event.target.matches?.("input")) return; // arrows move the scrub bar
     if (event.key === "ArrowLeft") showInViewer(viewer.index - 1);
     if (event.key === "ArrowRight") showInViewer(viewer.index + 1);
   });
   viewer.dialog.addEventListener("click", (event) => {
     if (event.target === viewer.dialog) viewer.dialog.close();
   });
-  viewer.dialog.addEventListener("close", () => viewer.frame.replaceChildren());
+  viewer.dialog.addEventListener("close", () => {
+    clearViewer();
+    viewer.frame.replaceChildren();
+  });
+  viewer.play.addEventListener("click", () => {
+    const view = viewer.scene;
+    if (view?.meta) view.playing ? view.pause() : view.play();
+  });
+  viewer.scrub.addEventListener("input", () => {
+    const view = viewer.scene;
+    if (view?.meta) view.seek((viewer.scrub.value / 1000) * view.duration);
+  });
+  $("#viewer-reset").addEventListener("click", () => viewer.scene?.resetView());
+  for (const button of viewer.modes) {
+    button.addEventListener("click", () => {
+      if (viewer.mode === button.dataset.mode) return;
+      const resume = viewerPosition();
+      viewer.mode = button.dataset.mode;
+      showInViewer(viewer.index, resume);
+    });
+  }
+
+  /* ---------- Setups table: overview, one dimension, or everything ---------- */
+
+  {
+    const table = $("#setups");
+    const bar = $("#setups-bar");
+    const chips = [...bar.querySelectorAll("button")];
+    const heads = [...table.tHead.rows[0].cells].map((th, i) => {
+      if (i === 0) return null;
+      const button = el("button", { type: "button", "aria-expanded": "false" }, ...th.childNodes);
+      th.append(button);
+      return button;
+    });
+    // "" is the overview, "all" the full table, and a column index opens that dimension alone.
+    let view = "";
+    const show = (next) => {
+      view = next;
+      table.classList.toggle("is-compact", view !== "all");
+      table.classList.toggle("has-open", view !== "" && view !== "all");
+      for (const row of table.rows) {
+        [...row.cells].forEach((cell, i) => cell.classList.toggle("open", String(i) === view));
+      }
+      for (const chip of chips) chip.setAttribute("aria-pressed", String(chip.dataset.view === view));
+      heads.forEach((button, i) => button?.setAttribute("aria-expanded", String(view === "all" || String(i) === view)));
+    };
+    for (const chip of chips) chip.addEventListener("click", () => show(chip.dataset.view));
+    heads.forEach((button, i) => button?.addEventListener("click", () => show(view === String(i) ? "" : String(i))));
+    bar.hidden = false;
+    show("");
+  }
 
   /* ---------- Small things ---------- */
 

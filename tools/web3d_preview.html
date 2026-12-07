@@ -1,0 +1,79 @@
+<!doctype html>
+<!-- Development page for the 3D viewer: one exported scene at a fixed size and frame.
+     ?scene=<dataset>--<sequence> (as synced into assets/media/web3d)&frame=<n>&w=1280&h=720&still=1&ao=0&aoi=1 (still: no controls, for screenshots) -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>3D preview</title>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../assets/vendor/three/three.module.js",
+          "three/addons/": "../assets/vendor/three/addons/",
+          "three/examples/jsm/": "../assets/vendor/three/addons/",
+          "three-mesh-bvh": "../assets/vendor/three-mesh-bvh/index.module.js",
+          "three-gpu-pathtracer": "../assets/vendor/three-gpu-pathtracer/index.module.js"
+        }
+      }
+    </script>
+    <style>
+      html, body { margin: 0; background: #fff; font: 13px system-ui, sans-serif; }
+      #stage { position: relative; background: #fff; }
+      #stage canvas { display: block; width: 100%; height: 100%; }
+      #bar { padding: 8px; display: flex; gap: 8px; align-items: center; }
+      #bar input[type=range] { flex: 1; }
+    </style>
+  </head>
+  <body>
+    <div id="stage"></div>
+    <div id="bar"><button id="play">Play</button><input id="scrub" type="range" min="0" max="1000" value="0" /><span id="info"></span><button id="reset">Reset view</button></div>
+    <script>
+      // Errors land in the page, where a headless --dump-dom shows them.
+      const report = (m) => document.body.insertAdjacentHTML("beforeend", `<pre class="error">${m}</pre>`);
+      addEventListener("error", (e) => report(e.message));
+      addEventListener("unhandledrejection", (e) => report(e.reason?.stack || e.reason));
+      for (const level of ["error", "warn"]) {
+        const original = console[level];
+        console[level] = (...args) => (report(`${level}: ${args.join(" ")}`), original(...args));
+      }
+    </script>
+    <script type="module">
+      import { Scene3D } from "../assets/js/scene3d.js";
+      const q = new URLSearchParams(location.search);
+      const w = +(q.get("w") || 1280), h = +(q.get("h") || 720);
+      const stage = document.getElementById("stage");
+      stage.style.width = `${w}px`;
+      stage.style.height = `${h}px`;
+      const still = q.has("still");
+      if (still) document.getElementById("bar").remove();
+      const view = new Scene3D(stage, {
+        interactive: !still, preserveDrawingBuffer: still, pixelRatio: still ? 1 : undefined,
+        ao: q.get("ao") !== "0", samples: q.has("samples") ? +q.get("samples") : undefined, aoIntensity: q.has("aoi") ? +q.get("aoi") : undefined, aoOutput: q.get("aoout") || undefined, only: q.get("only") || undefined, ground: q.has("ground") ? +q.get("ground") : undefined, skinRoughness: q.has("sr") ? +q.get("sr") : undefined, skinSpecular: q.has("ss") ? +q.get("ss") : undefined,
+        traceAfter: q.has("pt") ? 0 : still ? null : undefined, maxSamples: q.has("pt") ? +q.get("pt") : undefined, discScale: q.has("disc") ? +q.get("disc") : undefined, shadowType: q.get("shadow") || undefined, normalBias: q.has("nb") ? +q.get("nb") : undefined,
+      });
+      const [dataset, sequence] = (q.get("scene") || "arctic--s01-box_use_01").split(/--(.*)/s);
+      await view.load("../assets/media/web3d", `${dataset}/${encodeURIComponent(sequence)}`);
+      view.seek(+(q.get("frame") || 0) / view.meta.fps + 1e-6);
+      window.view = view;
+      if (!still) {
+        const play = document.getElementById("play"), scrub = document.getElementById("scrub"), info = document.getElementById("info");
+        play.onclick = () => (view.playing ? view.pause() : view.play());
+        scrub.oninput = () => view.seek((scrub.value / 1000) * view.duration);
+        document.getElementById("reset").onclick = () => view.resetView();
+        view.onChange(() => {
+          play.textContent = view.playing ? "Pause" : "Play";
+          scrub.value = (view.time / view.duration) * 1000;
+          info.textContent = `frame ${view.frame}`;
+        });
+      }
+      // Screenshots wait for the requested path-traced samples (?pt=<n>), or for two frames.
+      const target = q.has("pt") ? +q.get("pt") : 0;
+      const wait = () => {
+        if (view.samples >= target && (target === 0 || view.tracing)) return (document.title = "ready");
+        document.title = `waiting: ${view.mode}, ${view.samples.toFixed(1)} samples`;
+        requestAnimationFrame(wait);
+      };
+      requestAnimationFrame(() => requestAnimationFrame(wait));
+    </script>
+  </body>
+</html>

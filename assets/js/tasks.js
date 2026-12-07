@@ -6,9 +6,11 @@
  * a = articulated object, i = in-hand.
  *
  * Media is looked up by convention, relative to media.base:
- *   human/<dataset>/<sequence id>.mp4   every task
- *   robot/<dataset>/<sequence id>.mp4   the tasks listed in comparison
- * each with <sequence id>.jpg, its poster, and <sequence id>.start.jpg, its first frame.
+ *   human/<dataset>/<sequence id>.mp4           every task, 16:9
+ *   compare/human/<dataset>/<sequence id>.mp4   the tasks listed in comparison, square
+ *   compare/robot/<dataset>/<sequence id>.mp4   the robot rollouts of the same tasks, square
+ * each with <sequence id>.jpg, its poster, and <sequence id>.start.jpg, its first frame, and
+ *   web3d/<dataset>/<sequence id>/      a task's 3D scene for the viewer (scene.json, data.bin.gz)
  * Which of these files exist is listed in media.js, which tools/sync_media.py generates;
  * anything not listed there is drawn as a placeholder and requests nothing.
  */
@@ -16,7 +18,9 @@ window.DRB = {
   media: {
     base: "assets/media",
     human: [],
-    robot: [],
+    "compare/human": [],
+    "compare/robot": [],
+    web3d: [],
   },
 
   attributes: [
