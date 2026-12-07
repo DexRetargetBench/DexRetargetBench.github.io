@@ -1,4 +1,4 @@
-/* Site data: datasets, the 50 tasks of suite v0.2 (the same sequences as v0.1), and where media lives.
+/* Site data: datasets, the 50 tasks of suite v0.4, and where media lives.
  *
  * Task rows:
  *   [sequence id, attributes, reference duration in seconds]
