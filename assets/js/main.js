@@ -223,7 +223,6 @@
   // diptych (side by side, stacked on phones). The current card plays in the middle; its
   // neighbours stand angled at either side, showing their first frames, and bring themselves
   // forward when clicked.
-  const PLAY_ICON = '<svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M4.5 2.5v11l9-5.5z" /></svg>';
 
   function buildSlide(task, index, count) {
     const human = el("div", { class: "frame" });
@@ -235,13 +234,10 @@
         frame,
         el("figcaption", { class: "half-tag" }, title, note ? el("span", { class: "note", text: ` · ${note}` }) : "")
       );
-    const veil = el("span", { class: "veil", "aria-hidden": "true" }, el("span", { class: "disc" }));
-    veil.firstChild.innerHTML = PLAY_ICON;
     const node = el(
       "div",
       { class: "slide" },
-      el("div", { class: "diptych" }, half(human, "Human demonstration"), half(robot, "Robot rollout", D.robot)),
-      veil
+      el("div", { class: "diptych" }, half(human, "Human demonstration"), half(robot, "Robot rollout", D.robot))
     );
     const clip = (frame, kind, label) =>
       fillFrameWhole(frame, kind, task, label, { poster: mediaUrl(kind, task, "start.jpg") });
