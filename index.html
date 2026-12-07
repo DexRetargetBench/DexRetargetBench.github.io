@@ -301,71 +301,6 @@
         </aside>
       </section>
 
-      <section class="design wrap" id="design" aria-labelledby="design-title">
-        <div class="section-head">
-          <h2 id="design-title">Designed for fair comparison</h2>
-        </div>
-        <ul class="features principles">
-          <li>
-            <h3>Same task, same physics</h3>
-            <p>Demonstration, objects, robot and physics are sealed in each task, identical for every method.</p>
-          </li>
-          <li>
-            <h3>Scored by the bench</h3>
-            <p>Your controller only sends joint targets; the bench runs the physics and scores what happened, failures included.</p>
-          </li>
-          <li>
-            <h3>More than tracking</h3>
-            <p>Tracking accuracy, action quality and compute cost, each scored.</p>
-            <a class="more" href="https://github.com/DexRetargetBench/h2r-bench/blob/main/docs/evaluation/metrics.md" rel="noopener">Metric definitions</a>
-          </li>
-        </ul>
-      </section>
-
-      <section class="challenges wrap" id="challenges" aria-labelledby="challenges-title">
-        <div class="section-head">
-          <h2 id="challenges-title">Open challenges</h2>
-          <p>The tasks leave plenty to solve. A few directions the bench is built to measure:</p>
-        </div>
-        <ul class="features">
-          <li>
-            <h3>Succeed on every task</h3>
-            <p>Two-handed tool use, articulated objects and in&#8209;hand reorientation at the demonstrated speed: all fifty, every seed.</p>
-          </li>
-          <li>
-            <h3>Track closely, move cleanly</h3>
-            <p>Accurate object tracking without jittery fingers, chattering contacts or a crushing grip.</p>
-          </li>
-          <li>
-            <h3>Fast enough to scale</h3>
-            <p>Turn demonstrations into robot actions cheaply enough to process whole datasets, not a handful of clips.</p>
-          </li>
-        </ul>
-      </section>
-
-      <section class="how wrap" id="how" aria-labelledby="how-title">
-        <div class="section-head">
-          <h2 id="how-title">How it works</h2>
-        </div>
-        <div class="flow" role="img" aria-label="The bench gives your method the task. Your method builds a controller in its own repository, on the bench's physics engine. The controller exchanges joint targets and observations with the bench's physics server, which records the rollout and scores it for the leaderboard.">
-          <p class="flow-side bench-side">The bench</p>
-          <p class="flow-side your-side">Your side</p>
-
-          <div class="flow-box b1"><strong>Task</strong><span>Demonstration, robot and physics model, sealed</span></div>
-          <div class="flow-link l1"><span>task files</span><svg viewBox="0 0 60 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5h58M53 1l5 4-5 4" /></svg></div>
-          <div class="flow-box y1"><strong>Your method</strong><span>References, training, planning in your repository, on the bench’s engine via UniSim</span></div>
-
-          <div class="flow-box b2"><strong>Physics server</strong><span>The bench’s engine, stepped by the bench</span></div>
-          <div class="flow-link l2">
-            <span>joint targets</span><svg viewBox="0 0 60 10" preserveAspectRatio="none" aria-hidden="true"><path d="M60 5H2M7 1 2 5l5 4" /></svg>
-            <span class="gap">observations</span><svg viewBox="0 0 60 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5h58M53 1l5 4-5 4" /></svg>
-          </div>
-          <div class="flow-box y2"><strong>Controller</strong><span>A small process that answers each step</span></div>
-
-          <div class="flow-box b3"><strong>Scoring</strong><span>The bench’s own record of the rollout, three axes, leaderboard</span></div>
-        </div>
-      </section>
-
       <section class="leaderboard wrap" id="leaderboard" aria-labelledby="leaderboard-title">
         <div class="section-head">
           <h2 id="leaderboard-title">Leaderboard</h2>
@@ -446,6 +381,29 @@ uv sync --locked --extra evaluation \
             <a class="more" href="https://github.com/DexRetargetBench/h2r-bench/blob/main/docs/evaluation/leaderboard.md" rel="noopener">Submission guide</a>
           </li>
         </ol>
+      </section>
+
+      <section class="how wrap" id="how" aria-labelledby="how-title">
+        <div class="section-head">
+          <h2 id="how-title">How it works</h2>
+        </div>
+        <div class="flow" role="img" aria-label="The bench gives your method the task. Your method builds a controller in its own repository, on the bench's physics engine. The controller exchanges joint targets and observations with the bench's physics server, which records the rollout and scores it for the leaderboard.">
+          <p class="flow-side bench-side">The bench</p>
+          <p class="flow-side your-side">Your side</p>
+
+          <div class="flow-box b1"><strong>Task</strong><span>Demonstration, robot and physics model, sealed</span></div>
+          <div class="flow-link l1"><span>task files</span><svg viewBox="0 0 60 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5h58M53 1l5 4-5 4" /></svg></div>
+          <div class="flow-box y1"><strong>Your method</strong><span>References, training, planning in your repository, on the bench’s engine via UniSim</span></div>
+
+          <div class="flow-box b2"><strong>Physics server</strong><span>The bench’s engine, stepped by the bench</span></div>
+          <div class="flow-link l2">
+            <span>joint targets</span><svg viewBox="0 0 60 10" preserveAspectRatio="none" aria-hidden="true"><path d="M60 5H2M7 1 2 5l5 4" /></svg>
+            <span class="gap">observations</span><svg viewBox="0 0 60 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5h58M53 1l5 4-5 4" /></svg>
+          </div>
+          <div class="flow-box y2"><strong>Controller</strong><span>A small process that answers each step</span></div>
+
+          <div class="flow-box b3"><strong>Scoring</strong><span>The bench’s own record of the rollout, three axes, leaderboard</span></div>
+        </div>
       </section>
 
       <section class="community wrap" id="people" aria-labelledby="people-title">

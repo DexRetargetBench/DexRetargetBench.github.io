@@ -12,7 +12,7 @@ python3 -m http.server 8000   # then open http://localhost:8000
 
 | Path | Content |
 | --- | --- |
-| `index.html` | Page structure and its fixed text: the case for a common benchmark (with the table of how existing methods were evaluated), the design, how it works, open challenges and getting started |
+| `index.html` | Page structure and its fixed text: the case for a common benchmark (with the table of how existing methods were evaluated), getting started and how it works |
 | `assets/css/style.css` | Styles; the light and dark palettes are the two token blocks at the top |
 | `assets/js/tasks.js` | Datasets, the 50 tasks (id, attributes, duration) and the media switches |
 | `assets/js/leaderboard.js` | Leaderboard data: one comparison group per table, its entries and their results |
