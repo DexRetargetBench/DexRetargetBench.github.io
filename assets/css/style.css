@@ -1722,11 +1722,11 @@ h2 {
   align-self: flex-start;
 }
 
-/* One row for all maintainers on wide screens. */
+/* Maintainers in whole rows of four. */
 .people {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px 32px;
   margin: 24px 0 0;
   padding: 0;
   list-style: none;
@@ -1974,13 +1974,6 @@ h2 {
 }
 
 /* ---------- Responsive ---------- */
-
-/* Below this, seven maintainer columns wrap the longer names. */
-@media (max-width: 1200px) {
-  .people {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
 
 @media (max-width: 1100px) {
   .grid {
