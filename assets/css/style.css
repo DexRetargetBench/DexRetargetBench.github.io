@@ -1116,7 +1116,8 @@ h2 {
 }
 
 .setups-bar .seg-btn[aria-pressed="true"],
-.viewer-mode .seg-btn[aria-pressed="true"] {
+.viewer-mode .seg-btn[aria-pressed="true"],
+.leaderboard .seg-btn[aria-pressed="true"] {
   color: var(--bg);
   background: var(--ink);
   box-shadow: none;
@@ -1436,14 +1437,19 @@ h2 {
   box-shadow: inset 0 0 0 1px var(--line-strong);
 }
 
+/* No colour of its own: the sorted column is set in ink like the page's primary buttons, and a
+ * warm wash runs down it. */
 .board-scroll {
   margin-top: 20px;
   overflow-x: auto;
-  border-top: 1px solid var(--line-strong);
-  border-bottom: 1px solid var(--line-strong);
+  border: 1px solid var(--line);
+  border-radius: 6px;
 }
 
 .board {
+  /* The sorted column's wash: a shade deeper than the header band, deeper still under the pointer. */
+  --wash: color-mix(in srgb, var(--ink) 4%, var(--surface));
+  --wash-strong: color-mix(in srgb, var(--ink) 9%, var(--surface));
   width: 100%;
   border-collapse: collapse;
   font-size: 0.875rem;
@@ -1460,26 +1466,60 @@ h2 {
   border-bottom: 0;
 }
 .board thead th {
-  vertical-align: bottom;
+  vertical-align: middle;
   font-weight: 500;
   color: var(--muted);
+  background: var(--surface);
+  border-bottom-color: var(--line-strong);
 }
-.board thead button {
+.board thead th.sorted {
+  color: var(--bg);
+  background: var(--ink);
+  border-bottom-color: var(--ink);
+}
+.board td.sorted,
+.board tbody tr:hover > * {
+  background: var(--wash);
+}
+.board tbody tr:hover > td.sorted {
+  background: var(--wash-strong);
+}
+.board tr.board-empty:hover > * {
+  background: transparent;
+}
+.board thead th {
+  white-space: normal;
+}
+.board thead .col-label {
   display: inline-flex;
-  flex-direction: column;
-  align-items: flex-end;
-  text-align: right;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: baseline;
+  column-gap: 5px;
   color: inherit;
 }
-.board thead button:hover,
-.board thead .sorted {
+.board thead .text .col-label {
+  justify-content: flex-start;
+}
+.col-name,
+.col-meta {
+  white-space: nowrap;
+}
+.col-meta {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+}
+.board thead button:hover {
   color: var(--ink);
+}
+.board thead .sorted button {
+  color: var(--bg);
 }
 .col-name {
   font-size: 0.8125rem;
 }
 .col-unit {
-  display: block;
   font: 400 0.6875rem/1.4 var(--mono);
   color: var(--faint);
 }
@@ -1487,8 +1527,10 @@ h2 {
   font-size: 0.75rem;
   color: var(--faint);
 }
+.board thead .sorted .col-unit,
 .board thead .sorted .col-dir {
-  color: var(--ink);
+  color: inherit;
+  opacity: 0.7;
 }
 .board .text {
   text-align: left;
@@ -1504,6 +1546,10 @@ h2 {
 .board td.none {
   color: var(--faint);
 }
+/* Best value of each ranked column, bold as in the paper's tables. */
+.board td.best {
+  font-weight: 600;
+}
 .board .self-reported {
   margin-left: 0.15rem;
   color: var(--faint);
@@ -1517,6 +1563,9 @@ h2 {
   min-width: 13rem;
   text-align: left;
   background: var(--bg);
+}
+.board thead th.method {
+  background: var(--surface);
 }
 .board tbody .method {
   font-weight: 400;
@@ -1610,7 +1659,6 @@ h2 {
 }
 
 .defs dt .col-unit {
-  display: inline;
   margin-left: 6px;
 }
 
