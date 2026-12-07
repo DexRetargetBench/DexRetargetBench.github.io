@@ -58,7 +58,7 @@ window.DRB = {
         ["s01-mixer_use_01", "ba", 21.233],
         ["s07-notebook_use_01", "ba", 23.6],
         ["s10-phone_use_01_retake", "ba", 24.6],
-        ["s09-waffleiron_use_02", "ba", 23.433],
+        ["s04-waffleiron_use_02", "ba", 24.633],
       ],
     },
     {
