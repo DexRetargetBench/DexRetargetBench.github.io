@@ -24,10 +24,14 @@ window.DRB = {
   },
 
   attributes: [
-    { key: "b", name: "Bimanual", hint: "Each hand touches an object" },
-    { key: "m", name: "Multi-object", hint: "Two or more objects are manipulated" },
-    { key: "a", name: "Articulated", hint: "An object joint moves during the task" },
-    { key: "i", name: "In-hand", hint: "The fingers change how a held object sits in the hand" },
+    { key: "b", name: "Bimanual", hint: "Each hand touches an object",
+      name_zh: "双手协作", hint_zh: "每只手各接触一个物体" },
+    { key: "m", name: "Multi-object", hint: "Two or more objects are manipulated",
+      name_zh: "多物体", hint_zh: "同时操作两个或更多物体" },
+    { key: "a", name: "Articulated", hint: "An object joint moves during the task",
+      name_zh: "含关节机构", hint_zh: "任务过程中物体的一个关节发生运动" },
+    { key: "i", name: "In-hand", hint: "The fingers change how a held object sits in the hand",
+      name_zh: "掌内", hint_zh: "手指改变所持物体在掌内的姿态" },
   ],
 
   robot: "Sharpa Wave",
@@ -47,6 +51,7 @@ window.DRB = {
       key: "arctic",
       name: "ARCTIC",
       blurb: "Articulated objects, opened and operated with two hands",
+      blurb_zh: "双手开启并操作的含关节机构物体",
       url: "https://arctic.is.tue.mpg.de/",
       tasks: [
         ["s01-box_use_01", "ba", 29.6],
@@ -65,6 +70,7 @@ window.DRB = {
       key: "oakink2",
       name: "OakInk2",
       blurb: "Two objects used together in everyday tasks",
+      blurb_zh: "日常任务中协同使用的两个物体",
       url: "https://oakink.net/v2/",
       tasks: [
         ["scene_01__A003++seq__72bb97aefd7eff0c878f__2023-04-16-10-40-36__st00", "bm", 24.567],
@@ -83,6 +89,7 @@ window.DRB = {
       key: "taco",
       name: "TACO",
       blurb: "A tool in one hand acting on an object in the other",
+      blurb_zh: "一只手持工具作用于另一只手中的物体",
       url: "https://taco2024.github.io/",
       tasks: [
         ["seq_20230930_121", "bm", 6.567],
@@ -101,6 +108,7 @@ window.DRB = {
       key: "hot3d",
       name: "HOT3D",
       blurb: "Single rigid objects handled with both hands",
+      blurb_zh: "双手操作的单一刚体物体",
       url: "https://facebookresearch.github.io/hot3d/",
       tasks: [
         ["P0001_8d136980_seg016", "b", 3.5],
@@ -119,6 +127,7 @@ window.DRB = {
       key: "dexterhand",
       name: "DexterHand",
       blurb: "One hand reorienting a rigid shape in its fingers",
+      blurb_zh: "单手在指间调整刚体物体的朝向",
       url: "https://pku-mocca.github.io/Dextercap-Page/",
       tasks: [
         ["Cuboid_00_16200", "i", 19.967],
