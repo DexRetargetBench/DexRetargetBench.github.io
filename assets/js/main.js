@@ -24,6 +24,34 @@
   );
   const taskOf = (ds, id) => tasks.find((t) => t.ds === ds && t.id === id);
 
+  /* ---------- i18n helpers ----------
+   * i18n.js + i18n-data.js supply window.I18N; every string below goes through t().
+   * i18n-data.js installs a fallback I18N when i18n.js is missing, so these calls
+   * keep working (in English) even then. Templates use {placeholders}. */
+  const lang = () => (window.I18N && window.I18N.lang) || "en";
+  const isZh = () => lang() === "zh";
+  function t(key, vars) {
+    const I = window.I18N;
+    let s = I && typeof I.t === "function" ? I.t(key) : key;
+    if (vars) for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, String(v));
+    return s;
+  }
+  /* Translated pickers over the data files (tasks.js / news.js / leaderboard.js). */
+  const attrName = (a) => (isZh() && a.name_zh ? a.name_zh : a.name);
+  const attrHint = (a) => (isZh() && a.hint_zh ? a.hint_zh : a.hint);
+  const dsBlurb = (ds) => (isZh() && ds.blurb_zh ? ds.blurb_zh : ds.blurb);
+  /* Dictionary lookups with the data file's English as the fallback (also covers a
+   * missing key when no I18N dictionary is loaded at all). */
+  const dictOr = (key, fb) => {
+    const s = t(key);
+    return s === key ? fb : s;
+  };
+  const colName = (c) => dictOr(`board.col.${c.field}`, c.name);
+  const colDef = (c) => dictOr(`board.def.${c.field}`, c.def);
+  const tabName = (tab) => dictOr(`board.tabName.${tab.key}`, tab.name);
+  const tabIntro = (tab) => dictOr(`board.tabIntro.${tab.key}`, tab.intro);
+  const groupRobotLabel = (g) => (isZh() && g.robot_label_zh ? g.robot_label_zh : g.robot_label);
+
   // OakInk2 ids are 70+ characters; keep the parts that tell sequences apart.
   function shortId(task) {
     if (task.ds.key !== "oakink2") return task.id;
@@ -37,11 +65,15 @@
 
   const totalSeconds = tasks.reduce((sum, t) => sum + t.duration, 0);
   const minutes = `${(totalSeconds / 60).toFixed(1)} min`;
-  {
+  function paintStats() {
     const durations = tasks.map((t) => t.duration);
-    const range = `${Math.min(...durations).toFixed(1)}–${Math.max(...durations).toFixed(1)} s each`;
-    $("#task-stats").textContent = `${range}, ${minutes} in total`;
+    const range = t("stats.range", {
+      min: Math.min(...durations).toFixed(1),
+      max: Math.max(...durations).toFixed(1),
+    });
+    $("#task-stats").textContent = `${range}, ${t("stats.total", { min: minutes })}`;
   }
+  paintStats();
 
   function mediaUrl(kind, task, ext) {
     return `${D.media.base}/${kind}/${task.ds.key}/${encodeURIComponent(task.id)}.${ext}`;
@@ -54,7 +86,7 @@
   function tags(task) {
     return D.attributes
       .filter((a) => task.flags.includes(a.key))
-      .map((a) => el("span", { class: "tag" }, mark(a.key), a.name));
+      .map((a) => el("span", { class: "tag" }, mark(a.key), attrName(a)));
   }
 
   /* Put a video in a frame, or a labelled placeholder while the file does not exist yet. */
@@ -105,7 +137,7 @@
 
   function labelThemeButton() {
     const dark = document.documentElement.dataset.theme === "dark";
-    themeButton.setAttribute("aria-label", `Switch to ${dark ? "white" : "black"} background`);
+    themeButton.setAttribute("aria-label", t(dark ? "theme.toWhite" : "theme.toBlack"));
   }
 
   themeButton.addEventListener("click", () => {
@@ -152,14 +184,14 @@
     const fraction = duration ? Math.min(stage.time / duration, 1) : 0;
     stage.scrub.value = Math.round(fraction * 1000);
     stage.scrub.style.setProperty("--p", `${fraction * 100}%`);
-    stage.scrub.setAttribute("aria-valuetext", `${seconds(stage.time)} of ${seconds(duration)}`);
+    stage.scrub.setAttribute("aria-valuetext", t("clock.of", { a: seconds(stage.time), b: seconds(duration) }));
     stage.clock.textContent = `${stage.time.toFixed(1).padStart(4, "0")} / ${seconds(duration)}`;
   }
 
   function setPlaying(playing) {
     stage.playing = playing;
     stage.play.setAttribute("aria-pressed", String(playing));
-    stage.play.setAttribute("aria-label", playing ? "Pause both" : "Play both");
+    stage.play.setAttribute("aria-label", playing ? t("compare.pauseBoth") : t("compare.playBoth"));
   }
 
   function seek(time) {
@@ -227,30 +259,30 @@
   function buildSlide(task, index, count) {
     const human = el("div", { class: "frame" });
     const robot = el("div", { class: "frame" });
-    const half = (frame, title, note) =>
-      el(
-        "figure",
-        { class: "half" },
-        frame,
-        el("figcaption", { class: "half-tag" }, title, note ? el("span", { class: "note", text: ` · ${note}` }) : "")
-      );
+    const humanCap = el("figcaption", { class: "half-tag" });
+    const robotCap = el("figcaption", { class: "half-tag" });
     const node = el(
       "div",
       { class: "slide" },
-      el("div", { class: "diptych" }, half(human, "Human demonstration"), half(robot, "Robot rollout", D.robot))
+      el("div", { class: "diptych" }, el("figure", { class: "half" }, human, humanCap), el("figure", { class: "half" }, robot, robotCap))
     );
-    const clip = (frame, kind, label) =>
-      fillFrameWhole(frame, kind, task, label, { poster: mediaUrl(kind, task, "start.jpg") });
+    const clip = (frame, kind, labelKey) =>
+      fillFrameWhole(frame, kind, task, t(labelKey), { poster: mediaUrl(kind, task, "start.jpg") });
     const videos = [
-      clip(human, "compare/human", "human demonstration · 1:1 video"),
-      clip(robot, "compare/robot", "robot rollout · 1:1 video"),
+      clip(human, "compare/human", "compare.phHuman"),
+      clip(robot, "compare/robot", "compare.phRobot"),
     ].filter(Boolean);
     // A pair plays through as one (runPair) and then hands over, so neither clip loops on its own.
     for (const video of videos) video.loop = false;
-    const label = `Example ${index + 1} of ${count}`;
+    const label = t("compare.example", { i: index + 1, n: count });
     const dot = el("button", { class: "dot", type: "button", "aria-label": label });
     dot.addEventListener("click", () => showExample(index));
-    const item = { task, node, videos, dot, label };
+    const item = {
+      task, node, videos, dot, label, humanCap, robotCap,
+      // Placeholder labels, when the clips are missing; refreshed on a language change.
+      phHumanEl: human.querySelector(".ph-label"),
+      phRobotEl: robot.querySelector(".ph-label"),
+    };
     node.addEventListener("click", () => {
       if (item !== stage.current) showExample(index);
     });
@@ -260,6 +292,39 @@
       showExample(index);
     });
     return item;
+  }
+
+  /* The two figcaption titles and the main caption are language-dependent; painting them
+   * separately lets a language switch update the text without rebuilding the slides
+   * (which would lose video state). */
+  function paintSlideCaptions() {
+    for (const item of stage.items) {
+      item.humanCap.replaceChildren(t("compare.humanTitle"));
+      item.robotCap.replaceChildren(t("compare.robotTitle"), el("span", { class: "note", text: ` · ${D.robot}` }));
+    }
+  }
+
+  /* Re-label the slides after a language switch: example labels, dot and side-slide
+   * aria-labels, figcaption titles, and placeholder labels. */
+  function labelCompare() {
+    const count = stage.items.length;
+    for (const [index, item] of stage.items.entries()) {
+      item.label = t("compare.example", { i: index + 1, n: count });
+      item.dot.setAttribute("aria-label", item.label);
+      if (item.phHumanEl) item.phHumanEl.textContent = t("compare.phHuman");
+      if (item.phRobotEl) item.phRobotEl.textContent = t("compare.phRobot");
+    }
+    paintSlideCaptions();
+    paintCompareCaption();
+    placeSlides();
+  }
+
+  function paintCompareCaption() {
+    if (!stage.current) return;
+    stage.caption.replaceChildren(
+      t("compare.caption"),
+      el("span", { class: "marks" }, ...tags(stage.current.task))
+    );
   }
 
   // Where each card stands: 0 in the middle, -1 and 1 at the sides, -2 and 2 out of sight behind
@@ -278,7 +343,7 @@
       if (side) {
         item.node.setAttribute("role", "button");
         item.node.setAttribute("tabindex", "0");
-        item.node.setAttribute("aria-label", `Show ${item.label.toLowerCase()}`);
+        item.node.setAttribute("aria-label", t("compare.showExample", { i: index + 1, n: count }));
         item.node.removeAttribute("aria-hidden");
       } else {
         item.node.setAttribute("role", "group");
@@ -323,11 +388,7 @@
     if (!lead || lead.readyState >= 4) preload();
     else lead.addEventListener("canplaythrough", preload, { once: true });
 
-    stage.caption.replaceChildren(
-      "Left, the reference: human hands and object as recorded. " +
-        "Right, a robot rollout of the same task in simulation, on the same clock.",
-      el("span", { class: "marks" }, ...tags(next.task))
-    );
+    paintCompareCaption();
 
     // Real footage autoplays; the placeholder clock keeps whatever state it was in.
     setPlaying(stage.playing || (next.videos.length > 0 && !reducedMotion));
@@ -340,6 +401,7 @@
   stage.items = compared.map((task, index) => buildSlide(task, index, compared.length));
   stage.slides.append(...stage.items.map((item) => item.node));
   stage.pager.append(...stage.items.map((item) => item.dot));
+  paintSlideCaptions();
 
   $("#compare-prev").addEventListener("click", () => stepExample(-1));
   $("#compare-next").addEventListener("click", () => stepExample(1));
@@ -478,21 +540,25 @@
     const bench = entry.evaluated_by === "bench";
     const badge = el("span", {
       class: bench ? "badge" : "badge self",
-      text: bench ? "Bench-evaluated" : "Self-evaluated",
+      text: t(bench ? "board.badge.bench" : "board.badge.self"),
       title: bench
-        ? `Re-run by the maintainers with the submitted controller${entry.evaluated ? `, ${entry.evaluated}` : ""}`
-        : `Run by the submitters${entry.evaluated ? ` (${entry.evaluated})` : ""}; controller submitted, awaiting the bench re-run`,
+        ? t("board.badge.benchTitle", {
+            date: entry.evaluated ? t("board.badge.dateComma", { date: entry.evaluated }) : "",
+          })
+        : t("board.badge.selfTitle", {
+            date: entry.evaluated ? t("board.badge.dateParen", { date: entry.evaluated }) : "",
+          }),
     });
     const title = el("div", { class: "method-name" }, name);
     if (entry.reproduced_by)
       title.append(el("span", {
         class: "reproduced",
-        text: `reproduced by ${entry.reproduced_by}`,
-        title: "Integrated and trained by someone other than the method's authors; not an official result of the method",
+        text: t("board.reproducedBy", { who: entry.reproduced_by }),
+        title: t("board.reproducedTitle"),
       }));
     const meta = el("div", { class: "method-meta" }, badge);
     if (entry.kind) meta.append(el("span", { text: entry.kind }));
-    if (entry.links?.code) meta.append(el("a", { href: entry.links.code, rel: "noopener", text: "Code" }));
+    if (entry.links?.code) meta.append(el("a", { href: entry.links.code, rel: "noopener", text: t("board.code") }));
     return el("th", { scope: "row", class: "method" }, title, meta);
   }
 
@@ -509,7 +575,7 @@
     const sorted = board.sort.field === column.field ? "sorted" : "";
     if (column.text) return el("td", { class: `text ${sorted}`.trim(), text: value == null ? "—" : String(value) });
     if (value?.mean == null) {
-      return el("td", { class: `none ${sorted}`.trim(), text: "—", title: value?.note || "No value for this set" });
+      return el("td", { class: `none ${sorted}`.trim(), text: "—", title: value?.note || t("board.noValue") });
     }
     const shown = value.mean.toFixed(column.digits);
     const cell = el("td", {}, shown);
@@ -520,8 +586,8 @@
     if (column.selfReported) {
       const b = entry.build;
       cell.append(el("span", { class: "self-reported", text: "*" }));
-      cell.title = "Reported by the submitters; the bench does not re-run training." +
-        (b ? ` Checkpoint hash matched for ${b.n_checkpoint_verified} of ${b.n_cases} cases.` : "");
+      cell.title = t("board.cell.selfReported") +
+        (b ? t("board.cell.checkpoint", { v: b.n_checkpoint_verified, c: b.n_cases }) : "");
     }
     return cell;
   }
@@ -529,21 +595,21 @@
   function headCell(column) {
     // Name, then unit and arrow kept together: on one line when the column has room, else under the name.
     const unit = column.unit
-      ? el("span", { class: "col-unit", text: column.unit + (column.selfReported ? " · self-reported" : "") })
+      ? el("span", { class: "col-unit", text: column.unit + (column.selfReported ? t("board.selfReported") : "") })
       : "";
     const dir = column.better
       ? el("span", { class: "col-dir", text: column.better === "up" ? "↑" : "↓", "aria-hidden": "true" })
       : "";
-    const label = [el("span", { class: "col-name", text: column.name }), el("span", { class: "col-meta" }, unit, dir)];
+    const label = [el("span", { class: "col-name", text: colName(column) }), el("span", { class: "col-meta" }, unit, dir)];
     if (!column.better) {
       return el(
         "th",
-        { scope: "col", class: column.text ? "text" : "context", title: column.def || null },
+        { scope: "col", class: column.text ? "text" : "context", title: colDef(column) || null },
         el("span", { class: "col-label" }, ...label)
       );
     }
     const active = board.sort.field === column.field;
-    const button = el("button", { type: "button", class: "col-label", title: column.def || `Sort by ${column.name}` }, ...label);
+    const button = el("button", { type: "button", class: "col-label", title: colDef(column) || t("board.sortBy", { name: colName(column) }) }, ...label);
     button.addEventListener("click", () => {
       // First click puts the best values on top; a second click reverses.
       const desc = active ? !board.sort.desc : column.better === "up";
@@ -557,7 +623,7 @@
   function renderBoard() {
     const columns = board.tab.columns;
     board.table.tHead.replaceChildren(
-      el("tr", {}, el("th", { scope: "col", class: "method" }, "Method"), ...columns.map(headCell))
+      el("tr", {}, el("th", { scope: "col", class: "method" }, t("board.method")), ...columns.map(headCell))
     );
     const entries = sortedEntries();
     const best = columns.map((column) => bestValue(entries, column));
@@ -575,12 +641,12 @@
             el(
               "div",
               { class: "board-empty-msg" },
-            `No entries yet. Evaluate your method on suite ${board.group.suite} and `,
-            el("a", { href: "#get-started", text: "submit it" }),
-            " to be the first. ",
-            el("a", { href: SUBMIT_URL, rel: "noopener", text: "Submission guide" }),
+            t("board.empty.pre", { suite: board.group.suite }),
+            el("a", { href: "#get-started", text: t("board.empty.submit") }),
+            t("board.empty.mid"),
+            el("a", { href: SUBMIT_URL, rel: "noopener", text: t("board.empty.guide") }),
             " · ",
-            el("a", { href: ISSUES_URL, rel: "noopener", text: "Questions" })
+            el("a", { href: ISSUES_URL, rel: "noopener", text: t("board.empty.questions") })
             )
           )
         )
@@ -591,10 +657,12 @@
     const g = board.group;
     const sortColumn = allColumns.find((c) => c.field === board.sort.field);
     const note = [
-      `Mean ± s.d. over the ${g.seeds.length} evaluation seeds; tasks weighted equally within a seed.`,
-      `Sorted by ${sortColumn.name}.`,
-      g.release ? `Result release ${g.release}${g.frozen ? `, frozen ${g.frozen}` : ""}.` : "",
-      "Self-reported results from a method's own simulator are not listed.",
+      t("board.note.seeds", { n: g.seeds.length }),
+      t("board.note.sortedBy", { name: colName(sortColumn) }),
+      g.release
+        ? t("board.note.release", { release: g.release }) + (g.frozen ? t("board.note.frozen", { date: g.frozen }) : "")
+        : "",
+      t("board.note.selfSim"),
     ];
     $("#board-note").textContent = note.filter(Boolean).join(" ");
     renderDefs();
@@ -602,21 +670,23 @@
 
   function renderDefs() {
     const tab = board.tab;
-    $("#board-defs-intro").textContent = `${tab.name}: ${tab.intro} ↑ higher is better, ↓ lower is better.`;
+    $("#board-defs-intro").textContent = t("board.defsIntro", { name: tabName(tab), intro: tabIntro(tab) });
     $("#board-defs").replaceChildren(
       ...tab.columns.flatMap((column) => {
         const dir = column.better ? (column.better === "up" ? " ↑" : " ↓") : "";
         return [
-          el("dt", {}, column.name + dir, column.unit ? el("span", { class: "col-unit", text: column.unit }) : ""),
-          el("dd", { text: column.def }),
+          el("dt", {}, colName(column) + dir, column.unit ? el("span", { class: "col-unit", text: column.unit }) : ""),
+          el("dd", { text: colDef(column) }),
         ];
       })
     );
   }
 
-  function segment(container, items, isOn, onPick) {
+  /* Builds the segment buttons once and returns a refresher that re-labels them after a
+   * language switch (the buttons themselves, and their listeners, stay put). */
+  function segment(container, items, isOn, onPick, nameOf) {
     const buttons = items.map((item) => {
-      const button = el("button", { class: "seg-btn", type: "button", text: item.name });
+      const button = el("button", { class: "seg-btn", type: "button", text: nameOf(item) });
       button.addEventListener("click", () => {
         onPick(item);
         for (const [b, it] of buttons) b.setAttribute("aria-pressed", String(isOn(it)));
@@ -626,48 +696,67 @@
     });
     for (const [b, it] of buttons) b.setAttribute("aria-pressed", String(isOn(it)));
     container.replaceChildren(...buttons.map(([b]) => b));
+    return () => {
+      for (const [b, it] of buttons) b.textContent = nameOf(it);
+    };
   }
 
   function renderGroupLine() {
     const g = board.group;
-    const seeds = g.seeds.length > 1 ? `seeds ${g.seeds[0]}–${g.seeds[g.seeds.length - 1]}` : `seed ${g.seeds[0]}`;
-    const parts = [`Suite ${g.suite}`, g.robot_label, g.condition, g.backend, seeds];
-    if (g.protocol_id) parts.push(`protocol ${g.protocol_id.slice(0, 8)}`);
+    const seeds =
+      g.seeds.length > 1
+        ? t("board.group.seeds", { a: g.seeds[0], b: g.seeds[g.seeds.length - 1] })
+        : t("board.group.seed", { a: g.seeds[0] });
+    const parts = [t("board.group.suite", { v: g.suite }), groupRobotLabel(g), g.condition, g.backend, seeds];
+    if (g.protocol_id) parts.push(t("board.group.protocol", { id: g.protocol_id.slice(0, 8) }));
     $("#board-group").textContent = parts.join(" · ");
   }
 
-  segment($("#board-metrics"), BOARD_TABS, (tab) => tab === board.tab, (tab) => (board.tab = tab));
-  segment(
+  const refreshMetricTabs = segment(
+    $("#board-metrics"),
+    BOARD_TABS,
+    (tab) => tab === board.tab,
+    (tab) => (board.tab = tab),
+    (tab) => tabName(tab)
+  );
+  const refreshDatasetTabs = segment(
     $("#board-datasets"),
     [{ key: "all", name: "All" }, ...D.datasets],
     (ds) => ds.key === board.dataset,
-    (ds) => (board.dataset = ds.key)
+    (ds) => (board.dataset = ds.key),
+    (ds) => (ds.key === "all" ? t("board.all") : ds.name)
   );
   renderGroupLine();
   renderBoard();
 
   /* ---------- News ---------- */
 
-  {
+  function renderNews() {
     const news = (window.DRB_NEWS || [])
       .slice()
       .sort((a, b) => b.date.localeCompare(a.date))
       .slice(0, 3);
-    if (news.length) {
-      const fmt = new Intl.DateTimeFormat("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
-      $("#news-list").replaceChildren(
-        ...news.map((item) => {
-          const body = el("p", {}, item.text);
-          if (item.link) {
-            const external = !item.link.href.startsWith("#");
-            body.append(" ", el("a", { class: "more", href: item.link.href, rel: external ? "noopener" : null, text: item.link.label }));
-          }
-          return el("li", {}, el("time", { dateTime: item.date, text: fmt.format(new Date(`${item.date}T00:00:00Z`)) }), body);
-        })
-      );
-      $("#news").hidden = false;
-    }
+    if (!news.length) return;
+    const fmt = new Intl.DateTimeFormat(isZh() ? "zh-CN" : "en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      timeZone: "UTC",
+    });
+    $("#news-list").replaceChildren(
+      ...news.map((item) => {
+        const body = el("p", {}, isZh() && item.text_zh ? item.text_zh : item.text);
+        if (item.link) {
+          const external = !item.link.href.startsWith("#");
+          const label = isZh() && item.link.label_zh ? item.link.label_zh : item.link.label;
+          body.append(" ", el("a", { class: "more", href: item.link.href, rel: external ? "noopener" : null, text: label }));
+        }
+        return el("li", {}, el("time", { dateTime: item.date, text: fmt.format(new Date(`${item.date}T00:00:00Z`)) }), body);
+      })
+    );
+    $("#news").hidden = false;
   }
+  renderNews();
 
   /* ---------- Task gallery ---------- */
 
@@ -678,6 +767,7 @@
     empty: $("#task-empty"),
     active: new Set(),
     cards: new Map(),
+    chips: [],
     shown: tasks,
   };
 
@@ -693,6 +783,15 @@
         },
         { threshold: 0.6 }
       );
+
+  function marksLabel(task) {
+    return (
+      D.attributes
+        .filter((a) => task.flags.includes(a.key))
+        .map((a) => attrName(a))
+        .join(", ") || t("gallery.noAttr")
+    );
+  }
 
   function buildCard(task) {
     const frame = el("span", { class: "frame" });
@@ -717,11 +816,7 @@
           {
             class: "card-marks",
             role: "img",
-            "aria-label":
-              D.attributes
-                .filter((a) => task.flags.includes(a.key))
-                .map((a) => a.name)
-                .join(", ") || "No attribute",
+            "aria-label": marksLabel(task),
           },
           ...D.attributes.map((a) => mark(a.key, task.flags.includes(a.key)))
         ),
@@ -751,11 +846,12 @@
 
   for (const attribute of D.attributes) {
     const total = tasks.filter((t) => t.flags.includes(attribute.key)).length;
+    const nameNode = document.createTextNode(attrName(attribute));
     const chip = el(
       "button",
-      { class: "chip", type: "button", "aria-pressed": "false", title: attribute.hint },
+      { class: "chip", type: "button", "aria-pressed": "false", title: attrHint(attribute) },
       mark(attribute.key),
-      attribute.name,
+      nameNode,
       el("span", { class: "n", text: String(total) })
     );
     chip.addEventListener("click", () => {
@@ -765,12 +861,14 @@
       chip.setAttribute("aria-pressed", String(on));
       applyFilters();
     });
+    gallery.chips.push({ attribute, chip, nameNode });
     gallery.filters.append(chip);
   }
 
   for (const ds of D.datasets) {
     const grid = el("div", { class: "grid" });
     const count = el("span", { class: "n" });
+    const blurbEl = el("p", { text: dsBlurb(ds) });
     for (const task of tasks.filter((t) => t.ds === ds)) {
       const card = buildCard(task);
       gallery.cards.set(task, card);
@@ -783,14 +881,30 @@
         "div",
         { class: "group-head" },
         el("h3", { id: `group-${ds.key}`, text: ds.name }),
-        el("p", { text: ds.blurb }),
+        blurbEl,
         count
       ),
       grid
     );
     ds.group = group;
     ds.count = count;
+    ds.blurbEl = blurbEl;
     gallery.groups.append(group);
+  }
+
+  /* The count texts depend only on the filter state, so they are painted separately and
+   * re-painted on a language switch without touching card visibility. */
+  function paintGalleryCounts() {
+    const matches = (task) => [...gallery.active].every((key) => task.flags.includes(key));
+    for (const ds of D.datasets) {
+      const all = tasks.filter((t) => t.ds === ds);
+      const n = all.filter(matches).length;
+      ds.count.textContent =
+        n === all.length ? t("gallery.allTasks", { n }) : t("gallery.someOf", { n, all: all.length });
+    }
+    const n = gallery.shown.length;
+    gallery.count.textContent =
+      n === tasks.length ? t("gallery.allTasks", { n }) : t("gallery.someOfTasks", { n, all: tasks.length });
   }
 
   function applyFilters() {
@@ -802,11 +916,9 @@
       const all = tasks.filter((t) => t.ds === ds);
       const n = all.filter(matches).length;
       ds.group.hidden = n === 0;
-      ds.count.textContent = n === all.length ? `${n} tasks` : `${n} of ${all.length}`;
     }
-    const n = gallery.shown.length;
-    gallery.count.textContent = n === tasks.length ? `${n} tasks` : `${n} of ${tasks.length} tasks`;
-    gallery.empty.hidden = n > 0;
+    paintGalleryCounts();
+    gallery.empty.hidden = gallery.shown.length > 0;
   }
   applyFilters();
 
@@ -845,10 +957,10 @@
     const fraction = duration ? Math.min(time / duration, 1) : 0;
     viewer.scrub.value = Math.round(fraction * 1000);
     viewer.scrub.style.setProperty("--p", `${fraction * 100}%`);
-    viewer.scrub.setAttribute("aria-valuetext", `${seconds(time)} of ${seconds(duration)}`);
+    viewer.scrub.setAttribute("aria-valuetext", t("clock.of", { a: seconds(time), b: seconds(duration) }));
     viewer.clock.textContent = `${time.toFixed(1).padStart(4, "0")} / ${seconds(duration)}`;
     viewer.play.setAttribute("aria-pressed", String(playing));
-    viewer.play.setAttribute("aria-label", playing ? "Pause" : "Play");
+    viewer.play.setAttribute("aria-label", playing ? t("viewer.pause") : t("viewer.play"));
   }
 
   function paintViewerClock() {
@@ -866,7 +978,7 @@
   }
 
   function showVideo(task, resume) {
-    const video = fillFrameWhole(viewer.frame, "human", task, `human demonstration · ${seconds(task.duration)}`, {
+    const video = fillFrameWhole(viewer.frame, "human", task, t("viewer.phVideo", { dur: seconds(task.duration) }), {
       controls: true,
       autoplay: resume ? resume.playing : true,
     });
@@ -930,7 +1042,7 @@
     );
     const caption = el("span", {
       class: "trackball-caption",
-      text: coarsePointer ? "Drag to rotate · pinch to zoom" : "Drag to rotate · scroll to zoom",
+      text: t(coarsePointer ? "viewer.dragPinch" : "viewer.dragScroll"),
     });
     const root = el("div", { class: "trackball" }, svg, caption);
 
@@ -1004,7 +1116,7 @@
     paintViewerClock();
     const report = () => {
       if (token !== viewer.token) return;
-      status.textContent = view.showingTrace ? `Path tracing · ${Math.floor(view.samples)} samples` : "";
+      status.textContent = view.showingTrace ? t("viewer.tracing", { n: Math.floor(view.samples) }) : "";
       status.classList.toggle("on", view.showingTrace);
       requestAnimationFrame(report);
     };
@@ -1072,6 +1184,30 @@
     });
   }
 
+  /* Labels only: a language switch re-labels the open viewer without touching playback
+   * or the scene. The path-tracing status line and the clock refresh on their own next
+   * frame / paint, as their loops read t() each time. */
+  function refreshViewer() {
+    if (!viewer.dialog.open) return;
+    const task = gallery.shown[viewer.index];
+    if (task) {
+      viewer.tags.replaceChildren(...tags(task));
+      const ph = viewer.frame.querySelector(".ph-label");
+      if (ph) ph.textContent = t("viewer.phVideo", { dur: seconds(task.duration) });
+    }
+    const ballCap = viewer.frame.querySelector(".trackball-caption");
+    if (ballCap) ballCap.textContent = t(coarsePointer ? "viewer.dragPinch" : "viewer.dragScroll");
+    if (viewer.scene?.meta) paintViewerClock();
+    else {
+      // Video view: re-label the transport with the values the open video already has.
+      const video = viewer.frame.querySelector("video");
+      if (video) {
+        const duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : task?.duration ?? 0;
+        paintClockAt(video.currentTime || 0, duration, !video.paused && !video.ended);
+      }
+    }
+  }
+
   /* ---------- Setups table: overview, one dimension, or everything ---------- */
 
   {
@@ -1104,16 +1240,59 @@
 
   /* ---------- Small things ---------- */
 
-  for (const link of document.querySelectorAll("a[data-todo]")) {
+  const todoLinks = [...document.querySelectorAll("a[data-todo]")];
+  function labelTodoLinks() {
+    for (const link of todoLinks) link.title = t("misc.linkTodo");
+  }
+  for (const link of todoLinks) {
     link.setAttribute("aria-disabled", "true");
-    link.title = "Link to be added";
     link.addEventListener("click", (event) => event.preventDefault());
   }
+  labelTodoLinks();
 
-  $("#footer-sources").append(
-    ...D.datasets.flatMap((ds, i) => [
-      i === 0 ? "" : i === D.datasets.length - 1 ? " and " : ", ",
-      el("a", { href: ds.url, text: ds.name, rel: "noopener" }),
-    ])
-  );
+  function renderFooterSources() {
+    $("#footer-sources").replaceChildren(
+      ...D.datasets.flatMap((ds, i) => [
+        i === 0 ? "" : i === D.datasets.length - 1 ? t("footer.and") : t("footer.comma"),
+        el("a", { href: ds.url, text: ds.name, rel: "noopener" }),
+      ])
+    );
+  }
+  renderFooterSources();
+
+  /* ---------- Language switch ----------
+   * Re-render every dynamic region in the new language. The state (active metric tab,
+   * dataset filter, table sort, selected chips, carousel position, playback, the open
+   * viewer) lives in module-level objects and survives. Rebuilt parts (table, tab
+   * buttons' text) rebind their own listeners on rebuild; parts that stay in place are
+   * only re-labelled, so no listener is ever bound twice. */
+  function refreshGallery() {
+    for (const { attribute, chip, nameNode } of gallery.chips) {
+      nameNode.textContent = attrName(attribute);
+      chip.title = attrHint(attribute);
+    }
+    for (const [task, card] of gallery.cards) {
+      card.querySelector(".card-marks")?.setAttribute("aria-label", marksLabel(task));
+    }
+    for (const ds of D.datasets) ds.blurbEl.textContent = dsBlurb(ds);
+    paintGalleryCounts();
+  }
+
+  function onLangChange() {
+    paintStats();
+    labelThemeButton();
+    renderNews();
+    labelCompare(); // slide labels and captions; playback is not touched
+    setPlaying(stage.playing); // refresh the play/pause aria-label
+    paintClock();
+    refreshMetricTabs();
+    refreshDatasetTabs();
+    renderGroupLine();
+    renderBoard(); // header, rows, note, defs; tab/sort state kept in `board`
+    refreshGallery();
+    labelTodoLinks();
+    renderFooterSources();
+    refreshViewer();
+  }
+  document.addEventListener("drb:lang", onLangChange);
 })();

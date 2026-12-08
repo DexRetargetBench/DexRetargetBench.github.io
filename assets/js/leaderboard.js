@@ -31,6 +31,7 @@ window.DRB_LEADERBOARD = {
       suite_id: "069350517d35ebd8b951ccd6208c2d1b7d50494222e3fc004338dbaca2e21c07",
       robot: "vw_free_sharpa_wave",
       robot_label: "Sharpa Wave ×2 on free virtual wrists",
+      robot_label_zh: "Sharpa Wave ×2，配自由虚拟手腕",
       condition: "sim",
       backend: "MuJoCo",
       seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
