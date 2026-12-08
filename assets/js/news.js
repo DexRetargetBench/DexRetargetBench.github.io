@@ -1,7 +1,8 @@
 /* News shown under the overview, newest first; the page shows the latest three.
  *
  * Entry:
- *   { date: "YYYY-MM-DD", text: "One sentence.", link: { href: "...", label: "..." } }  // link is optional
+ *   { date: "YYYY-MM-DD", text: "One sentence.", text_zh: "一句中文。", link: { href: "...", label: "...", label_zh: "..." } }
+ *   // link is optional; text_zh / label_zh are the Chinese copies shown when the page is in Chinese
  *
  * Add only events worth a visit: a public release, methods joining the leaderboard, new robots or physics
  * engines, a paper, a challenge. Suite version details belong in the h2r-bench docs, not here.
@@ -10,6 +11,7 @@ window.DRB_NEWS = [
   {
     date: "2026-12-06",
     text: "DexRetargetBench is public: fifty tasks from five human demonstration datasets, and the leaderboard is open for submissions.",
-    link: { href: "#get-started", label: "Get started" },
+    text_zh: "DexRetargetBench 已公开：来自五个人类演示数据集的 50 个任务，排行榜开放提交。",
+    link: { href: "#get-started", label: "Get started", label_zh: "开始使用" },
   },
 ];

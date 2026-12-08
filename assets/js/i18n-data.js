@@ -1,0 +1,323 @@
+/* Bilingual copy for the dynamic parts of the page: every user-visible string that
+ * main.js builds in JS lives here, in English and Chinese.
+ *
+ * Loaded after i18n.js and merged into its dictionary with I18N.add(). If i18n.js is
+ * missing, a minimal shim is installed so the page still renders (in English) and
+ * I18N.t() keeps working for main.js.
+ *
+ * Templates use {placeholders}; main.js fills them after I18N.t().
+ */
+(function () {
+  const en = {
+    /* Task stats line under the gallery intro: "2.8–29.6 s each, 13.4 min in total". */
+    "stats.range": "{min}–{max} s each",
+    "stats.total": "{min} in total",
+
+    /* Theme toggle. */
+    "theme.toWhite": "Switch to white background",
+    "theme.toBlack": "Switch to black background",
+
+    /* Human / robot comparison carousel. */
+    "compare.humanTitle": "Human demonstration",
+    "compare.robotTitle": "Robot rollout",
+    "compare.phHuman": "human demonstration · 1:1 video",
+    "compare.phRobot": "robot rollout · 1:1 video",
+    "compare.example": "Example {i} of {n}",
+    "compare.showExample": "show example {i} of {n}",
+    "compare.caption":
+      "Left, the reference: human hands and object as recorded. " +
+      "Right, a robot rollout of the same task in simulation, on the same clock.",
+    "compare.playBoth": "Play both",
+    "compare.pauseBoth": "Pause both",
+
+    /* Scrub-bar valuetext, shared by the comparison stage and the task viewer. */
+    "clock.of": "{a} of {b}",
+
+    /* Leaderboard. */
+    "board.method": "Method",
+    "board.all": "All",
+    "board.selfReported": " · self-reported",
+    "board.sortBy": "Sort by {name}",
+    "board.noValue": "No value for this set",
+    "board.code": "Code",
+    "board.defsIntro": "{name}: {intro} ↑ higher is better, ↓ lower is better.",
+    "board.note.seeds": "Mean ± s.d. over the {n} evaluation seeds; tasks weighted equally within a seed.",
+    "board.note.sortedBy": "Sorted by {name}.",
+    "board.note.release": "Result release {release}",
+    "board.note.frozen": ", frozen {date}",
+    "board.note.selfSim": "Self-reported results from a method's own simulator are not listed.",
+    "board.badge.bench": "Bench-evaluated",
+    "board.badge.self": "Self-evaluated",
+    "board.badge.benchTitle": "Re-run by the maintainers with the submitted controller{date}",
+    "board.badge.selfTitle": "Run by the submitters{date}; controller submitted, awaiting the bench re-run",
+    "board.badge.dateComma": ", {date}",
+    "board.badge.dateParen": " ({date})",
+    "board.reproducedBy": "reproduced by {who}",
+    "board.reproducedTitle":
+      "Integrated and trained by someone other than the method's authors; not an official result of the method",
+    "board.cell.selfReported": "Reported by the submitters; the bench does not re-run training.",
+    "board.cell.checkpoint": " Checkpoint hash matched for {v} of {c} cases.",
+    "board.empty.pre": "No entries yet. Evaluate your method on suite {suite} and ",
+    "board.empty.submit": "submit it",
+    "board.empty.mid": " to be the first. ",
+    "board.empty.guide": "Submission guide",
+    "board.empty.questions": "Questions",
+    "board.group.suite": "Suite {v}",
+    "board.group.seeds": "seeds {a}–{b}",
+    "board.group.seed": "seed {a}",
+    "board.group.protocol": "protocol {id}",
+
+    /* Metric tab names and intros. */
+    "board.tabName.tracking": "Tracking accuracy",
+    "board.tabName.action": "Action quality",
+    "board.tabName.efficiency": "Efficiency",
+    "board.tabIntro.tracking": "whether the objects follow the demonstration.",
+    "board.tabIntro.action": "how the robot moves and touches, over rollouts that ran the whole task, successful or not.",
+    "board.tabIntro.efficiency": "the cost of turning demonstrations into robot actions.",
+
+    /* Metric column names (by field). */
+    "board.col.success_rate_pct": "SR",
+    "board.col.add_auc_10_all_pct": "AUC10-All",
+    "board.col.add_auc_10_success_pct": "AUC10-SR",
+    "board.col.surface_position_error_cm": "Surface position",
+    "board.col.surface_velocity_error_m_s": "Surface velocity",
+    "board.col.object_orientation_error_deg": "Orientation",
+    "board.col.articulation_joint_error_deg": "Articulation",
+    "board.col.hand_keypoint_acceleration_m_s2": "Keypoint accel.",
+    "board.col.hand_keypoint_jerk_m_s3": "Keypoint jerk",
+    "board.col.wrist_translation_jerk_m_s3": "Wrist transl. jerk",
+    "board.col.wrist_rotation_jerk_rad_s3": "Wrist rot. jerk",
+    "board.col.finger_joint_jerk_rad_s3": "Finger jerk",
+    "board.col.contact_chattering_rate_200ms": "CCR",
+    "board.col.contact_force_fluctuation_per_s": "Force fluct.",
+    "board.col.contact_coverage_pct": "Coverage",
+    "board.col.grip_force_to_weight": "Grip force",
+    "board.col.synthesis_time_ratio": "Processing time",
+    "board.col.hardware": "Hardware",
+    "board.col.training_seed": "Training seed",
+
+    /* Metric definitions (by field). */
+    "board.def.success_rate_pct":
+      "Success rate: share of rollouts in which, at every frame, every object stays within 5 cm of its reference " +
+      "(mean distance of its surface points) and within 30° in orientation and hinge angle. " +
+      "Crashes and early terminations are failures.",
+    "board.def.add_auc_10_all_pct":
+      "How close the objects stay to their reference over the whole task, over all rollouts: each frame scores " +
+      "1 − d / 10 cm (at least 0), with d the mean surface-point distance; frames after a failure score 0. " +
+      "100% is exact tracking.",
+    "board.def.add_auc_10_success_pct": "AUC10 over successful rollouts only.",
+    "board.def.surface_position_error_cm":
+      "Mean distance of object surface points from their reference positions; successful rollouts.",
+    "board.def.surface_velocity_error_m_s":
+      "Mean difference between surface-point velocities and their reference velocities; successful rollouts.",
+    "board.def.object_orientation_error_deg":
+      "Mean rotation angle of each object part relative to its reference; successful rollouts.",
+    "board.def.articulation_joint_error_deg":
+      "Mean hinge-angle error of articulated objects; successful rollouts of tasks with a moving object joint.",
+    "board.def.hand_keypoint_acceleration_m_s2": "RMS acceleration of points along the wrist and fingers.",
+    "board.def.hand_keypoint_jerk_m_s3": "RMS jerk of the same points.",
+    "board.def.wrist_translation_jerk_m_s3": "RMS jerk of the wrist position.",
+    "board.def.wrist_rotation_jerk_rad_s3": "RMS jerk of the wrist rotation.",
+    "board.def.finger_joint_jerk_rad_s3": "RMS jerk of the finger joint angles.",
+    "board.def.contact_chattering_rate_200ms":
+      "Contact chattering rate: brief touches and brief losses of contact (33–200 ms) between a finger and the " +
+      "object, per finger and second.",
+    "board.def.contact_force_fluctuation_per_s":
+      "How fast a loaded finger's contact force changes, relative to its mean force.",
+    "board.def.contact_coverage_pct":
+      "Context, not ranked: share of the task with a finger on the object. Read CCR with it.",
+    "board.def.grip_force_to_weight":
+      "Context, not ranked: summed finger force while in contact, over the object's weight. " +
+      "Read force fluctuation with it.",
+    "board.def.synthesis_time_ratio":
+      "Wall-clock time to build the method's controllers (preparation and training) per second of demonstration. " +
+      "Reported by the submitters in their build records, also for bench-evaluated entries: the bench does not " +
+      "re-run training.",
+    "board.def.hardware":
+      "What the build ran on, as the submitters state it; otherwise the GPUs their build records name.",
+    "board.def.training_seed": "Seed of the build.",
+
+    /* Task gallery. */
+    "gallery.allTasks": "{n} tasks",
+    "gallery.someOf": "{n} of {all}",
+    "gallery.someOfTasks": "{n} of {all} tasks",
+    "gallery.noAttr": "No attribute",
+
+    /* Task viewer. */
+    "viewer.play": "Play",
+    "viewer.pause": "Pause",
+    "viewer.tracing": "Path tracing · {n} samples",
+    "viewer.dragScroll": "Drag to rotate · scroll to zoom",
+    "viewer.dragPinch": "Drag to rotate · pinch to zoom",
+    "viewer.phVideo": "human demonstration · {dur}",
+
+    /* Footer source list. */
+    "footer.and": " and ",
+    "footer.comma": ", ",
+
+    /* Placeholder links. */
+    "misc.linkTodo": "Link to be added",
+  };
+
+  const zh = {
+    /* 画廊简介下方的任务统计行："每条 2.8–29.6 秒，共 13.4 min"。 */
+    "stats.range": "每条 {min}–{max} 秒",
+    "stats.total": "共 {min}",
+
+    /* 主题切换。 */
+    "theme.toWhite": "切换为白色背景",
+    "theme.toBlack": "切换为黑色背景",
+
+    /* 顶部人/机器人对比轮播。 */
+    "compare.humanTitle": "人类演示",
+    "compare.robotTitle": "机器人推演",
+    "compare.phHuman": "人类演示 · 1:1 视频",
+    "compare.phRobot": "机器人推演 · 1:1 视频",
+    "compare.example": "第 {i} 个示例，共 {n} 个",
+    "compare.showExample": "查看第 {i} 个示例（共 {n} 个）",
+    "compare.caption":
+      "左侧为参考：原始记录的人类手部与物体。右侧为同一任务在仿真中的机器人推演，时间轴一致。",
+    "compare.playBoth": "同时播放",
+    "compare.pauseBoth": "同时暂停",
+
+    /* 对比区与查看器共用的进度条 valuetext。 */
+    "clock.of": "{a}，共 {b}",
+
+    /* 排行榜。 */
+    "board.method": "方法",
+    "board.all": "全部",
+    "board.selfReported": " · 自报",
+    "board.sortBy": "按 {name} 排序",
+    "board.noValue": "该集合无数据",
+    "board.code": "代码",
+    "board.defsIntro": "{name}：{intro} ↑ 数值越高越好，↓ 数值越低越好。",
+    "board.note.seeds": "对 {n} 个评测种子取均值 ± 标准差；同一批内各任务等权。",
+    "board.note.sortedBy": "按 {name} 排序。",
+    "board.note.release": "结果版本 {release}",
+    "board.note.frozen": "，冻结于 {date}",
+    "board.note.selfSim": "来自方法自有仿真器的自报结果不予收录。",
+    "board.badge.bench": "基准复评",
+    "board.badge.self": "自评",
+    "board.badge.benchTitle": "由维护者使用提交的控制器重跑{date}",
+    "board.badge.selfTitle": "由提交者运行{date}；控制器已提交，等待基准复跑",
+    "board.badge.dateComma": "，{date}",
+    "board.badge.dateParen": "（{date}）",
+    "board.reproducedBy": "由 {who} 复现",
+    "board.reproducedTitle": "由方法作者以外的人集成并训练；并非该方法的官方结果",
+    "board.cell.selfReported": "由提交者自报；基准不重新运行训练。",
+    "board.cell.checkpoint": "其中 {c} 个案例中 {v} 个的检查点哈希校验一致。",
+    "board.empty.pre": "尚无条目。在套件 {suite} 上评测你的方法并",
+    "board.empty.submit": "提交",
+    "board.empty.mid": "，即可成为第一个。",
+    "board.empty.guide": "提交指南",
+    "board.empty.questions": "问题咨询",
+    "board.group.suite": "套件 {v}",
+    "board.group.seeds": "种子 {a}–{b}",
+    "board.group.seed": "种子 {a}",
+    "board.group.protocol": "协议 {id}",
+
+    /* 指标分组名称与简介。 */
+    "board.tabName.tracking": "跟踪精度",
+    "board.tabName.action": "动作质量",
+    "board.tabName.efficiency": "效率",
+    "board.tabIntro.tracking": "衡量物体对演示的跟随程度。",
+    "board.tabIntro.action": "衡量无论成功与否、跑完整个任务的推演中机器人的运动与接触表现。",
+    "board.tabIntro.efficiency": "衡量将演示转化为机器人动作的成本。",
+
+    /* 指标列名（按 field）。 */
+    "board.col.success_rate_pct": "SR",
+    "board.col.add_auc_10_all_pct": "AUC10-All",
+    "board.col.add_auc_10_success_pct": "AUC10-SR",
+    "board.col.surface_position_error_cm": "表面位置",
+    "board.col.surface_velocity_error_m_s": "表面速度",
+    "board.col.object_orientation_error_deg": "朝向",
+    "board.col.articulation_joint_error_deg": "关节角",
+    "board.col.hand_keypoint_acceleration_m_s2": "关键点加速度",
+    "board.col.hand_keypoint_jerk_m_s3": "关键点加加速度",
+    "board.col.wrist_translation_jerk_m_s3": "手腕平移加加速度",
+    "board.col.wrist_rotation_jerk_rad_s3": "手腕旋转加加速度",
+    "board.col.finger_joint_jerk_rad_s3": "手指加加速度",
+    "board.col.contact_chattering_rate_200ms": "CCR",
+    "board.col.contact_force_fluctuation_per_s": "接触力波动",
+    "board.col.contact_coverage_pct": "接触覆盖率",
+    "board.col.grip_force_to_weight": "握持力",
+    "board.col.synthesis_time_ratio": "处理时间",
+    "board.col.hardware": "硬件",
+    "board.col.training_seed": "训练种子",
+
+    /* 指标定义（按 field）。 */
+    "board.def.success_rate_pct":
+      "成功率：在所有逐帧时刻，每个物体与其参考位姿的表面点平均距离均保持在 5 cm 以内、朝向与铰链角" +
+      "误差均在 30° 以内的推演所占的比例。崩溃与提前终止计为失败。",
+    "board.def.add_auc_10_all_pct":
+      "全部推演中物体在整个任务期间与参考位姿的接近程度：每一帧得分 1 − d / 10 cm（下限为 0），d 为" +
+      "表面点平均距离；失败之后的帧记 0 分。100% 表示完全精确的跟踪。",
+    "board.def.add_auc_10_success_pct": "仅在成功的推演上计算的 AUC10。",
+    "board.def.surface_position_error_cm": "成功推演中，物体表面点到其参考位置的距离均值。",
+    "board.def.surface_velocity_error_m_s": "成功推演中，表面点速度与其参考速度之差的均值。",
+    "board.def.object_orientation_error_deg": "成功推演中，每个物体部件相对其参考朝向的旋转角均值。",
+    "board.def.articulation_joint_error_deg": "成功推演中，含运动关节物体任务的铰链角误差均值。",
+    "board.def.hand_keypoint_acceleration_m_s2": "手腕与手指各点的加速度均方根。",
+    "board.def.hand_keypoint_jerk_m_s3": "同一些点的 jerk（加加速度）均方根。",
+    "board.def.wrist_translation_jerk_m_s3": "手腕位置的 jerk（加加速度）均方根。",
+    "board.def.wrist_rotation_jerk_rad_s3": "手腕旋转的 jerk（加加速度）均方根。",
+    "board.def.finger_joint_jerk_rad_s3": "手指关节角的 jerk（加加速度）均方根。",
+    "board.def.contact_chattering_rate_200ms":
+      "接触抖动率：手指与物体之间短暂接触与短暂脱离接触（33–200 ms）的频次，按每手指每秒计。",
+    "board.def.contact_force_fluctuation_per_s": "承载手指的接触力相对其均值的变化速率。",
+    "board.def.contact_coverage_pct": "背景指标，不参与排名：任务期间手指接触物体的时长占比。建议与 CCR 一并解读。",
+    "board.def.grip_force_to_weight": "背景指标，不参与排名：接触期间手指合力与物体重量之比。建议与接触力波动一并解读。",
+    "board.def.synthesis_time_ratio":
+      "构建该方法控制器（准备与训练）的墙钟时间，按每秒演示计。由提交者在构建记录中自报，基准复评的" +
+      "条目同样如此：基准不重新运行训练。",
+    "board.def.hardware": "构建运行的硬件，以提交者所述为准；否则取其构建记录中列出的 GPU。",
+    "board.def.training_seed": "构建所用的种子。",
+
+    /* 任务画廊。 */
+    "gallery.allTasks": "{n} 个任务",
+    "gallery.someOf": "{all} 个中的 {n} 个",
+    "gallery.someOfTasks": "共 {all} 个任务，显示 {n} 个",
+    "gallery.noAttr": "无属性标记",
+
+    /* 任务查看器。 */
+    "viewer.play": "播放",
+    "viewer.pause": "暂停",
+    "viewer.tracing": "路径追踪 · {n} 个采样",
+    "viewer.dragScroll": "拖动旋转 · 滚轮缩放",
+    "viewer.dragPinch": "拖动旋转 · 双指缩放",
+    "viewer.phVideo": "人类演示 · {dur}",
+
+    /* 页脚数据集列表。 */
+    "footer.and": " 和 ",
+    "footer.comma": "、",
+
+    /* 占位链接。 */
+    "misc.linkTodo": "链接待补充",
+  };
+
+  if (window.I18N && typeof window.I18N.add === "function") {
+    window.I18N.add({ en, zh });
+    return;
+  }
+
+  /* i18n.js missing: install a minimal shim so the page still renders in English. */
+  window.I18N = {
+    dict: { en: { ...en }, zh: { ...zh } },
+    lang: "en",
+    t(key) {
+      return this.dict[this.lang]?.[key] ?? this.dict.en[key] ?? key;
+    },
+    add({ en: e, zh: z }) {
+      Object.assign(this.dict.en, e);
+      Object.assign(this.dict.zh, z);
+    },
+    setLang(lang) {
+      if (lang === this.lang) return;
+      this.lang = lang;
+      document.dispatchEvent(new Event("drb:lang"));
+    },
+    toggle() {
+      this.setLang(this.lang === "en" ? "zh" : "en");
+    },
+  };
+})();

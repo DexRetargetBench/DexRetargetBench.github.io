@@ -16,6 +16,12 @@
         try { saved = localStorage.getItem("drb-theme"); } catch (e) {}
         document.documentElement.dataset.theme = saved === "dark" ? "dark" : "light";
       })();
+      // Same for the language: the visitor's saved choice, otherwise English.
+      (function () {
+        var saved = null;
+        try { saved = localStorage.getItem("drb-lang"); } catch (e) {}
+        document.documentElement.lang = saved === "zh" ? "zh" : "en";
+      })();
     </script>
     <link rel="preload" href="assets/fonts/source-serif-4-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="assets/fonts/ibm-plex-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
@@ -34,18 +40,18 @@
     </script>
   </head>
   <body>
-    <a class="skip" href="#compare">Skip to content</a>
+    <a class="skip" href="#compare" data-i18n="nav.skip">Skip to content</a>
 
     <header class="nav">
       <div class="wrap nav-row">
         <a class="wordmark" href="#top">DexRetargetBench</a>
-        <nav class="nav-links" aria-label="Sections">
-          <a href="#compare">Overview</a>
-          <a href="#why">Benchmark</a>
-          <a href="#leaderboard">Leaderboard</a>
-          <a href="#tasks">Tasks</a>
-          <a href="#get-started">Get started</a>
-          <a href="#people">People</a>
+        <nav class="nav-links" aria-label="Sections" data-i18n-aria-label="nav.aria">
+          <a href="#compare" data-i18n="nav.overview">Overview</a>
+          <a href="#why" data-i18n="nav.benchmark">Benchmark</a>
+          <a href="#leaderboard" data-i18n="nav.leaderboard">Leaderboard</a>
+          <a href="#tasks" data-i18n="nav.tasks">Tasks</a>
+          <a href="#get-started" data-i18n="nav.getstarted">Get started</a>
+          <a href="#people" data-i18n="nav.people">People</a>
         </nav>
         <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark background">
           <svg class="icon-sun" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
@@ -56,6 +62,7 @@
             <path d="M16.6 12.2A7 7 0 0 1 7.8 3.4a7 7 0 1 0 8.8 8.8Z" />
           </svg>
         </button>
+        <button class="lang-toggle" id="lang-toggle" type="button" aria-label="Switch to Chinese">EN / 中</button>
       </div>
     </header>
 
@@ -63,10 +70,10 @@
       <section class="hero wrap">
         <div class="hero-title">
           <h1>DexRetargetBench</h1>
-          <p class="subtitle">A benchmark for physical human&#8209;to&#8209;robot retargeting of dexterous hand–object interaction</p>
+          <p class="subtitle" data-i18n="hero.subtitle">A benchmark for physical human&#8209;to&#8209;robot retargeting of dexterous hand–object interaction</p>
         </div>
         <div class="hero-aside">
-          <ul class="affiliations" aria-label="Affiliations">
+          <ul class="affiliations" aria-label="Affiliations" data-i18n-aria-label="hero.affiliations">
             <li><img src="assets/img/logos/berkeley.svg" alt="University of California, Berkeley" width="76" height="76" /></li>
             <li><img src="assets/img/logos/tsinghua.svg" alt="Tsinghua University" width="76" height="76" /></li>
             <li><img src="assets/img/logos/stanford.svg" alt="Stanford University" width="76" height="76" /></li>
@@ -77,7 +84,7 @@
                 <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
                   <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
                 </svg>
-                Code
+                <span data-i18n="hero.code">Code</span>
               </a>
             </li>
             <li>
@@ -85,7 +92,7 @@
                 <svg class="stroke" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
                   <path d="M3 2.5h7l3 3v8H3z" /><path d="M10 2.5v3h3M5.5 8.5h5M5.5 11h5" />
                 </svg>
-                Docs
+                <span data-i18n="hero.docs">Docs</span>
               </a>
             </li>
             <li>
@@ -93,7 +100,7 @@
                 <svg class="stroke" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
                   <path d="M8 12.5v-9M4 7l4-4 4 4" />
                 </svg>
-                Submit
+                <span data-i18n="hero.submit">Submit</span>
               </a>
             </li>
           </ul>
@@ -102,7 +109,7 @@
 
       <section class="compare" id="compare" aria-labelledby="compare-title">
         <div class="wrap">
-          <h2 class="question" id="compare-title">
+          <h2 class="question" id="compare-title" data-i18n="compare.title">
             Given a human hand–object demonstration, can your method make a robot hand move the object the same way?
           </h2>
         </div>
@@ -115,28 +122,29 @@
           tabindex="0"
           aria-roledescription="carousel"
           aria-label="Human demonstration and robot rollout, five examples"
+          data-i18n-aria-label="compare.carousel"
         >
           <div class="slides" id="compare-slides"></div>
         </div>
 
         <div class="stage-controls">
           <div class="transport">
-            <button class="play" id="compare-play" type="button" aria-label="Play both">
+            <button class="play" id="compare-play" type="button" aria-label="Play both" data-i18n-aria-label="compare.play">
               <svg class="icon-play" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" /></svg>
               <svg class="icon-pause" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" /></svg>
             </button>
-            <input class="scrub" id="compare-scrub" type="range" min="0" max="1000" value="0" step="1" aria-label="Position in the demonstration" />
+            <input class="scrub" id="compare-scrub" type="range" min="0" max="1000" value="0" step="1" aria-label="Position in the demonstration" data-i18n-aria-label="compare.scrub" />
             <output class="clock" id="compare-clock" for="compare-scrub"></output>
           </div>
 
           <div class="stage-foot">
             <p class="caption" id="compare-caption"></p>
             <div class="pager">
-              <button class="step" id="compare-prev" type="button" aria-label="Previous example">
+              <button class="step" id="compare-prev" type="button" aria-label="Previous example" data-i18n-aria-label="compare.prev">
                 <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg>
               </button>
               <div class="dots" id="compare-pager"></div>
-              <button class="step" id="compare-next" type="button" aria-label="Next example">
+              <button class="step" id="compare-next" type="button" aria-label="Next example" data-i18n-aria-label="compare.next">
                 <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
               </button>
             </div>
@@ -145,155 +153,155 @@
       </section>
 
       <section class="news wrap" id="news" aria-labelledby="news-title" hidden>
-        <h2 class="news-title" id="news-title">News</h2>
+        <h2 class="news-title" id="news-title" data-i18n="news.title">News</h2>
         <ul class="news-list" id="news-list"></ul>
       </section>
 
       <section class="why wrap" id="why" aria-labelledby="why-title">
         <div class="section-head">
-          <h2 id="why-title">Why a common benchmark</h2>
+          <h2 id="why-title" data-i18n="why.title">Why a common benchmark</h2>
         </div>
         <div class="why-body">
-          <p>
+          <p data-i18n="why.body1">
             Physics-based retargeting turns human hand–object demonstrations into robot interactions that hold up
             under physics, a promising way to produce dexterous manipulation data at scale. Each method in this area
             is evaluated on its own demonstration segments, with object masses and friction it set itself, its own robot
             hands and actuation, its own physics engine and its own success criterion. Their numbers cannot be put side by
             side.
           </p>
-          <p class="claim">DexRetargetBench fixes all of these, so that a difference in results is a difference in methods.</p>
+          <p class="claim" data-i18n="why.claim">DexRetargetBench fixes all of these, so that a difference in results is a difference in methods.</p>
         </div>
 
-        <h3 class="table-title" id="setups-title">How existing methods were evaluated</h3>
-        <p class="table-note">
+        <h3 class="table-title" id="setups-title" data-i18n="setups.title">How existing methods were evaluated</h3>
+        <p class="table-note" data-i18n="setups.note">
           From each method’s paper (main retargeting experiments) and released code. <span class="own">Own values</span>
           are set by the authors without a stated source. Corrections are welcome on
           <a href="https://github.com/DexRetargetBench/h2r-bench/issues" rel="noopener">GitHub Issues</a>.
         </p>
         <div class="setups-bar" id="setups-bar" hidden>
-          <span class="setups-bar-label" id="setups-bar-label">Show</span>
+          <span class="setups-bar-label" id="setups-bar-label" data-i18n="setups.show">Show</span>
           <div class="seg" role="group" aria-labelledby="setups-bar-label">
-            <button class="seg-btn" type="button" data-view="">Overview</button>
-            <button class="seg-btn" type="button" data-view="1">Demonstrations</button>
-            <button class="seg-btn" type="button" data-view="2">Object physics</button>
-            <button class="seg-btn" type="button" data-view="3">Robot hand</button>
-            <button class="seg-btn" type="button" data-view="4">Hand physics</button>
-            <button class="seg-btn" type="button" data-view="5">Physics engine</button>
-            <button class="seg-btn" type="button" data-view="6">Success criterion</button>
-            <button class="seg-btn" type="button" data-view="all">All details</button>
+            <button class="seg-btn" type="button" data-view="" data-i18n="setups.view.overview">Overview</button>
+            <button class="seg-btn" type="button" data-view="1" data-i18n="setups.view.demos">Demonstrations</button>
+            <button class="seg-btn" type="button" data-view="2" data-i18n="setups.view.obj">Object physics</button>
+            <button class="seg-btn" type="button" data-view="3" data-i18n="setups.view.hand">Robot hand</button>
+            <button class="seg-btn" type="button" data-view="4" data-i18n="setups.view.handphys">Hand physics</button>
+            <button class="seg-btn" type="button" data-view="5" data-i18n="setups.view.engine">Physics engine</button>
+            <button class="seg-btn" type="button" data-view="6" data-i18n="setups.view.criterion">Success criterion</button>
+            <button class="seg-btn" type="button" data-view="all" data-i18n="setups.view.all">All details</button>
           </div>
         </div>
         <div class="setups-scroll">
           <table class="setups" id="setups" aria-labelledby="setups-title">
             <thead>
               <tr>
-                <th scope="col">Method</th>
-                <th scope="col">Demonstrations</th>
-                <th scope="col">Object physics</th>
-                <th scope="col">Robot hand</th>
-                <th scope="col">Hand physics</th>
-                <th scope="col">Physics engine</th>
-                <th scope="col">Success criterion</th>
+                <th scope="col" data-i18n="setups.th.method">Method</th>
+                <th scope="col" data-i18n="setups.th.demos">Demonstrations</th>
+                <th scope="col" data-i18n="setups.th.obj">Object physics</th>
+                <th scope="col" data-i18n="setups.th.hand">Robot hand</th>
+                <th scope="col" data-i18n="setups.th.handphys">Hand physics</th>
+                <th scope="col" data-i18n="setups.th.engine">Physics engine</th>
+                <th scope="col" data-i18n="setups.th.criterion">Success criterion</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <th scope="row"><a href="https://arxiv.org/abs/2503.21860" rel="noopener">ManipTrans</a><span class="venue">CVPR 2025</span></th>
-                <td><span class="short">~80 OakInk2 clips; list not released</span><span class="full">~80 OakInk2 validation sequences of 4–20 s; list not published<span class="speed">Playback: Original speed</span></span></td>
-                <td><span class="short"><span class="own">200 kg/m³</span>, friction 2.0</span><span class="full"><span class="own">Own values:</span> density 200 kg/m³ capped at 0.5 kg. Friction 2.0</span></td>
-                <td><span class="short">Inspire, one or two hands</span><span class="full">Inspire (12-DoF model), one or two hands, force-driven floating wrist</span></td>
-                <td><span class="short"><span class="own">Own gains</span>, friction 4.0</span><span class="full"><span class="own">Own values:</span> PD gains, wrist force scaling; link masses match Unitree’s H1 Inspire model. Friction 4.0</span></td>
-                <td><span class="short">PhysX (Isaac Gym)</span><span class="full">PhysX (Isaac Gym)</span></td>
-                <td><span class="short">Never off by over 5.8 cm or 87°</span><span class="full">Reaches the end with no frame off by more than 5.8 cm / 87° (object) or 5.7–8.6 cm (fingertips)</span></td>
+                <td><span class="short" data-i18n="setups.maniptrans.demos.short">~80 OakInk2 clips; list not released</span><span class="full" data-i18n="setups.maniptrans.demos.full">~80 OakInk2 validation sequences of 4–20 s; list not published<span class="speed">Playback: Original speed</span></span></td>
+                <td><span class="short" data-i18n="setups.maniptrans.obj.short"><span class="own">200 kg/m³</span>, friction 2.0</span><span class="full" data-i18n="setups.maniptrans.obj.full"><span class="own">Own values:</span> density 200 kg/m³ capped at 0.5 kg. Friction 2.0</span></td>
+                <td><span class="short" data-i18n="setups.maniptrans.hand.short">Inspire, one or two hands</span><span class="full" data-i18n="setups.maniptrans.hand.full">Inspire (12-DoF model), one or two hands, force-driven floating wrist</span></td>
+                <td><span class="short" data-i18n="setups.maniptrans.hphys.short"><span class="own">Own gains</span>, friction 4.0</span><span class="full" data-i18n="setups.maniptrans.hphys.full"><span class="own">Own values:</span> PD gains, wrist force scaling; link masses match Unitree’s H1 Inspire model. Friction 4.0</span></td>
+                <td><span class="short" data-i18n="setups.maniptrans.engine.short">PhysX (Isaac Gym)</span><span class="full" data-i18n="setups.maniptrans.engine.full">PhysX (Isaac Gym)</span></td>
+                <td><span class="short" data-i18n="setups.maniptrans.crit.short">Never off by over 5.8 cm or 87°</span><span class="full" data-i18n="setups.maniptrans.crit.full">Reaches the end with no frame off by more than 5.8 cm / 87° (object) or 5.7–8.6 cm (fingertips)</span></td>
               </tr>
               <tr>
                 <th scope="row"><a href="https://arxiv.org/abs/2505.24853" rel="noopener">DexMachina</a><span class="venue">ICML 2026</span></th>
-                <td><span class="short">7 ARCTIC clips<span class="pace">2× speed</span></span><span class="full">7 ARCTIC clips of 100–300 frames<span class="speed">Playback: <b>ARCTIC played 2× faster</b></span></span></td>
-                <td><span class="short"><span class="own">Own part masses</span>, default friction</span><span class="full"><span class="own">Own values:</span> per-part masses, joint damping 0.1. Genesis default friction</span></td>
-                <td><span class="short">4 different hands, two-handed</span><span class="full">Inspire, Allegro, XHand, Schunk; two hands, floating wrist</span></td>
-                <td><span class="short"><span class="own">Own tuned gains</span></span><span class="full"><span class="own">Own values:</span> tuned PD gains and force limits. Link masses and friction are Genesis defaults</span></td>
-                <td><span class="short">Genesis</span><span class="full">Genesis</span></td>
-                <td><span class="short">A pose-error score; no success rate</span><span class="full">ADD-AUC per object part; no thresholded success rate</span></td>
+                <td><span class="short" data-i18n="setups.dexmachina.demos.short">7 ARCTIC clips<span class="pace">2× speed</span></span><span class="full" data-i18n="setups.dexmachina.demos.full">7 ARCTIC clips of 100–300 frames<span class="speed">Playback: <b>ARCTIC played 2× faster</b></span></span></td>
+                <td><span class="short" data-i18n="setups.dexmachina.obj.short"><span class="own">Own part masses</span>, default friction</span><span class="full" data-i18n="setups.dexmachina.obj.full"><span class="own">Own values:</span> per-part masses, joint damping 0.1. Genesis default friction</span></td>
+                <td><span class="short" data-i18n="setups.dexmachina.hand.short">4 different hands, two-handed</span><span class="full" data-i18n="setups.dexmachina.hand.full">Inspire, Allegro, XHand, Schunk; two hands, floating wrist</span></td>
+                <td><span class="short" data-i18n="setups.dexmachina.hphys.short"><span class="own">Own tuned gains</span></span><span class="full" data-i18n="setups.dexmachina.hphys.full"><span class="own">Own values:</span> tuned PD gains and force limits. Link masses and friction are Genesis defaults</span></td>
+                <td><span class="short" data-i18n="setups.dexmachina.engine.short">Genesis</span><span class="full" data-i18n="setups.dexmachina.engine.full">Genesis</span></td>
+                <td><span class="short" data-i18n="setups.dexmachina.crit.short">A pose-error score; no success rate</span><span class="full" data-i18n="setups.dexmachina.crit.full">ADD-AUC per object part; no thresholded success rate</span></td>
               </tr>
               <tr>
                 <th scope="row"><a href="https://arxiv.org/abs/2511.09484" rel="noopener">SPIDER</a><span class="venue">IROS 2026</span></th>
-                <td><span class="short">A different set in each comparison<span class="pace">up to 2× speed</span></span><span class="full">A different set per comparison: 16 OakInk2 single-hand picks; 7 ARCTIC 200-frame clips; 7 OakInk2 + 3 GigaHands<span class="speed">Playback: <b>ARCTIC 2× faster</b> (in DexMachina’s env), <b>GigaHands 1.67× faster</b>; OakInk2 original speed</span></span></td>
-                <td><span class="short">Copied from each baseline, or <span class="own">1000 kg/m³</span></span><span class="full">From ManipTrans and DexMachina in those comparisons; <span class="own">own values</span> (density 1000 kg/m³) in its MuJoCo scenes, where friction is 1.0</span></td>
-                <td><span class="short">Inspire, or 5 different hands</span><span class="full">Inspire (12-DoF model) against RL baselines, five hands against kinematic retargeting; floating wrist</span></td>
-                <td><span class="short">Copied from each baseline, or <span class="own">own gains</span></span><span class="full">From ManipTrans and DexMachina in those comparisons; <span class="own">own values</span> (PD gains, armature) in its MuJoCo scenes</span></td>
-                <td><span class="short">Three engines, one per baseline</span><span class="full">The engine of each compared method: PhysX (Isaac Gym), Genesis, MuJoCo Warp</span></td>
-                <td><span class="short">A pose-error score</span><span class="full">ADD-AUC up to 10 cm</span></td>
+                <td><span class="short" data-i18n="setups.spider.demos.short">A different set in each comparison<span class="pace">up to 2× speed</span></span><span class="full" data-i18n="setups.spider.demos.full">A different set per comparison: 16 OakInk2 single-hand picks; 7 ARCTIC 200-frame clips; 7 OakInk2 + 3 GigaHands<span class="speed">Playback: <b>ARCTIC 2× faster</b> (in DexMachina’s env), <b>GigaHands 1.67× faster</b>; OakInk2 original speed</span></span></td>
+                <td><span class="short" data-i18n="setups.spider.obj.short">Copied from each baseline, or <span class="own">1000 kg/m³</span></span><span class="full" data-i18n="setups.spider.obj.full">From ManipTrans and DexMachina in those comparisons; <span class="own">own values</span> (density 1000 kg/m³) in its MuJoCo scenes, where friction is 1.0</span></td>
+                <td><span class="short" data-i18n="setups.spider.hand.short">Inspire, or 5 different hands</span><span class="full" data-i18n="setups.spider.hand.full">Inspire (12-DoF model) against RL baselines, five hands against kinematic retargeting; floating wrist</span></td>
+                <td><span class="short" data-i18n="setups.spider.hphys.short">Copied from each baseline, or <span class="own">own gains</span></span><span class="full" data-i18n="setups.spider.hphys.full">From ManipTrans and DexMachina in those comparisons; <span class="own">own values</span> (PD gains, armature) in its MuJoCo scenes</span></td>
+                <td><span class="short" data-i18n="setups.spider.engine.short">Three engines, one per baseline</span><span class="full" data-i18n="setups.spider.engine.full">The engine of each compared method: PhysX (Isaac Gym), Genesis, MuJoCo Warp</span></td>
+                <td><span class="short" data-i18n="setups.spider.crit.short">A pose-error score</span><span class="full" data-i18n="setups.spider.crit.full">ADD-AUC up to 10 cm</span></td>
               </tr>
               <tr>
                 <th scope="row"><a href="https://arxiv.org/abs/2606.03177" rel="noopener">ConTrack</a><span class="venue">ECCV 2026</span></th>
-                <td><span class="short">13 clips from 3 datasets</span><span class="full">13 clips of 2–10 s from GRAB, ARCTIC, DexterHand<span class="speed">Playback: Original speed</span></span></td>
-                <td><span class="short"><span class="own">200 kg/m³</span>, friction 2.0</span><span class="full"><span class="own">Own values:</span> density 200 kg/m³ for every object. Friction 2.0</span></td>
-                <td><span class="short">XHand on a robot arm</span><span class="full">xHand on an xArm7 arm</span></td>
-                <td><span class="short">Vendor model, <span class="own">own gains</span>, friction 2.0</span><span class="full">Vendor xArm7 and XHand models; <span class="own">own</span> PD gains and effort limits. Friction 2.0</span></td>
-                <td><span class="short">PhysX (Isaac Sim)</span><span class="full">PhysX (Isaac Sim)</span></td>
-                <td><span class="short">How far it gets before drifting 10 cm</span><span class="full">Progress until an object is off by 10 cm or 1 rad; success rate reported for one clip</span></td>
+                <td><span class="short" data-i18n="setups.contrack.demos.short">13 clips from 3 datasets</span><span class="full" data-i18n="setups.contrack.demos.full">13 clips of 2–10 s from GRAB, ARCTIC, DexterHand<span class="speed">Playback: Original speed</span></span></td>
+                <td><span class="short" data-i18n="setups.contrack.obj.short"><span class="own">200 kg/m³</span>, friction 2.0</span><span class="full" data-i18n="setups.contrack.obj.full"><span class="own">Own values:</span> density 200 kg/m³ for every object. Friction 2.0</span></td>
+                <td><span class="short" data-i18n="setups.contrack.hand.short">XHand on a robot arm</span><span class="full" data-i18n="setups.contrack.hand.full">xHand on an xArm7 arm</span></td>
+                <td><span class="short" data-i18n="setups.contrack.hphys.short">Vendor model, <span class="own">own gains</span>, friction 2.0</span><span class="full" data-i18n="setups.contrack.hphys.full">Vendor xArm7 and XHand models; <span class="own">own</span> PD gains and effort limits. Friction 2.0</span></td>
+                <td><span class="short" data-i18n="setups.contrack.engine.short">PhysX (Isaac Sim)</span><span class="full" data-i18n="setups.contrack.engine.full">PhysX (Isaac Sim)</span></td>
+                <td><span class="short" data-i18n="setups.contrack.crit.short">How far it gets before drifting 10 cm</span><span class="full" data-i18n="setups.contrack.crit.full">Progress until an object is off by 10 cm or 1 rad; success rate reported for one clip</span></td>
               </tr>
               <tr>
                 <th scope="row"><a href="https://arxiv.org/abs/2607.00033" rel="noopener">CHORD</a><span class="venue">CoRL 2026</span></th>
-                <td><span class="short">60 clips in the comparison<span class="pace">0.5× speed</span></span><span class="full">1,831 clips from HOT3D, OakInk2, ARCTIC, TACO; 60 of them for the baseline comparison<span class="speed">Playback: <b>All datasets played at 0.5× speed</b></span></span></td>
-                <td><span class="short"><span class="own">0.3 kg each</span>, default friction</span><span class="full"><span class="own">Own values:</span> 0.3 kg for every rigid object; ARCTIC parts from ArtiGrasp. PhysX default friction</span></td>
-                <td><span class="short">Two Sharpa Wave</span><span class="full">Two Sharpa Wave, floating wrist driven by force and torque</span></td>
-                <td><span class="short">Vendor model, <span class="own">own gains</span>, friction 2.0</span><span class="full">Vendor Sharpa Wave model; <span class="own">own</span> PD gains and wrist gains. Friction 2.0</span></td>
-                <td><span class="short">PhysX (Isaac Sim)</span><span class="full">PhysX (Isaac Sim)</span></td>
-                <td><span class="short">Error under 15 cm and 40°</span><span class="full">Position error under 15 cm and rotation error under 40°; the comparison uses AUC and success rates from other papers</span></td>
+                <td><span class="short" data-i18n="setups.chord.demos.short">60 clips in the comparison<span class="pace">0.5× speed</span></span><span class="full" data-i18n="setups.chord.demos.full">1,831 clips from HOT3D, OakInk2, ARCTIC, TACO; 60 of them for the baseline comparison<span class="speed">Playback: <b>All datasets played at 0.5× speed</b></span></span></td>
+                <td><span class="short" data-i18n="setups.chord.obj.short"><span class="own">0.3 kg each</span>, default friction</span><span class="full" data-i18n="setups.chord.obj.full"><span class="own">Own values:</span> 0.3 kg for every rigid object; ARCTIC parts from ArtiGrasp. PhysX default friction</span></td>
+                <td><span class="short" data-i18n="setups.chord.hand.short">Two Sharpa Wave</span><span class="full" data-i18n="setups.chord.hand.full">Two Sharpa Wave, floating wrist driven by force and torque</span></td>
+                <td><span class="short" data-i18n="setups.chord.hphys.short">Vendor model, <span class="own">own gains</span>, friction 2.0</span><span class="full" data-i18n="setups.chord.hphys.full">Vendor Sharpa Wave model; <span class="own">own</span> PD gains and wrist gains. Friction 2.0</span></td>
+                <td><span class="short" data-i18n="setups.chord.engine.short">PhysX (Isaac Sim)</span><span class="full" data-i18n="setups.chord.engine.full">PhysX (Isaac Sim)</span></td>
+                <td><span class="short" data-i18n="setups.chord.crit.short">Error under 15 cm and 40°</span><span class="full" data-i18n="setups.chord.crit.full">Position error under 15 cm and rotation error under 40°; the comparison uses AUC and success rates from other papers</span></td>
               </tr>
               <tr>
                 <th scope="row"><a href="https://github.com/nvidia-isaac/video_to_data/tree/main/robotic_grounding/flash_chord" rel="noopener">FlashCHORD</a><span class="venue">Code, with CHORD</span></th>
-                <td><span class="short">Same as CHORD<span class="pace">0.5× speed</span></span><span class="full">Same motion inputs as CHORD<span class="speed">Playback: <b>All datasets played at 0.5× speed</b></span></span></td>
-                <td><span class="short">0.3 kg each, as CHORD; friction 1.0</span><span class="full">Rigid 0.3 kg and ARCTIC parts from ArtiGrasp, as in CHORD. Friction 1.0</span></td>
-                <td><span class="short">Two Sharpa Wave</span><span class="full">Two Sharpa Wave, wrist driven by joint PD</span></td>
-                <td><span class="short">Vendor model, <span class="own">own gains</span>, friction 1.0</span><span class="full">Vendor Sharpa Wave model; <span class="own">own</span> PD gains and effort limits. Friction 1.0</span></td>
-                <td><span class="short">MuJoCo Warp</span><span class="full">MuJoCo Warp (via Newton)</span></td>
-                <td><span class="short">Never off by over 10 cm or 0.5 rad</span><span class="full">Reaches the end with no frame off by more than 10 cm / 0.5 rad (object) or 15 cm (wrist)</span></td>
+                <td><span class="short" data-i18n="setups.flashchord.demos.short">Same as CHORD<span class="pace">0.5× speed</span></span><span class="full" data-i18n="setups.flashchord.demos.full">Same motion inputs as CHORD<span class="speed">Playback: <b>All datasets played at 0.5× speed</b></span></span></td>
+                <td><span class="short" data-i18n="setups.flashchord.obj.short">0.3 kg each, as CHORD; friction 1.0</span><span class="full" data-i18n="setups.flashchord.obj.full">Rigid 0.3 kg and ARCTIC parts from ArtiGrasp, as in CHORD. Friction 1.0</span></td>
+                <td><span class="short" data-i18n="setups.flashchord.hand.short">Two Sharpa Wave</span><span class="full" data-i18n="setups.flashchord.hand.full">Two Sharpa Wave, wrist driven by joint PD</span></td>
+                <td><span class="short" data-i18n="setups.flashchord.hphys.short">Vendor model, <span class="own">own gains</span>, friction 1.0</span><span class="full" data-i18n="setups.flashchord.hphys.full">Vendor Sharpa Wave model; <span class="own">own</span> PD gains and effort limits. Friction 1.0</span></td>
+                <td><span class="short" data-i18n="setups.flashchord.engine.short">MuJoCo Warp</span><span class="full" data-i18n="setups.flashchord.engine.full">MuJoCo Warp (via Newton)</span></td>
+                <td><span class="short" data-i18n="setups.flashchord.crit.short">Never off by over 10 cm or 0.5 rad</span><span class="full" data-i18n="setups.flashchord.crit.full">Reaches the end with no frame off by more than 10 cm / 0.5 rad (object) or 15 cm (wrist)</span></td>
               </tr>
               <tr>
                 <th scope="row"><a href="https://arxiv.org/abs/2607.11874" rel="noopener">ReGrind</a><span class="venue">CoRL 2026</span></th>
-                <td><span class="short">2 demonstrations<span class="pace">0.59× speed</span></span><span class="full">2 tasks, one demonstration each: ARCTIC scissors and an in-house screwdriver<span class="speed">Playback: <b>ARCTIC clip stretched to 0.59× speed</b>; screwdriver original speed</span></span></td>
-                <td><span class="short"><span class="own">Custom objects</span>, friction ≈1.0</span><span class="full"><span class="own">Own values:</span> custom object assets (masses, scissor joint). Friction around 1.0</span></td>
-                <td><span class="short">One LEAP or WUJI hand</span><span class="full">One LEAP (objects scaled up) or WUJI hand</span></td>
-                <td><span class="short"><span class="own">Own gains</span>, friction ≈1.0</span><span class="full"><span class="own">Own values:</span> LEAP gains, WUJI vendor gains scaled ×400, wrist gains. Friction around 1.0</span></td>
-                <td><span class="short">PhysX (Isaac Sim)</span><span class="full">PhysX (Isaac Sim)</span></td>
-                <td><span class="short">Task done: lift, open, turn</span><span class="full">Task events: lift and open and close the scissors; turn the screwdriver a full turn</span></td>
+                <td><span class="short" data-i18n="setups.regrind.demos.short">2 demonstrations<span class="pace">0.59× speed</span></span><span class="full" data-i18n="setups.regrind.demos.full">2 tasks, one demonstration each: ARCTIC scissors and an in-house screwdriver<span class="speed">Playback: <b>ARCTIC clip stretched to 0.59× speed</b>; screwdriver original speed</span></span></td>
+                <td><span class="short" data-i18n="setups.regrind.obj.short"><span class="own">Custom objects</span>, friction ≈1.0</span><span class="full" data-i18n="setups.regrind.obj.full"><span class="own">Own values:</span> custom object assets (masses, scissor joint). Friction around 1.0</span></td>
+                <td><span class="short" data-i18n="setups.regrind.hand.short">One LEAP or WUJI hand</span><span class="full" data-i18n="setups.regrind.hand.full">One LEAP (objects scaled up) or WUJI hand</span></td>
+                <td><span class="short" data-i18n="setups.regrind.hphys.short"><span class="own">Own gains</span>, friction ≈1.0</span><span class="full" data-i18n="setups.regrind.hphys.full"><span class="own">Own values:</span> LEAP gains, WUJI vendor gains scaled ×400, wrist gains. Friction around 1.0</span></td>
+                <td><span class="short" data-i18n="setups.regrind.engine.short">PhysX (Isaac Sim)</span><span class="full" data-i18n="setups.regrind.engine.full">PhysX (Isaac Sim)</span></td>
+                <td><span class="short" data-i18n="setups.regrind.crit.short">Task done: lift, open, turn</span><span class="full" data-i18n="setups.regrind.crit.full">Task events: lift and open and close the scissors; turn the screwdriver a full turn</span></td>
               </tr>
               <tr>
                 <th scope="row"><a href="https://arxiv.org/abs/2610.01849" rel="noopener">FlashDexRetarget</a><span class="venue">arXiv 2026</span></th>
-                <td><span class="short">50 clips from 3 datasets</span><span class="full">50 motions from TACO, OakInk2, HOT3D<span class="speed">Playback: Original speed</span></span></td>
-                <td><span class="short"><span class="own">800 kg/m³</span>, friction 2.0</span><span class="full"><span class="own">Own values:</span> density 800 kg/m³ with mass clamped to 0.05–0.5 kg. Friction 2.0</span></td>
-                <td><span class="short">XHand or Sharpa Wave, two hands</span><span class="full">XHand or Sharpa Wave, two hands</span></td>
-                <td><span class="short">Gains from DexMachina or the vendor</span><span class="full">XHand model and gains from DexMachina, Sharpa Wave from the vendor; friction 2.0</span></td>
-                <td><span class="short">PhysX (Isaac Sim)</span><span class="full">PhysX (Isaac Sim)</span></td>
-                <td><span class="short">Within 3 cm and 30°, or 10 cm and 0.5 rad</span><span class="full">Object 3 cm / 30°, with or without hand terms; or 10 cm / 0.5 rad</span></td>
+                <td><span class="short" data-i18n="setups.flashdexretarget.demos.short">50 clips from 3 datasets</span><span class="full" data-i18n="setups.flashdexretarget.demos.full">50 motions from TACO, OakInk2, HOT3D<span class="speed">Playback: Original speed</span></span></td>
+                <td><span class="short" data-i18n="setups.flashdexretarget.obj.short"><span class="own">800 kg/m³</span>, friction 2.0</span><span class="full" data-i18n="setups.flashdexretarget.obj.full"><span class="own">Own values:</span> density 800 kg/m³ with mass clamped to 0.05–0.5 kg. Friction 2.0</span></td>
+                <td><span class="short" data-i18n="setups.flashdexretarget.hand.short">XHand or Sharpa Wave, two hands</span><span class="full" data-i18n="setups.flashdexretarget.hand.full">XHand or Sharpa Wave, two hands</span></td>
+                <td><span class="short" data-i18n="setups.flashdexretarget.hphys.short">Gains from DexMachina or the vendor</span><span class="full" data-i18n="setups.flashdexretarget.hphys.full">XHand model and gains from DexMachina, Sharpa Wave from the vendor; friction 2.0</span></td>
+                <td><span class="short" data-i18n="setups.flashdexretarget.engine.short">PhysX (Isaac Sim)</span><span class="full" data-i18n="setups.flashdexretarget.engine.full">PhysX (Isaac Sim)</span></td>
+                <td><span class="short" data-i18n="setups.flashdexretarget.crit.short">Within 3 cm and 30°, or 10 cm and 0.5 rad</span><span class="full" data-i18n="setups.flashdexretarget.crit.full">Object 3 cm / 30°, with or without hand terms; or 10 cm / 0.5 rad</span></td>
               </tr>
               <tr class="ours">
                 <th scope="row">DexRetargetBench</th>
-                <td><span class="short">50 clips from 5 datasets</span><span class="full">50 sequences from ARCTIC, OakInk2, HOT3D, TACO, DexterHand<span class="speed">Playback: original speed</span></span></td>
-                <td><span class="short">Fixed per task</span><span class="full">Fixed in each task, the same for every method</span></td>
-                <td><span class="short">Two Sharpa Wave</span><span class="full">Two Sharpa Wave on free wrists, the same for every method</span></td>
-                <td><span class="short">Vendor model</span><span class="full">Vendor Sharpa Wave model, the same for every method</span></td>
-                <td><span class="short">MuJoCo / MJWarp</span><span class="full">MuJoCo / MJWarp, the same for every method, accessed through <a href="https://github.com/unilabsim/unisim" rel="noopener">UniSim</a></span></td>
-                <td><span class="short">One per-frame check</span><span class="full">The same per-frame criterion for every method</span></td>
+                <td><span class="short" data-i18n="setups.bench.demos.short">50 clips from 5 datasets</span><span class="full" data-i18n="setups.bench.demos.full">50 sequences from ARCTIC, OakInk2, HOT3D, TACO, DexterHand<span class="speed">Playback: original speed</span></span></td>
+                <td><span class="short" data-i18n="setups.bench.obj.short">Fixed per task</span><span class="full" data-i18n="setups.bench.obj.full">Fixed in each task, the same for every method</span></td>
+                <td><span class="short" data-i18n="setups.bench.hand.short">Two Sharpa Wave</span><span class="full" data-i18n="setups.bench.hand.full">Two Sharpa Wave on free wrists, the same for every method</span></td>
+                <td><span class="short" data-i18n="setups.bench.hphys.short">Vendor model</span><span class="full" data-i18n="setups.bench.hphys.full">Vendor Sharpa Wave model, the same for every method</span></td>
+                <td><span class="short" data-i18n="setups.bench.engine.short">MuJoCo / MJWarp</span><span class="full" data-i18n="setups.bench.engine.full">MuJoCo / MJWarp, the same for every method, accessed through <a href="https://github.com/unilabsim/unisim" rel="noopener">UniSim</a></span></td>
+                <td><span class="short" data-i18n="setups.bench.crit.short">One per-frame check</span><span class="full" data-i18n="setups.bench.crit.full">The same per-frame criterion for every method</span></td>
               </tr>
             </tbody>
           </table>
         </div>
-        <p class="table-after">
+        <p class="table-after" data-i18n="setups.after">
           Even when one paper re-runs another’s method, it does so on its own physics engine, on its own robot hand, or with
           its own success criterion.
         </p>
 
         <aside class="vision" aria-labelledby="vision-title">
-          <p class="vision-label" id="vision-title">Our goal</p>
-          <p class="vision-text">
+          <p class="vision-label" id="vision-title" data-i18n="vision.label">Our goal</p>
+          <p class="vision-text" data-i18n="vision.text">
             A common ground for physics&#8209;based dexterous retargeting: every new method compared fairly with the
             ones before it, on the same tasks and the same physics, without re&#8209;implementing baselines or
             re&#8209;aligning setups.
           </p>
-          <p class="vision-sub">
+          <p class="vision-sub" data-i18n="vision.sub">
             Less time reproducing other people’s results, more time moving the field forward.
           </p>
         </aside>
@@ -301,27 +309,27 @@
 
       <section class="scope wrap" id="scope" aria-labelledby="scope-title">
         <div class="section-head">
-          <h2 id="scope-title">What it measures</h2>
-          <p>Retargeting as data synthesis: turning each human demonstration into robot actions that reproduce it under physics.</p>
+          <h2 id="scope-title" data-i18n="scope.title">What it measures</h2>
+          <p data-i18n="scope.sub">Retargeting as data synthesis: turning each human demonstration into robot actions that reproduce it under physics.</p>
         </div>
         <ul class="features">
           <li>
-            <h3>Any method</h3>
-            <p>
+            <h3 data-i18n="scope.f1.title">Any method</h3>
+            <p data-i18n="scope.f1.body">
               Optimization, planning, per-task reinforcement learning or anything else. The method gets each task in
               advance and may train on it.
             </p>
           </li>
           <li>
-            <h3>Judged in a fresh rollout</h3>
-            <p>
+            <h3 data-i18n="scope.f2.title">Judged in a fresh rollout</h3>
+            <p data-i18n="scope.f2.body">
               Your controller runs in closed loop on the bench’s physics and sends only joint targets: no resets, no extra
               forces, no setting the object’s state. The object must follow the demonstrated motion.
             </p>
           </li>
           <li>
-            <h3>Not a generalization test</h3>
-            <p>
+            <h3 data-i18n="scope.f3.title">Not a generalization test</h3>
+            <p data-i18n="scope.f3.body">
               There are no held-out tasks and no zero-shot requirement. Fitting each demonstration is the point: the
               result is robot data, not a general policy.
             </p>
@@ -331,14 +339,14 @@
 
       <section class="leaderboard wrap" id="leaderboard" aria-labelledby="leaderboard-title">
         <div class="section-head">
-          <h2 id="leaderboard-title">Leaderboard</h2>
-          <p>Each method runs its own controller in closed loop on the physics of the bench.</p>
+          <h2 id="leaderboard-title" data-i18n="lb.title">Leaderboard</h2>
+          <p data-i18n="lb.sub">Each method runs its own controller in closed loop on the physics of the bench.</p>
         </div>
         <p class="board-group" id="board-group"></p>
 
         <div class="filters">
-          <div class="seg" id="board-metrics" role="group" aria-label="Metric group"></div>
-          <div class="seg" id="board-datasets" role="group" aria-label="Dataset"></div>
+          <div class="seg" id="board-metrics" role="group" aria-label="Metric group" data-i18n-aria-label="lb.metrics.aria"></div>
+          <div class="seg" id="board-datasets" role="group" aria-label="Dataset" data-i18n-aria-label="lb.datasets.aria"></div>
         </div>
 
         <div class="board-scroll">
@@ -349,10 +357,10 @@
         </div>
         <p class="board-note" id="board-note"></p>
         <div class="defs-wrap">
-          <h3 class="defs-title">Metrics</h3>
+          <h3 class="defs-title" data-i18n="lb.defs.title">Metrics</h3>
           <p class="defs-intro" id="board-defs-intro"></p>
           <dl class="defs" id="board-defs"></dl>
-          <p class="defs-more">
+          <p class="defs-more" data-i18n="lb.defs.more">
             Full definitions:
             <a href="https://github.com/DexRetargetBench/h2r-bench/blob/main/docs/evaluation/metrics.md" rel="noopener">docs/evaluation/metrics.md</a>
           </p>
@@ -361,90 +369,92 @@
 
       <section class="tasks wrap" id="tasks" aria-labelledby="tasks-title">
         <div class="section-head">
-          <h2 id="tasks-title">Tasks</h2>
-          <p>Fifty human demonstrations, ten from each of five datasets, chosen to be diverse and challenging yet physically feasible. Each one is a task.</p>
+          <h2 id="tasks-title" data-i18n="tasks.title">Tasks</h2>
+          <p data-i18n="tasks.sub">Fifty human demonstrations, ten from each of five datasets, chosen to be diverse and challenging yet physically feasible. Each one is a task.</p>
           <p class="head-stat" id="task-stats"></p>
         </div>
 
         <div class="filters">
-          <div class="chips" id="task-filters" role="group" aria-label="Filter by interaction attribute"></div>
+          <div class="chips" id="task-filters" role="group" aria-label="Filter by interaction attribute" data-i18n-aria-label="tasks.filter.aria"></div>
           <p class="count" id="task-count" aria-live="polite"></p>
         </div>
 
         <div id="task-groups"></div>
-        <p class="empty" id="task-empty" hidden>No task has all of the selected attributes.</p>
+        <p class="empty" id="task-empty" data-i18n="tasks.empty" hidden>No task has all of the selected attributes.</p>
       </section>
       <section class="start wrap" id="get-started" aria-labelledby="start-title">
         <div class="section-head">
-          <h2 id="start-title">Get started</h2>
-          <p>Everything below is in the <a href="https://github.com/DexRetargetBench/h2r-bench" rel="noopener">h2r-bench</a> repository.</p>
+          <h2 id="start-title" data-i18n="start.title">Get started</h2>
+          <p data-i18n="start.sub">Everything below is in the <a href="https://github.com/DexRetargetBench/h2r-bench" rel="noopener">h2r-bench</a> repository.</p>
         </div>
         <ol class="steps">
           <li>
-            <h3>Install and run the quickstart</h3>
-            <p>Evaluate the example controller on the example task that ships with the repository.</p>
+            <h3 data-i18n="start.s1.title">Install and run the quickstart</h3>
+            <p data-i18n="start.s1.body">Evaluate the example controller on the example task that ships with the repository.</p>
             <pre><code>git clone \
   https://github.com/DexRetargetBench/h2r-bench.git
 cd h2r-bench
 uv sync --locked --extra evaluation \
   --extra preprocess --extra viser</code></pre>
-            <a class="more" href="https://github.com/DexRetargetBench/h2r-bench#-quickstart" rel="noopener">Quickstart</a>
+            <a class="more" href="https://github.com/DexRetargetBench/h2r-bench#-quickstart" rel="noopener" data-i18n="start.s1.link">Quickstart</a>
           </li>
           <li>
-            <h3>Plug in your method</h3>
-            <p>
+            <h3 data-i18n="start.s2.title">Plug in your method</h3>
+            <p data-i18n="start.s2.body">
               Train or plan on the bench’s engine, preferably through
               <a href="https://github.com/unilabsim/unisim" rel="noopener">UniSim</a>. Then copy the example controller
               and fill in the initial pose and the next joint targets.
             </p>
-            <a class="more" href="https://github.com/DexRetargetBench/h2r-bench/blob/main/docs/integrate-a-method.md" rel="noopener">Integration guide</a>
+            <a class="more" href="https://github.com/DexRetargetBench/h2r-bench/blob/main/docs/integrate-a-method.md" rel="noopener" data-i18n="start.s2.link">Integration guide</a>
           </li>
           <li>
-            <h3>Submit</h3>
-            <p>
+            <h3 data-i18n="start.s3.title">Submit</h3>
+            <p data-i18n="start.s3.body">
               Evaluate all fifty tasks, then open a leaderboard submission with your results and a controller image.
               Your entry appears as <em>self-evaluated</em> and becomes <em>bench-evaluated</em> after the maintainers’
               re-run. Reproductions of other authors’ methods are welcome and are marked as such.
             </p>
-            <a class="more" href="https://github.com/DexRetargetBench/h2r-bench/blob/main/docs/evaluation/leaderboard.md" rel="noopener">Submission guide</a>
+            <a class="more" href="https://github.com/DexRetargetBench/h2r-bench/blob/main/docs/evaluation/leaderboard.md" rel="noopener" data-i18n="start.s3.link">Submission guide</a>
           </li>
         </ol>
       </section>
 
       <section class="how wrap" id="how" aria-labelledby="how-title">
         <div class="section-head">
-          <h2 id="how-title">How it works</h2>
+          <h2 id="how-title" data-i18n="how.title">How it works</h2>
         </div>
-        <div class="flow" role="img" aria-label="The bench gives your method the task. Your method builds a controller in its own repository, on the bench's physics engine. The controller exchanges joint targets and observations with the bench's physics server, which records the rollout and scores it for the leaderboard.">
-          <p class="flow-side bench-side">The bench</p>
-          <p class="flow-side your-side">Your side</p>
+        <div class="flow" role="img"
+          data-i18n-aria-label="how.flow.aria"
+          aria-label="The bench gives your method the task. Your method builds a controller in its own repository, on the bench's physics engine. The controller exchanges joint targets and observations with the bench's physics server, which records the rollout and scores it for the leaderboard.">
+          <p class="flow-side bench-side" data-i18n="how.side.bench">The bench</p>
+          <p class="flow-side your-side" data-i18n="how.side.your">Your side</p>
 
-          <div class="flow-box b1"><strong>Task</strong><span>Demonstration, robot and physics model, sealed</span></div>
-          <div class="flow-link l1"><span>task files</span><svg viewBox="0 0 60 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5h58M53 1l5 4-5 4" /></svg></div>
-          <div class="flow-box y1"><strong>Your method</strong><span>References, training, planning in your repository, on the bench’s engine via UniSim</span></div>
+          <div class="flow-box b1"><strong data-i18n="flow.b1.title">Task</strong><span data-i18n="flow.b1.span">Demonstration, robot and physics model, sealed</span></div>
+          <div class="flow-link l1"><span data-i18n="flow.l1">task files</span><svg viewBox="0 0 60 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5h58M53 1l5 4-5 4" /></svg></div>
+          <div class="flow-box y1"><strong data-i18n="flow.y1.title">Your method</strong><span data-i18n="flow.y1.span">References, training, planning in your repository, on the bench’s engine via UniSim</span></div>
 
-          <div class="flow-box b2"><strong>Physics server</strong><span>The bench’s engine, stepped by the bench</span></div>
+          <div class="flow-box b2"><strong data-i18n="flow.b2.title">Physics server</strong><span data-i18n="flow.b2.span">The bench’s engine, stepped by the bench</span></div>
           <div class="flow-link l2">
-            <span>joint targets</span><svg viewBox="0 0 60 10" preserveAspectRatio="none" aria-hidden="true"><path d="M60 5H2M7 1 2 5l5 4" /></svg>
-            <span class="gap">observations</span><svg viewBox="0 0 60 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5h58M53 1l5 4-5 4" /></svg>
+            <span data-i18n="flow.l2.targets">joint targets</span><svg viewBox="0 0 60 10" preserveAspectRatio="none" aria-hidden="true"><path d="M60 5H2M7 1 2 5l5 4" /></svg>
+            <span class="gap" data-i18n="flow.l2.obs">observations</span><svg viewBox="0 0 60 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5h58M53 1l5 4-5 4" /></svg>
           </div>
-          <div class="flow-box y2"><strong>Controller</strong><span>A small process that answers each step</span></div>
+          <div class="flow-box y2"><strong data-i18n="flow.y2.title">Controller</strong><span data-i18n="flow.y2.span">A small process that answers each step</span></div>
 
-          <div class="flow-box b3"><strong>Scoring</strong><span>The bench’s own record of the rollout, three axes, leaderboard</span></div>
+          <div class="flow-box b3"><strong data-i18n="flow.b3.title">Scoring</strong><span data-i18n="flow.b3.span">The bench’s own record of the rollout, three axes, leaderboard</span></div>
         </div>
       </section>
 
       <section class="community wrap" id="people" aria-labelledby="people-title">
         <div class="section-head">
-          <h2 id="people-title">People</h2>
-          <p>
+          <h2 id="people-title" data-i18n="people.title">People</h2>
+          <p data-i18n="people.sub">
             Actively maintained and growing. Suggestions and requests are welcome on
             <a href="https://github.com/DexRetargetBench/h2r-bench/issues" rel="noopener">GitHub Issues</a>
             or by email to <span class="nowrap">Mingrui Yu (<a href="mailto:mingrui@berkeley.edu">mingrui@berkeley.edu</a>).</span>
           </p>
         </div>
 
-        <h3 class="sub-title" id="maintainers">Maintainers</h3>
+        <h3 class="sub-title" id="maintainers" data-i18n="people.maintainers">Maintainers</h3>
         <ul class="people">
           <li><a href="https://mingrui-yu.github.io/" rel="noopener">Mingrui Yu</a><span class="affiliation">UC Berkeley</span></li>
           <li><a href="https://github.com/TATP-233" rel="noopener">Yufei Jia</a><span class="affiliation">Tsinghua University</span></li>
@@ -458,25 +468,25 @@ uv sync --locked --extra evaluation \
         <!-- Contributors: add a "Contributors" sub-title and list here (same markup as Maintainers) once there are any:
              authors who submitted a method, and people who contributed tasks, robots, engines or fixes. -->
 
-        <h3 class="sub-title">Get involved</h3>
+        <h3 class="sub-title" data-i18n="people.involved">Get involved</h3>
         <ul class="features features-4">
           <li>
-            <h3>Submit your method</h3>
-            <p>Evaluate it on the fifty tasks and open a leaderboard submission.</p>
-            <a class="more" href="https://github.com/DexRetargetBench/h2r-bench/blob/main/docs/evaluation/leaderboard.md" rel="noopener">Submission guide</a>
+            <h3 data-i18n="people.f1.title">Submit your method</h3>
+            <p data-i18n="people.f1.body">Evaluate it on the fifty tasks and open a leaderboard submission.</p>
+            <a class="more" href="https://github.com/DexRetargetBench/h2r-bench/blob/main/docs/evaluation/leaderboard.md" rel="noopener" data-i18n="people.f1.link">Submission guide</a>
           </li>
           <li>
-            <h3>Propose demonstrations</h3>
-            <p>Suggest interactions or datasets the suite should cover, and help turn them into tasks.</p>
+            <h3 data-i18n="people.f2.title">Propose demonstrations</h3>
+            <p data-i18n="people.f2.body">Suggest interactions or datasets the suite should cover, and help turn them into tasks.</p>
           </li>
           <li>
-            <h3>Add a robot or an engine</h3>
-            <p>Bring a new hand, arm or physics backend; engines connect through UniSim.</p>
+            <h3 data-i18n="people.f3.title">Add a robot or an engine</h3>
+            <p data-i18n="people.f3.body">Bring a new hand, arm or physics backend; engines connect through UniSim.</p>
           </li>
           <li>
-            <h3>Report a problem</h3>
-            <p>Anything that looks wrong in a task, the evaluation or this page, including the table of existing methods.</p>
-            <a class="more" href="https://github.com/DexRetargetBench/h2r-bench/issues/new/choose" rel="noopener">Open an issue</a>
+            <h3 data-i18n="people.f4.title">Report a problem</h3>
+            <p data-i18n="people.f4.body">Anything that looks wrong in a task, the evaluation or this page, including the table of existing methods.</p>
+            <a class="more" href="https://github.com/DexRetargetBench/h2r-bench/issues/new/choose" rel="noopener" data-i18n="people.f4.link">Open an issue</a>
           </li>
         </ul>
       </section>
@@ -486,7 +496,7 @@ uv sync --locked --extra evaluation \
       <div class="wrap footer-row">
         <span>DexRetargetBench</span>
         <span>
-          Demonstrations from
+          <span data-i18n="footer.from">Demonstrations from</span>
           <span id="footer-sources"></span>.
         </span>
       </div>
@@ -497,19 +507,19 @@ uv sync --locked --extra evaluation \
         <div class="frame" id="viewer-frame"></div>
         <div class="viewer-controls" id="viewer-controls" hidden>
           <div class="viewer-transport" id="viewer-transport">
-            <button class="play" id="viewer-play" type="button" aria-label="Play" aria-pressed="false">
+            <button class="play" id="viewer-play" type="button" aria-label="Play" aria-pressed="false" data-i18n-aria-label="viewer.play">
               <svg class="icon-play" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" /></svg>
               <svg class="icon-pause" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" /></svg>
             </button>
-            <input class="scrub" id="viewer-scrub" type="range" min="0" max="1000" value="0" step="1" aria-label="Position in the demonstration" />
+            <input class="scrub" id="viewer-scrub" type="range" min="0" max="1000" value="0" step="1" aria-label="Position in the demonstration" data-i18n-aria-label="viewer.scrub" />
             <output class="clock" id="viewer-clock" for="viewer-scrub"></output>
-            <button class="viewer-reset" id="viewer-reset" type="button" aria-label="Reset view" title="Reset view">
+            <button class="viewer-reset" id="viewer-reset" type="button" aria-label="Reset view" title="Reset view" data-i18n-aria-label="viewer.reset" data-i18n-title="viewer.reset">
               <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.5-3.5M3 2.5V5h2.5" /></svg>
             </button>
           </div>
-          <div class="seg viewer-mode" id="viewer-mode" role="group" aria-label="View">
-            <button class="seg-btn" type="button" data-mode="3d">3D</button>
-            <button class="seg-btn" type="button" data-mode="video">Video</button>
+          <div class="seg viewer-mode" id="viewer-mode" role="group" aria-label="View" data-i18n-aria-label="viewer.mode.aria">
+            <button class="seg-btn" type="button" data-mode="3d" data-i18n="viewer.mode.3d">3D</button>
+            <button class="seg-btn" type="button" data-mode="video" data-i18n="viewer.mode.video">Video</button>
           </div>
         </div>
         <div class="viewer-meta">
@@ -519,14 +529,14 @@ uv sync --locked --extra evaluation \
           </div>
           <div class="viewer-tags" id="viewer-tags"></div>
           <div class="viewer-nav">
-            <button type="button" id="viewer-prev" aria-label="Previous task">
+            <button type="button" id="viewer-prev" aria-label="Previous task" data-i18n-aria-label="viewer.prev">
               <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg>
             </button>
             <span class="viewer-pos" id="viewer-pos"></span>
-            <button type="button" id="viewer-next" aria-label="Next task">
+            <button type="button" id="viewer-next" aria-label="Next task" data-i18n-aria-label="viewer.next">
               <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
             </button>
-            <button type="button" id="viewer-close" aria-label="Close">
+            <button type="button" id="viewer-close" aria-label="Close" data-i18n-aria-label="viewer.close">
               <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" /></svg>
             </button>
           </div>
@@ -538,6 +548,8 @@ uv sync --locked --extra evaluation \
     <script src="assets/js/media.js"></script>
     <script src="assets/js/leaderboard.js"></script>
     <script src="assets/js/news.js"></script>
+    <script src="assets/js/i18n.js"></script>
+    <script src="assets/js/i18n-data.js"></script>
     <script src="assets/js/main.js"></script>
   </body>
 </html>
