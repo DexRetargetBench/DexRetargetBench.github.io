@@ -245,6 +245,23 @@ svg {
   color: var(--ink);
   border-color: var(--line-strong);
 }
+.lang-toggle {
+  display: grid;
+  place-items: center;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.lang-toggle:hover {
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
 /* The button shows where it leads: a moon on white, a sun on black. */
 :root[data-theme="light"] .icon-sun,
 :root[data-theme="dark"] .icon-moon {
