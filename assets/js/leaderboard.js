@@ -7,10 +7,12 @@
  *     name: "Method", links: { paper: "https://...", code: "https://..." },  // either link may be absent
  *     kind: "Per-task RL",                    // short description of the method type
  *     reproduced_by: "Who",                   // only when the entry is not from the method's authors
- *     evaluated_by: "authors" | "bench",      // self-evaluated, or re-run by the maintainers
+ *     tier: "self" | "bench" | "reproduced",  // self-evaluated, re-run by the maintainers, or rebuilt by them
  *     evaluated: "2027-01-31",                // date of the evaluation shown
+ *     data_public: false,                     // only when the submitted rollouts are not public yet
  *     training_seed: 42, hardware: "1× L40S",
- *     submission: "https://github.com/DexRetargetBench/h2r-bench/issues/...",
+ *     submission: "https://github.com/DexRetargetBench/h2r-bench/issues/...",  // shown as "Details"
+ *     n_cases: 50, ranked: true,              // an entry missing cases is not ranked
  *     build: {                                // source of the processing time, from the export
  *       reported_by: "authors", gpus: ["NVIDIA L40S"],  // the bench never re-runs training
  *       n_cases: 50, n_recorded: 50, n_checkpoint_verified: 50,
@@ -35,6 +37,7 @@ window.DRB_LEADERBOARD = {
       condition: "sim",
       backend: "MuJoCo",
       seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+      n_cases: 50,
       protocol_id: null,
       release: null,
       frozen: null,
