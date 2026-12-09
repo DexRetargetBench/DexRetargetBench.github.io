@@ -681,6 +681,8 @@
           t("board.note.stop")
         : "",
       t("board.note.selfSim"),
+      // Explains the asterisk of self-reported columns, whose tooltip phones cannot show.
+      columns.some((c) => c.selfReported) ? t("board.note.selfReportedStar") : "",
     ];
     $("#board-note").textContent = note.filter(Boolean).join(" ");
     const hidden = board.tab.columns.length - board.tab.columns.filter((c) => c.core).length;

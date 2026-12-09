@@ -46,6 +46,8 @@
     "board.note.release": "Result release {release}",
     "board.note.frozen": ", frozen {date}",
     "board.note.selfSim": "Self-reported results from a method's own simulator are not listed.",
+    "board.note.selfReportedStar":
+      "* Processing time is reported by the submitters from their build records; the bench does not re-run training.",
     "board.badge.self": "Self-evaluated",
     "board.badge.bench": "Bench-evaluated",
     "board.badge.reproduced": "Training-reproduced",
@@ -212,6 +214,7 @@
     "board.note.release": "结果版本 {release}",
     "board.note.frozen": "，冻结于 {date}",
     "board.note.selfSim": "来自方法自有仿真器的自报结果不予收录。",
+    "board.note.selfReportedStar": "* 处理时间由提交者根据构建记录自报，基准不重新运行训练。",
     "board.badge.self": "自评",
     "board.badge.bench": "基准复评",
     "board.badge.reproduced": "训练复现",
