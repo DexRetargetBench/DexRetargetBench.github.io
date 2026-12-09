@@ -398,7 +398,7 @@
     "start.s2.link": "接入指南",
     "start.s3.title": "提交",
     "start.s3.body":
-      "评估全部 50 个任务，然后携带结果与控制器镜像发起一次排行榜提交。你的条目会先标记为 <em>self-evaluated（自评）</em>，经维护者复跑后变为 <em>bench-evaluated（基准复评）</em>。也欢迎复现其他作者的方法，并会予以标注。",
+      "评估全部 50 个任务，用一条命令打包结果，然后发起一次排行榜提交。你的条目先标记为 <em>self-evaluated（自评）</em>；提供控制器镜像并经维护者复跑后变为 <em>bench-evaluated（基准复评）</em>，再提供构建代码则可达到 <em>training-reproduced（训练复现）</em>。也欢迎复现其他作者的方法，并会予以标注。",
     "start.s3.link": "提交指南",
 
     /* How it works */

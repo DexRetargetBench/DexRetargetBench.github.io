@@ -526,6 +526,8 @@
     const { field, desc } = board.sort;
     const mean = (entry) => metricValue(entry, field)?.mean;
     return [...board.group.entries].sort((a, b) => {
+      // Entries missing cases are not ranked: listed after the others.
+      if ((a.ranked === false) !== (b.ranked === false)) return (a.ranked === false) - (b.ranked === false);
       const x = mean(a);
       const y = mean(b);
       if (x == null || y == null) return (x == null) - (y == null); // missing values last
@@ -537,17 +539,13 @@
     const name = entry.links?.paper
       ? el("a", { href: entry.links.paper, rel: "noopener", text: entry.name })
       : el("span", { text: entry.name });
-    const bench = entry.evaluated_by === "bench";
+    const tier = ["self", "bench", "reproduced"].includes(entry.tier) ? entry.tier : "self";
     const badge = el("span", {
-      class: bench ? "badge" : "badge self",
-      text: t(bench ? "board.badge.bench" : "board.badge.self"),
-      title: bench
-        ? t("board.badge.benchTitle", {
-            date: entry.evaluated ? t("board.badge.dateComma", { date: entry.evaluated }) : "",
-          })
-        : t("board.badge.selfTitle", {
-            date: entry.evaluated ? t("board.badge.dateParen", { date: entry.evaluated }) : "",
-          }),
+      class: `badge ${tier}`,
+      text: t(`board.badge.${tier}`),
+      title: t(`board.badge.${tier}Title`, {
+        date: entry.evaluated ? t("board.badge.date", { date: entry.evaluated }) : "",
+      }),
     });
     const title = el("div", { class: "method-name" }, name);
     if (entry.reproduced_by)
@@ -557,15 +555,27 @@
         title: t("board.reproducedTitle"),
       }));
     const meta = el("div", { class: "method-meta" }, badge);
+    if (entry.ranked === false)
+      meta.append(el("span", {
+        class: "badge partial",
+        text: t("board.partial", { n: entry.n_cases, total: board.group.n_cases ?? "?" }),
+        title: t("board.partialTitle"),
+      }));
+    if (entry.data_public === false)
+      meta.append(el("span", { class: "badge private", text: t("board.dataPrivate"), title: t("board.dataPrivateTitle") }));
     if (entry.kind) meta.append(el("span", { text: entry.kind }));
     if (entry.links?.code) meta.append(el("a", { href: entry.links.code, rel: "noopener", text: t("board.code") }));
+    if (entry.submission) meta.append(el("a", { href: entry.submission, rel: "noopener", text: t("board.details") }));
     return el("th", { scope: "row", class: "method" }, title, meta);
   }
 
   // Best mean of a ranked column among the entries, compared at the precision shown.
   function bestValue(entries, column) {
     if (!column.better) return null;
-    const means = entries.map((entry) => metricValue(entry, column.field)?.mean).filter((m) => m != null);
+    const means = entries
+      .filter((entry) => entry.ranked !== false)
+      .map((entry) => metricValue(entry, column.field)?.mean)
+      .filter((m) => m != null);
     if (!means.length) return null;
     return (column.better === "up" ? Math.max : Math.min)(...means).toFixed(column.digits);
   }
@@ -581,7 +591,8 @@
     const cell = el("td", {}, shown);
     if (value.sd != null) cell.append(el("span", { class: "sd", text: ` ± ${value.sd.toFixed(column.digits)}` }));
     if (sorted) cell.classList.add("sorted");
-    if (best != null && shown === best && board.group.entries.length > 1) cell.classList.add("best");
+    if (best != null && shown === best && entry.ranked !== false && board.group.entries.length > 1)
+      cell.classList.add("best");
     if (!column.better) cell.classList.add("context");
     if (column.selfReported) {
       const b = entry.build;
