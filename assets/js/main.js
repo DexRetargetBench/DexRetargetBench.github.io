@@ -449,17 +449,17 @@
       name: "Tracking accuracy",
       intro: "whether the objects follow the demonstration.",
       columns: [
-        { field: "success_rate_pct", name: "SR", unit: "%", better: "up", digits: 1,
+        { field: "success_rate_pct", core: true, name: "SR", unit: "%", better: "up", digits: 1,
           def: "Success rate: share of rollouts in which, at every frame, every object stays within 5 cm of its reference (mean distance of its surface points) and within 30° in orientation and hinge angle. Crashes and early terminations are failures." },
-        { field: "add_auc_10_all_pct", name: "AUC10-All", unit: "%", better: "up", digits: 1,
+        { field: "add_auc_10_all_pct", core: true, name: "AUC10-All", unit: "%", better: "up", digits: 1,
           def: "How close the objects stay to their reference over the whole task, over all rollouts: each frame scores 1 − d / 10 cm (at least 0), with d the mean surface-point distance; frames after a failure score 0. 100% is exact tracking." },
-        { field: "add_auc_10_success_pct", name: "AUC10-SR", unit: "%", better: "up", digits: 1,
+        { field: "add_auc_10_success_pct", core: true, name: "AUC10-SR", unit: "%", better: "up", digits: 1,
           def: "AUC10 over successful rollouts only." },
-        { field: "surface_position_error_cm", name: "Surface position", unit: "cm", better: "down", digits: 2,
+        { field: "surface_position_error_cm", core: true, name: "Surface position", unit: "cm", better: "down", digits: 2,
           def: "Mean distance of object surface points from their reference positions; successful rollouts." },
         { field: "surface_velocity_error_m_s", name: "Surface velocity", unit: "m/s", better: "down", digits: 3,
           def: "Mean difference between surface-point velocities and their reference velocities; successful rollouts." },
-        { field: "object_orientation_error_deg", name: "Orientation", unit: "°", better: "down", digits: 1,
+        { field: "object_orientation_error_deg", core: true, name: "Orientation", unit: "°", better: "down", digits: 1,
           def: "Mean rotation angle of each object part relative to its reference; successful rollouts." },
         { field: "articulation_joint_error_deg", name: "Articulation", unit: "°", better: "down", digits: 1,
           def: "Mean hinge-angle error of articulated objects; successful rollouts of tasks with a moving object joint." },
@@ -470,9 +470,9 @@
       name: "Action quality",
       intro: "how the robot moves and touches, over rollouts that ran the whole task, successful or not.",
       columns: [
-        { field: "hand_keypoint_acceleration_m_s2", name: "Keypoint accel.", unit: "m/s²", better: "down", digits: 2,
+        { field: "hand_keypoint_acceleration_m_s2", core: true, name: "Keypoint accel.", unit: "m/s²", better: "down", digits: 2,
           def: "RMS acceleration of points along the wrist and fingers." },
-        { field: "hand_keypoint_jerk_m_s3", name: "Keypoint jerk", unit: "m/s³", better: "down", digits: 1,
+        { field: "hand_keypoint_jerk_m_s3", core: true, name: "Keypoint jerk", unit: "m/s³", better: "down", digits: 1,
           def: "RMS jerk of the same points." },
         { field: "wrist_translation_jerk_m_s3", name: "Wrist transl. jerk", unit: "m/s³", better: "down", digits: 1,
           def: "RMS jerk of the wrist position." },
@@ -480,13 +480,13 @@
           def: "RMS jerk of the wrist rotation." },
         { field: "finger_joint_jerk_rad_s3", name: "Finger jerk", unit: "rad/s³", better: "down", digits: 1,
           def: "RMS jerk of the finger joint angles." },
-        { field: "contact_chattering_rate_200ms", name: "CCR", unit: "1/(finger·s)", better: "down", digits: 3,
+        { field: "contact_chattering_rate_200ms", core: true, name: "CCR", unit: "1/(finger·s)", better: "down", digits: 3,
           def: "Contact chattering rate: brief touches and brief losses of contact (33–200 ms) between a finger and the object, per finger and second." },
-        { field: "contact_force_fluctuation_per_s", name: "Force fluct.", unit: "1/s", better: "down", digits: 2,
+        { field: "contact_force_fluctuation_per_s", core: true, name: "Force fluct.", unit: "1/s", better: "down", digits: 2,
           def: "How fast a loaded finger's contact force changes, relative to its mean force." },
         { field: "contact_coverage_pct", name: "Coverage", unit: "%", digits: 1,
           def: "Context, not ranked: share of the task with a finger on the object. Read CCR with it." },
-        { field: "grip_force_to_weight", name: "Grip force", unit: "× weight", digits: 2,
+        { field: "grip_force_to_weight", core: true, name: "Grip force", unit: "× weight", digits: 2,
           def: "Context, not ranked: summed finger force while in contact, over the object's weight. Read force fluctuation with it." },
       ],
     },
@@ -495,11 +495,11 @@
       name: "Efficiency",
       intro: "the cost of turning demonstrations into robot actions.",
       columns: [
-        { field: "synthesis_time_ratio", name: "Processing time", unit: "× demo", better: "down", digits: 1,
+        { field: "synthesis_time_ratio", core: true, name: "Processing time", unit: "× demo", better: "down", digits: 1,
           selfReported: true,
           def: "Wall-clock time to build the method's controllers (preparation and training) per second of demonstration. Reported by the submitters in their build records, also for bench-evaluated entries: the bench does not re-run training." },
-        { field: "hardware", name: "Hardware", text: true, def: "What the build ran on, as the submitters state it; otherwise the GPUs their build records name." },
-        { field: "training_seed", name: "Training seed", text: true, def: "Seed of the build." },
+        { field: "hardware", core: true, name: "Hardware", text: true, def: "What the build ran on, as the submitters state it; otherwise the GPUs their build records name." },
+        { field: "training_seed", core: true, name: "Training seed", text: true, def: "Seed of the build." },
       ],
     },
   ];
@@ -513,7 +513,10 @@
     tab: BOARD_TABS[0],
     dataset: "all",
     sort: { field: "success_rate_pct", better: "up", desc: true },
+    full: false, // all metrics of the tab, or only its key ones
   };
+  // The columns shown: a tab's key metrics, or all of them once expanded.
+  const shownColumns = (tab) => (board.full ? tab.columns : tab.columns.filter((c) => c.core));
   const allColumns = BOARD_TABS.flatMap((tab) => tab.columns);
 
   function metricValue(entry, field) {
@@ -548,12 +551,6 @@
       }),
     });
     const title = el("div", { class: "method-name" }, name);
-    if (entry.reproduced_by)
-      title.append(el("span", {
-        class: "reproduced",
-        text: t("board.reproducedBy", { who: entry.reproduced_by }),
-        title: t("board.reproducedTitle"),
-      }));
     const meta = el("div", { class: "method-meta" }, badge);
     if (entry.ranked === false)
       meta.append(el("span", {
@@ -563,10 +560,17 @@
       }));
     if (entry.data_public === false)
       meta.append(el("span", { class: "badge private", text: t("board.dataPrivate"), title: t("board.dataPrivateTitle") }));
+    // On narrow screens the contributor column is hidden and its name shown here instead.
+    if (entry.contributor?.name) meta.append(el("span", { class: "contributor-inline", text: entry.contributor.name }));
     if (entry.kind) meta.append(el("span", { text: entry.kind }));
     if (entry.links?.code) meta.append(el("a", { href: entry.links.code, rel: "noopener", text: t("board.code") }));
     if (entry.submission) meta.append(el("a", { href: entry.submission, rel: "noopener", text: t("board.details") }));
     return el("th", { scope: "row", class: "method" }, title, meta);
+  }
+
+  function contributorCell(entry) {
+    const c = entry.contributor || {};
+    return el("td", { class: "text contributor", text: c.name || "—", title: c.role ? t(`board.role.${c.role}`) : null });
   }
 
   // Best mean of a ranked column among the entries, compared at the precision shown.
@@ -632,14 +636,16 @@
   }
 
   function renderBoard() {
-    const columns = board.tab.columns;
+    const columns = shownColumns(board.tab);
     board.table.tHead.replaceChildren(
-      el("tr", {}, el("th", { scope: "col", class: "method" }, t("board.method")), ...columns.map(headCell))
+      el("tr", {}, el("th", { scope: "col", class: "method" }, t("board.method")),
+        el("th", { scope: "col", class: "text contributor", title: t("board.contributorTitle") }, t("board.contributor")),
+        ...columns.map(headCell))
     );
     const entries = sortedEntries();
     const best = columns.map((column) => bestValue(entries, column));
     const rows = entries.map((entry) =>
-      el("tr", {}, methodCell(entry), ...columns.map((column, i) => valueCell(entry, column, best[i])))
+      el("tr", {}, methodCell(entry), contributorCell(entry), ...columns.map((column, i) => valueCell(entry, column, best[i])))
     );
     if (!rows.length) {
       rows.push(
@@ -648,7 +654,7 @@
           { class: "board-empty" },
           el(
             "td",
-            { colSpan: columns.length + 1 },
+            { colSpan: columns.length + 2 },
             el(
               "div",
               { class: "board-empty-msg" },
@@ -671,11 +677,18 @@
       t("board.note.seeds", { n: g.seeds.length }),
       t("board.note.sortedBy", { name: colName(sortColumn) }),
       g.release
-        ? t("board.note.release", { release: g.release }) + (g.frozen ? t("board.note.frozen", { date: g.frozen }) : "")
+        ? t("board.note.release", { release: g.release }) + (g.frozen ? t("board.note.frozen", { date: g.frozen }) : "") +
+          t("board.note.stop")
         : "",
       t("board.note.selfSim"),
     ];
     $("#board-note").textContent = note.filter(Boolean).join(" ");
+    const hidden = board.tab.columns.length - board.tab.columns.filter((c) => c.core).length;
+    // .seg sets display, which would override the hidden attribute.
+    $("#board-full").style.display = hidden === 0 ? "none" : "";
+    fullButton.setAttribute("aria-pressed", String(board.full));
+    fullButton.textContent = board.full ? t("board.allMetricsShown") : t("board.allMetrics", { n: hidden });
+    fullButton.title = board.full ? t("board.keyMetricsTitle") : t("board.allMetricsTitle");
     renderDefs();
   }
 
@@ -722,6 +735,13 @@
     if (g.protocol_id) parts.push(t("board.group.protocol", { id: g.protocol_id.slice(0, 8) }));
     $("#board-group").textContent = parts.join(" · ");
   }
+
+  const fullButton = el("button", { class: "seg-btn", type: "button" });
+  fullButton.addEventListener("click", () => {
+    board.full = !board.full;
+    renderBoard();
+  });
+  $("#board-full").replaceChildren(fullButton);
 
   const refreshMetricTabs = segment(
     $("#board-metrics"),

@@ -9,7 +9,7 @@ group per evaluation mode. What a release does not record is in tools/leaderboar
     {"robots": {"<robot name>": "label shown on the page"}, "robots_zh": {"<robot name>": "Chinese label"},
      "methods": {"<method identity>": {
          "name": "Display name", "links": {"paper": "https://...", "code": "https://..."},
-         "kind": "Per-task RL", "reproduced_by": "who, for an entry not from the method's authors",
+         "kind": "Per-task RL", "contributor": {"name": "Bench Team", "role": "authors" | "bench-team" | "community"},
          "tier": "self" | "bench" | "reproduced", "evaluated": "YYYY-MM-DD", "data_public": true,
          "hardware": "1x L40S", "submission": "https://github.com/DexRetargetBench/h2r-bench/issues/..."}}}
 
@@ -17,8 +17,10 @@ Every method of an export needs an entry there; links, hardware and submission m
 the page shows the GPUs the build records name). `tier` is how far the maintainers verified the entry
 (docs/evaluation/leaderboard.md of h2r-bench): self-evaluated, bench-evaluated or training-reproduced.
 `data_public: false` marks a submission whose package is not public yet. `submission` links the submission issue,
-shown as the entry's details. An entry with `reproduced_by` is a reproduction and needs a code link; without it the
-entry is the authors' official one. Entries an export marks unranked (missing cases) are listed after the others.
+shown as the entry's details. `contributor` is who integrated, trained and submitted the entry: the method's authors
+(its official entry), the bench maintainers (shown as "Bench Team") or anyone else; entries of one method by different
+contributors are listed side by side under different method identities. Entries an export marks unranked (missing
+cases) are listed after the others.
 """
 
 import argparse
@@ -30,7 +32,8 @@ TARGET = SITE / "assets/js/leaderboard.js"
 METADATA = SITE / "tools/leaderboard.json"
 FORMAT = "h2r-leaderboard-v1"
 BACKENDS = {"mujoco": "MuJoCo", "mjwarp": "MJWarp"}
-DISPLAY = ("name", "links", "kind", "reproduced_by", "tier", "evaluated", "data_public", "hardware", "submission")
+DISPLAY = ("name", "links", "kind", "contributor", "tier", "evaluated", "data_public", "hardware", "submission")
+ROLES = ("authors", "bench-team", "community")
 TIERS = ("self", "bench", "reproduced")
 
 
@@ -61,8 +64,11 @@ def main():
                     raise SystemExit(f"Method {entry['method']}: tier must be one of {', '.join(TIERS)}")
                 if not isinstance(info.get("data_public", True), bool):
                     raise SystemExit(f"Method {entry['method']}: data_public is true or false")
-                if "reproduced_by" in info and not (info["reproduced_by"] and info.get("links", {}).get("code")):
-                    raise SystemExit(f"Method {entry['method']}: a reproduction names who made it and links its code")
+                contributor = info.get("contributor")
+                if (not isinstance(contributor, dict) or contributor.get("role") not in ROLES
+                        or not isinstance(contributor.get("name"), str) or not contributor["name"]):
+                    raise SystemExit(f"Method {entry['method']}: contributor needs a name and a role "
+                                     f"({', '.join(ROLES)})")
                 entries.append({**{k: info[k] for k in DISPLAY if k in info}, "method": entry["method"],
                                 "training_seed": entry["training_seed"], "results": entry["results"],
                                 "build": entry["build"], "n_cases": entry["n_cases"],

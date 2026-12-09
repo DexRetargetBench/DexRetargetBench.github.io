@@ -9,6 +9,10 @@
     "baseline": {
       "name": "Baseline",
       "kind": "Per-task RL (process test)",
+      "contributor": {
+        "name": "Bench Team",
+        "role": "bench-team"
+      },
       "tier": "self",
       "evaluated": "2026-12-09",
       "submission": "https://github.com/DexRetargetBench/h2r-bench/issues/1"
