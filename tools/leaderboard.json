@@ -5,5 +5,13 @@
   "robots_zh": {
     "vw_free_sharpa_wave": "Sharpa Wave ×2，配自由虚拟手腕"
   },
-  "methods": {}
+  "methods": {
+    "baseline": {
+      "name": "Baseline",
+      "kind": "Per-task RL (process test)",
+      "tier": "self",
+      "evaluated": "2026-12-09",
+      "submission": "https://github.com/DexRetargetBench/h2r-bench/issues/1"
+    }
+  }
 }
