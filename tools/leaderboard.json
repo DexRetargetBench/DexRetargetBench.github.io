@@ -13,7 +13,7 @@
         "name": "Bench Team",
         "role": "bench-team"
       },
-      "tier": "self",
+      "tier": "bench",
       "evaluated": "2026-12-09",
       "submission": "https://github.com/DexRetargetBench/h2r-bench/issues/1"
     }
