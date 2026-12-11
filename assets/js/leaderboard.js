@@ -23,9 +23,9 @@ window.DRB_LEADERBOARD = {
     9
    ],
    "n_cases": 50,
-   "protocol_id": "79418c03562c786c36923be156f097bd874929f29670361734a5d408659ccbd4",
-   "release": "leaderboard-v0.4-r2",
-   "frozen": "2026-12-09",
+   "protocol_id": "53b3862a3ce287904811ec134a3bf0f65209e03e3f604c30519ba3aaa216f4c3",
+   "release": "leaderboard-v0.4-r3",
+   "frozen": "2026-12-11",
    "entries": [
     {
      "name": "Baseline",
@@ -64,6 +64,18 @@ window.DRB_LEADERBOARD = {
        "success_rate_pct": {
         "mean": 45.0,
         "sd": 2.160246899469287
+       },
+       "max_success_rate_pct": {
+        "mean": 18.6,
+        "sd": 1.6465452046971292
+       },
+       "object_mean_success_rate_pct": {
+        "mean": 70.0,
+        "sd": 0.9428090415820634
+       },
+       "mean_success_rate_pct": {
+        "mean": 31.4,
+        "sd": 0.9660917830792958
        },
        "wrist_translation_jerk_m_s3": {
         "mean": 60.089709078914815,
@@ -113,6 +125,18 @@ window.DRB_LEADERBOARD = {
         "mean": 43.35512283255448,
         "sd": 0.8086791934214627
        },
+       "human_fingertip_error_cm": {
+        "mean": 5.135838672311421,
+        "sd": 0.028181841495931045
+       },
+       "human_wrist_position_error_cm": {
+        "mean": 5.457957607492273,
+        "sd": 0.030019773475316747
+       },
+       "human_wrist_orientation_error_deg": {
+        "mean": 21.901015891299124,
+        "sd": 0.1405789488501944
+       },
        "add_auc_10_all_pct": {
         "mean": 72.48961626276432,
         "sd": 0.5414033619633496
@@ -150,6 +174,18 @@ window.DRB_LEADERBOARD = {
        "success_rate_pct": {
         "mean": 52.0,
         "sd": 4.216370213557839
+       },
+       "max_success_rate_pct": {
+        "mean": 0.0,
+        "sd": 0.0
+       },
+       "object_mean_success_rate_pct": {
+        "mean": 69.0,
+        "sd": 3.1622776601683795
+       },
+       "mean_success_rate_pct": {
+        "mean": 17.0,
+        "sd": 4.83045891539648
        },
        "wrist_translation_jerk_m_s3": {
         "mean": 35.829958413743164,
@@ -199,6 +235,18 @@ window.DRB_LEADERBOARD = {
         "mean": 8.244514249483775,
         "sd": 0.06701588906366852
        },
+       "human_fingertip_error_cm": {
+        "mean": 5.05679970488948,
+        "sd": 0.12169757273557053
+       },
+       "human_wrist_position_error_cm": {
+        "mean": 6.349190283681725,
+        "sd": 0.12365531941547588
+       },
+       "human_wrist_orientation_error_deg": {
+        "mean": 20.026398187173243,
+        "sd": 0.06161904496441337
+       },
        "add_auc_10_all_pct": {
         "mean": 67.21279788919136,
         "sd": 1.4818549602294029
@@ -235,6 +283,18 @@ window.DRB_LEADERBOARD = {
        },
        "success_rate_pct": {
         "mean": 70.0,
+        "sd": 0.0
+       },
+       "max_success_rate_pct": {
+        "mean": 30.0,
+        "sd": 0.0
+       },
+       "object_mean_success_rate_pct": {
+        "mean": 80.0,
+        "sd": 0.0
+       },
+       "mean_success_rate_pct": {
+        "mean": 50.0,
         "sd": 0.0
        },
        "wrist_translation_jerk_m_s3": {
@@ -285,6 +345,18 @@ window.DRB_LEADERBOARD = {
         "mean": 62.05463236440151,
         "sd": 0.5781483095385973
        },
+       "human_fingertip_error_cm": {
+        "mean": 4.627163067472285,
+        "sd": 0.018361562404357986
+       },
+       "human_wrist_position_error_cm": {
+        "mean": 4.626299025412555,
+        "sd": 0.01982783130134467
+       },
+       "human_wrist_orientation_error_deg": {
+        "mean": 18.408985915726998,
+        "sd": 0.09359543645365735
+       },
        "add_auc_10_all_pct": {
         "mean": 85.84448637885417,
         "sd": 0.07917722981578079
@@ -322,6 +394,18 @@ window.DRB_LEADERBOARD = {
        },
        "success_rate_pct": {
         "mean": 30.0,
+        "sd": 0.0
+       },
+       "max_success_rate_pct": {
+        "mean": 0.0,
+        "sd": 0.0
+       },
+       "object_mean_success_rate_pct": {
+        "mean": 91.0,
+        "sd": 3.1622776601683795
+       },
+       "mean_success_rate_pct": {
+        "mean": 20.0,
         "sd": 0.0
        },
        "wrist_translation_jerk_m_s3": {
@@ -372,6 +456,18 @@ window.DRB_LEADERBOARD = {
         "mean": 42.71283091384681,
         "sd": 0.32545705689476784
        },
+       "human_fingertip_error_cm": {
+        "mean": 5.60941867032824,
+        "sd": 0.09452724708822194
+       },
+       "human_wrist_position_error_cm": {
+        "mean": 6.212689708570858,
+        "sd": 0.09401427555348808
+       },
+       "human_wrist_orientation_error_deg": {
+        "mean": 25.640486161682883,
+        "sd": 0.5683598517800281
+       },
        "add_auc_10_all_pct": {
         "mean": 80.02319301047348,
         "sd": 1.18785936411497
@@ -410,6 +506,18 @@ window.DRB_LEADERBOARD = {
        "success_rate_pct": {
         "mean": 17.0,
         "sd": 4.83045891539648
+       },
+       "max_success_rate_pct": {
+        "mean": 7.0,
+        "sd": 4.83045891539648
+       },
+       "object_mean_success_rate_pct": {
+        "mean": 40.0,
+        "sd": 0.0
+       },
+       "mean_success_rate_pct": {
+        "mean": 0.0,
+        "sd": 0.0
        },
        "wrist_translation_jerk_m_s3": {
         "mean": 83.10092409661993,
@@ -459,6 +567,18 @@ window.DRB_LEADERBOARD = {
         "mean": 39.53435919495574,
         "sd": 3.628585194272427
        },
+       "human_fingertip_error_cm": {
+        "mean": 6.388451965649097,
+        "sd": 0.049310113679424464
+       },
+       "human_wrist_position_error_cm": {
+        "mean": 5.6435556638540785,
+        "sd": 0.0642381379523405
+       },
+       "human_wrist_orientation_error_deg": {
+        "mean": 26.311690939632495,
+        "sd": 0.3297427752044806
+       },
        "add_auc_10_all_pct": {
         "mean": 62.70087624768553,
         "sd": 1.6972316661943854
@@ -497,6 +617,18 @@ window.DRB_LEADERBOARD = {
        "success_rate_pct": {
         "mean": 56.0,
         "sd": 5.163977794943222
+       },
+       "max_success_rate_pct": {
+        "mean": 56.0,
+        "sd": 5.163977794943222
+       },
+       "object_mean_success_rate_pct": {
+        "mean": 70.0,
+        "sd": 0.0
+       },
+       "mean_success_rate_pct": {
+        "mean": 70.0,
+        "sd": 0.0
        },
        "wrist_translation_jerk_m_s3": {
         "mean": 68.00792215682107,
@@ -545,6 +677,18 @@ window.DRB_LEADERBOARD = {
        "grip_force_to_weight": {
         "mean": 55.803742418615684,
         "sd": 0.1775153608144374
+       },
+       "human_fingertip_error_cm": {
+        "mean": 3.839677322328631,
+        "sd": 0.04267225716683664
+       },
+       "human_wrist_position_error_cm": {
+        "mean": 4.565489303670889,
+        "sd": 0.02961785323638168
+       },
+       "human_wrist_orientation_error_deg": {
+        "mean": 18.26999658451966,
+        "sd": 0.10621283627691358
        },
        "add_auc_10_all_pct": {
         "mean": 66.66672778761705,

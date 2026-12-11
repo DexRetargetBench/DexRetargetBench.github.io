@@ -86,17 +86,32 @@
     "board.group.protocol": "protocol {id}",
 
     /* Metric tab names and intros. */
-    "board.tabName.tracking": "Tracking accuracy",
+    "board.tabName.success": "Success",
+    "board.tabName.tracking": "Object tracking",
+    "board.tabName.hand": "Human hand fidelity",
     "board.tabName.action": "Action quality",
     "board.tabName.efficiency": "Efficiency",
-    "board.tabIntro.tracking": "whether the objects follow the demonstration.",
+    "board.tabIntro.success":
+      "whether the task succeeded. SR-Mean and SR-Max also require the robot hands to stay near the human hand; " +
+      "SR-Obj-Mean and SR-Obj-Max judge only the objects. Crashes and early terminations are failures.",
+    "board.tabIntro.tracking": "how closely the objects follow the demonstration. \"Successful\" means SR-Obj-Max.",
+    "board.tabIntro.hand":
+      "how far the robot hand is from the demonstrated human hand, under the bench's fingertip and wrist " +
+      "correspondence, over rollouts that ran the whole task, successful or not. Context only, not ranked: a " +
+      "method may rightly move differently from the human hand.",
     "board.tabIntro.action": "how the robot moves and touches, over rollouts that ran the whole task, successful or not.",
     "board.tabIntro.efficiency": "the cost of turning demonstrations into robot actions.",
 
     /* Metric column names (by field). */
-    "board.col.success_rate_pct": "SR",
+    "board.col.object_mean_success_rate_pct": "SR-Obj-Mean",
+    "board.col.success_rate_pct": "SR-Obj-Max",
+    "board.col.mean_success_rate_pct": "SR-Mean",
+    "board.col.max_success_rate_pct": "SR-Max",
     "board.col.add_auc_10_all_pct": "AUC10-All",
     "board.col.add_auc_10_success_pct": "AUC10-SR",
+    "board.col.human_fingertip_error_cm": "Fingertip vs human",
+    "board.col.human_wrist_position_error_cm": "Wrist pos. vs human",
+    "board.col.human_wrist_orientation_error_deg": "Wrist rot. vs human",
     "board.col.surface_position_error_cm": "Surface position",
     "board.col.surface_velocity_error_m_s": "Surface velocity",
     "board.col.object_orientation_error_deg": "Orientation",
@@ -115,10 +130,24 @@
     "board.col.training_seed": "Training seed",
 
     /* Metric definitions (by field). */
+    "board.def.object_mean_success_rate_pct":
+      "Share of rollouts in which every object's errors, each averaged over the task, stay within 2.5 cm (mean " +
+      "distance of its surface points) and 15° in orientation and hinge angle. A brief excursion can pass.",
     "board.def.success_rate_pct":
-      "Success rate: share of rollouts in which, at every frame, every object stays within 5 cm of its reference " +
-      "(mean distance of its surface points) and within 30° in orientation and hinge angle. " +
-      "Crashes and early terminations are failures.",
+      "Share of rollouts in which, at every frame, every object stays within 5 cm of its reference (mean distance " +
+      "of its surface points) and within 30° in orientation and hinge angle.",
+    "board.def.mean_success_rate_pct":
+      "SR-Obj-Mean, and for each hand, averaged over the task: fingertips within 5 cm of the human fingertips, " +
+      "wrist within 10 cm and 45° of the human wrist.",
+    "board.def.max_success_rate_pct":
+      "SR-Obj-Max, and for each hand at every frame: fingertips within 10 cm of the human fingertips (mean over " +
+      "the five), wrist within 20 cm and 90° of the human wrist.",
+    "board.def.human_fingertip_error_cm":
+      "Mean distance of each robot fingertip from the corresponding human fingertip, over frames and fingertips; " +
+      "hands weighted equally.",
+    "board.def.human_wrist_position_error_cm": "Mean distance of the robot wrist from the human wrist; hands weighted equally.",
+    "board.def.human_wrist_orientation_error_deg":
+      "Mean rotation angle between the robot wrist and the human wrist; hands weighted equally.",
     "board.def.add_auc_10_all_pct":
       "How close the objects stay to their reference over the whole task, over all rollouts: each frame scores " +
       "1 − d / 10 cm (at least 0), with d the mean surface-point distance; frames after a failure score 0. " +
@@ -250,17 +279,30 @@
     "board.group.protocol": "协议 {id}",
 
     /* 指标分组名称与简介。 */
-    "board.tabName.tracking": "跟踪精度",
+    "board.tabName.success": "成功率",
+    "board.tabName.tracking": "物体跟踪",
+    "board.tabName.hand": "人手相似度",
     "board.tabName.action": "动作质量",
     "board.tabName.efficiency": "效率",
-    "board.tabIntro.tracking": "衡量物体对演示的跟随程度。",
+    "board.tabIntro.success":
+      "衡量任务是否成功。SR-Mean 与 SR-Max 还要求机器人手保持在人手附近；SR-Obj-Mean 与 SR-Obj-Max 只评判物体。崩溃与提前终止计为失败。",
+    "board.tabIntro.tracking": "衡量物体对演示的跟随程度。“成功”指 SR-Obj-Max 成功。",
+    "board.tabIntro.hand":
+      "按基准规定的指尖与手腕对应关系，衡量机器人手与演示人手的距离，在跑完整个任务的推演上计算，无论成功与否。" +
+      "仅作参考、不参与排名：方法可以合理地采用与人手不同的动作。",
     "board.tabIntro.action": "衡量无论成功与否、跑完整个任务的推演中机器人的运动与接触表现。",
     "board.tabIntro.efficiency": "衡量将演示转化为机器人动作的成本。",
 
     /* 指标列名（按 field）。 */
-    "board.col.success_rate_pct": "SR",
+    "board.col.object_mean_success_rate_pct": "SR-Obj-Mean",
+    "board.col.success_rate_pct": "SR-Obj-Max",
+    "board.col.mean_success_rate_pct": "SR-Mean",
+    "board.col.max_success_rate_pct": "SR-Max",
     "board.col.add_auc_10_all_pct": "AUC10-All",
     "board.col.add_auc_10_success_pct": "AUC10-SR",
+    "board.col.human_fingertip_error_cm": "指尖–人手",
+    "board.col.human_wrist_position_error_cm": "手腕位置–人手",
+    "board.col.human_wrist_orientation_error_deg": "手腕朝向–人手",
     "board.col.surface_position_error_cm": "表面位置",
     "board.col.surface_velocity_error_m_s": "表面速度",
     "board.col.object_orientation_error_deg": "朝向",
@@ -279,9 +321,18 @@
     "board.col.training_seed": "训练种子",
 
     /* 指标定义（按 field）。 */
+    "board.def.object_mean_success_rate_pct":
+      "每个物体的各项误差按整个任务取平均后，表面点平均距离在 2.5 cm 以内、朝向与铰链角误差在 15° 以内的推演" +
+      "所占的比例。短暂偏离也可能通过。",
     "board.def.success_rate_pct":
-      "成功率：在所有逐帧时刻，每个物体与其参考位姿的表面点平均距离均保持在 5 cm 以内、朝向与铰链角" +
-      "误差均在 30° 以内的推演所占的比例。崩溃与提前终止计为失败。",
+      "在每一帧，每个物体与其参考位姿的表面点平均距离均在 5 cm 以内、朝向与铰链角误差均在 30° 以内的推演所占的比例。",
+    "board.def.mean_success_rate_pct":
+      "满足 SR-Obj-Mean，且每只手按整个任务取平均：指尖距人手指尖 5 cm 以内，手腕距人手手腕 10 cm、45° 以内。",
+    "board.def.max_success_rate_pct":
+      "满足 SR-Obj-Max，且每只手在每一帧：指尖（五指平均）距人手指尖 10 cm 以内，手腕距人手手腕 20 cm、90° 以内。",
+    "board.def.human_fingertip_error_cm": "机器人每个指尖到对应人手指尖的距离，按帧与指尖取平均；双手等权。",
+    "board.def.human_wrist_position_error_cm": "机器人手腕到人手手腕的距离均值；双手等权。",
+    "board.def.human_wrist_orientation_error_deg": "机器人手腕与人手手腕之间旋转角的均值；双手等权。",
     "board.def.add_auc_10_all_pct":
       "全部推演中物体在整个任务期间与参考位姿的接近程度：每一帧得分 1 − d / 10 cm（下限为 0），d 为" +
       "表面点平均距离；失败之后的帧记 0 分。100% 表示完全精确的跟踪。",

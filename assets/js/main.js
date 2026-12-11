@@ -445,12 +445,25 @@
   // better is "up" or "down"; a context metric has no direction and is not sortable.
   const BOARD_TABS = [
     {
-      key: "tracking",
-      name: "Tracking accuracy",
-      intro: "whether the objects follow the demonstration.",
+      key: "success",
+      name: "Success",
+      intro: "whether the task succeeded. SR-Mean and SR-Max also require the robot hands to stay near the human hand; SR-Obj-Mean and SR-Obj-Max judge only the objects. Crashes and early terminations are failures.",
       columns: [
-        { field: "success_rate_pct", core: true, name: "SR", unit: "%", better: "up", digits: 1,
-          def: "Success rate: share of rollouts in which, at every frame, every object stays within 5 cm of its reference (mean distance of its surface points) and within 30° in orientation and hinge angle. Crashes and early terminations are failures." },
+        { field: "mean_success_rate_pct", core: true, name: "SR-Mean", unit: "%", better: "up", digits: 1,
+          def: "SR-Obj-Mean, and for each hand, averaged over the task: fingertips within 5 cm of the human fingertips, wrist within 10 cm and 45° of the human wrist." },
+        { field: "max_success_rate_pct", core: true, name: "SR-Max", unit: "%", better: "up", digits: 1,
+          def: "SR-Obj-Max, and for each hand at every frame: fingertips within 10 cm of the human fingertips (mean over the five), wrist within 20 cm and 90° of the human wrist." },
+        { field: "object_mean_success_rate_pct", core: true, name: "SR-Obj-Mean", unit: "%", better: "up", digits: 1,
+          def: "Share of rollouts in which every object's errors, each averaged over the task, stay within 2.5 cm (mean distance of its surface points) and 15° in orientation and hinge angle. A brief excursion can pass." },
+        { field: "success_rate_pct", core: true, name: "SR-Obj-Max", unit: "%", better: "up", digits: 1,
+          def: "Share of rollouts in which, at every frame, every object stays within 5 cm of its reference (mean distance of its surface points) and within 30° in orientation and hinge angle." },
+      ],
+    },
+    {
+      key: "tracking",
+      name: "Object tracking",
+      intro: "how closely the objects follow the demonstration. \"Successful\" means SR-Obj-Max.",
+      columns: [
         { field: "add_auc_10_all_pct", core: true, name: "AUC10-All", unit: "%", better: "up", digits: 1,
           def: "How close the objects stay to their reference over the whole task, over all rollouts: each frame scores 1 − d / 10 cm (at least 0), with d the mean surface-point distance; frames after a failure score 0. 100% is exact tracking." },
         { field: "add_auc_10_success_pct", core: true, name: "AUC10-SR", unit: "%", better: "up", digits: 1,
@@ -463,6 +476,19 @@
           def: "Mean rotation angle of each object part relative to its reference; successful rollouts." },
         { field: "articulation_joint_error_deg", name: "Articulation", unit: "°", better: "down", digits: 1,
           def: "Mean hinge-angle error of articulated objects; successful rollouts of tasks with a moving object joint." },
+      ],
+    },
+    {
+      key: "hand",
+      name: "Human hand fidelity",
+      intro: "how far the robot hand is from the demonstrated human hand, under the bench's fingertip and wrist correspondence, over rollouts that ran the whole task, successful or not. Context only, not ranked: a method may rightly move differently from the human hand.",
+      columns: [
+        { field: "human_fingertip_error_cm", core: true, name: "Fingertip vs human", unit: "cm", digits: 2,
+          def: "Mean distance of each robot fingertip from the corresponding human fingertip, over frames and fingertips; hands weighted equally." },
+        { field: "human_wrist_position_error_cm", core: true, name: "Wrist pos. vs human", unit: "cm", digits: 2,
+          def: "Mean distance of the robot wrist from the human wrist; hands weighted equally." },
+        { field: "human_wrist_orientation_error_deg", core: true, name: "Wrist rot. vs human", unit: "°", digits: 1,
+          def: "Mean rotation angle between the robot wrist and the human wrist; hands weighted equally." },
       ],
     },
     {
@@ -512,7 +538,7 @@
     group: L.groups[0],
     tab: BOARD_TABS[0],
     dataset: "all",
-    sort: { field: "success_rate_pct", better: "up", desc: true },
+    sort: { field: "mean_success_rate_pct", better: "up", desc: true },
     full: false, // all metrics of the tab, or only its key ones
   };
   // The columns shown: a tab's key metrics, or all of them once expanded.
