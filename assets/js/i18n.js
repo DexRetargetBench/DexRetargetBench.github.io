@@ -129,7 +129,7 @@
     /* Meta */
     "meta.title": "DexRetargetBench：面向灵巧手-物体交互的基于物理的人到机器人重定向",
     "meta.desc":
-      "DexRetargetBench 是一个面向灵巧手-物体交互的基于物理的人到机器人重定向基准：50 个任务来自 5 个人类演示数据集，并在仿真中评分。",
+      "DexRetargetBench 是一个面向灵巧手-物体交互的基于物理的人到机器人重定向基准：任务集来自 7 个人类演示数据集，并在仿真中评分。",
 
     /* Navigation */
     "nav.skip": "跳转到内容",
@@ -334,9 +334,9 @@
       "物体 3 cm / 30°，含或不含手部项；或 10 cm / 0.5 rad",
 
     /* Setups table — DexRetargetBench (ours) */
-    "setups.bench.demos.short": "来自 5 个数据集的 50 个片段",
+    "setups.bench.demos.short": "50 段与 10,037 段的任务集",
     "setups.bench.demos.full":
-      '来自 ARCTIC、OakInk2、HOT3D、TACO、DexterHand 的 50 个序列<span class="speed">回放：原始速度</span>',
+      'Set 1：来自 ARCTIC、OakInk2、HOT3D、TACO、DexterHand 的 50 个序列；Set 3：来自 DexCanvas、TACO、HOT3D、OakInk2、HRDexDB 的 10,037 个片段<span class="speed">回放：原始速度</span>',
     "setups.bench.obj.short": "按任务固定",
     "setups.bench.obj.full": "在每个任务中固定，对所有方法一致",
     "setups.bench.hand.short": "两只 Sharpa Wave",
@@ -379,9 +379,9 @@
       '完整定义：<a href="https://github.com/DexRetargetBench/h2r-bench/blob/main/docs/evaluation/metrics.md" rel="noopener">docs/evaluation/metrics.md</a>',
 
     /* Tasks (static parts only) */
-    "tasks.title": "任务",
-    "tasks.sub":
-      "五十段人类演示，来自 5 个数据集各 10 段，选取时兼顾多样性、挑战性与物理可行性。每段演示即一个任务。",
+    "tasks.title": "任务集",
+    "tasks.sub": "每段人类演示即一个任务，对所有方法都相同。",
+    "tasks.sets.aria": "任务集",
     "tasks.filter.aria": "按交互属性筛选",
     "tasks.empty": "没有任何任务同时具备所有选中的属性。",
 
@@ -398,7 +398,7 @@
     "start.s2.link": "接入指南",
     "start.s3.title": "提交",
     "start.s3.body":
-      "评估全部 50 个任务，用一条命令打包结果，然后发起一次排行榜提交。你的条目先标记为 <em>self-evaluated（自评）</em>；提供控制器镜像并经维护者复跑后变为 <em>bench-evaluated（基准复评）</em>，再提供构建代码则可达到 <em>training-reproduced（训练复现）</em>。也欢迎复现其他作者的方法，并会予以标注。",
+      "评估 Set 1 的全部任务，用一条命令打包结果，然后发起一次排行榜提交。你的条目先标记为 <em>self-evaluated（自评）</em>；提供控制器镜像并经维护者复跑后变为 <em>bench-evaluated（基准复评）</em>，再提供构建代码则可达到 <em>training-reproduced（训练复现）</em>。也欢迎复现其他作者的方法，并会予以标注。",
     "start.s3.link": "提交指南",
 
     /* How it works */
@@ -429,7 +429,7 @@
     "people.maintainers": "维护者",
     "people.involved": "参与贡献",
     "people.f1.title": "提交你的方法",
-    "people.f1.body": "在 50 个任务上评估你的方法，并发起一次排行榜提交。",
+    "people.f1.body": "在 Set 1 上评估你的方法，并发起一次排行榜提交。",
     "people.f1.link": "提交指南",
     "people.f2.title": "提议演示数据",
     "people.f2.body": "建议任务集应覆盖的交互或数据集，并帮助将其转化为任务。",

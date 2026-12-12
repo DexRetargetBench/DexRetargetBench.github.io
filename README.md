@@ -14,10 +14,10 @@ python3 -m http.server 8000   # then open http://localhost:8000
 | --- | --- |
 | `index.html` | Page structure and its fixed text: the case for a common benchmark (with the table of how existing methods were evaluated), getting started and how it works |
 | `assets/css/style.css` | Styles; the light and dark palettes are the two token blocks at the top |
-| `assets/js/tasks.js` | Datasets, the 50 tasks (id, attributes, duration) and the media switches |
+| `assets/js/tasks.js` | Task sets: their datasets and tasks (id, attributes, duration), or examples and totals for a large set; the comparison and the media switches |
 | `assets/js/leaderboard.js` | Leaderboard data: one comparison group per table, its entries and their results |
 | `assets/js/news.js` | News under the overview, newest first; the page shows the latest three |
-| `assets/js/main.js` | Theme toggle, suite figures counted from `tasks.js`, human/robot comparison, leaderboard and its metric definitions, task gallery and viewer (3D or video) |
+| `assets/js/main.js` | Theme toggle, human/robot comparison, leaderboard and its metric definitions, task set tabs, task gallery and viewer (3D or video) |
 | `assets/js/scene3d.js` | The task viewer's 3D playback: real-time rendering lit like the videos, path tracing once the view rests |
 | `assets/js/media.js` | Generated list of the clips and 3D scenes present in `assets/media/` |
 | `assets/vendor/` | three.js r187, three-gpu-pathtracer 0.0.28 and three-mesh-bvh 0.9.18 (MIT), loaded only when a task opens in 3D |
@@ -34,13 +34,13 @@ files, each with two stills of the same name: `.jpg`, the poster shown on the ta
 `.start.jpg`, the first frame, which the comparison shows in a card until the pair plays:
 
 ```text
-assets/media/human/<dataset>/<sequence id>.mp4           all 50 tasks, 16:9 (task cards and viewer)
+assets/media/human/<dataset>/<sequence id>.mp4           every task in tasks.js, 16:9 (task cards and viewer)
 assets/media/compare/human/<dataset>/<sequence id>.mp4   the tasks in `comparison`, square
 assets/media/compare/robot/<dataset>/<sequence id>.mp4   their robot rollouts, square
 ```
 
-`<dataset>` is `arctic`, `oakink2`, `taco`, `hot3d` or `dexterhand`; `<sequence id>` is the id in
-`assets/js/tasks.js`, unchanged. Copy them in and regenerate `media.js` in one step:
+`<dataset>` is a dataset key of `assets/js/tasks.js` (`arctic`, `oakink2`, `taco`, `hot3d`, `dexterhand`,
+`dexcanvas`, `hrdexdb`); `<sequence id>` is the id there, unchanged. Copy them in and regenerate `media.js` in one step:
 
 ```bash
 python3 tools/sync_media.py human /path/to/human-demo/videos

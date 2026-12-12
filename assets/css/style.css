@@ -793,6 +793,45 @@ h2 {
   color: var(--muted);
 }
 
+/* One tab per task set; the active one is drawn like a pressed chip. */
+.set-tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+  margin-top: 24px;
+}
+.set-tab {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 18px;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.set-tab:hover {
+  border-color: var(--line-strong);
+}
+.set-tab[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--surface);
+}
+.set-tab strong {
+  font: 560 1.125rem/1.2 var(--serif);
+}
+.set-title {
+  font-size: 0.9375rem;
+}
+.set-stats {
+  font: 400 0.75rem/1.4 var(--mono);
+  color: var(--faint);
+}
+.set-intro {
+  max-width: 72ch;
+  margin-top: 16px;
+  color: var(--muted);
+}
+
 .filters {
   display: flex;
   align-items: center;

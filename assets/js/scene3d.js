@@ -304,7 +304,11 @@ export class Scene3D {
       metalness: style.tabletop.metallic,
     });
     for (const t of meta.tables) {
-      const box = new THREE.Mesh(new THREE.BoxGeometry(...t.size), tabletop);
+      // A cylinder's size is its bounding box (2r, 2r, length); three.js cylinders stand along y, the scene's up is z.
+      const geometry = t.shape === "cylinder"
+        ? new THREE.CylinderGeometry(t.size[0] / 2, t.size[0] / 2, t.size[2], 128).rotateX(Math.PI / 2)
+        : new THREE.BoxGeometry(...t.size);
+      const box = new THREE.Mesh(geometry, tabletop);
       box.position.fromArray(t.pos);
       box.quaternion.set(t.rotation[1], t.rotation[2], t.rotation[3], t.rotation[0]);
       box.castShadow = box.receiveShadow = true;
@@ -391,7 +395,7 @@ export class Scene3D {
       const top = t.pos[2] + t.size[2] / 2;
       const h = this.center.z - top;
       if (h <= 0) continue;
-      const r = Math.sqrt((t.size[0] * t.size[1]) / Math.PI);
+      const r = t.shape === "cylinder" ? t.size[0] / 2 : Math.sqrt((t.size[0] * t.size[1]) / Math.PI);
       const share = Math.min(1 - covered, 1 - h / Math.hypot(h, r));
       tableRadiance.add(bounce(srgbColor(style.tabletop.srgb), top).multiplyScalar(share));
       covered += share;

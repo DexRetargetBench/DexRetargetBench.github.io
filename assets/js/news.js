@@ -9,6 +9,12 @@
  */
 window.DRB_NEWS = [
   {
+    date: "2026-12-12",
+    text: "Set 3 is out: 10,037 tasks from Dexify's human clips, rebuilt from five datasets.",
+    text_zh: "Set 3 发布：10,037 个任务，来自 Dexify 的人手片段，从五个数据集重建。",
+    link: { href: "#tasks", label: "Task sets", label_zh: "任务集" },
+  },
+  {
     date: "2026-12-06",
     text: "DexRetargetBench is public: fifty tasks from five human demonstration datasets, and the leaderboard is open for submissions.",
     text_zh: "DexRetargetBench 已公开：来自五个人类演示数据集的 50 个任务，排行榜开放提交。",
