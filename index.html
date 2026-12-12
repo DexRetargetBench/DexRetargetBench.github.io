@@ -6,7 +6,7 @@
     <title>DexRetargetBench: physical human-to-robot retargeting of dexterous hand–object interaction</title>
     <meta
       name="description"
-      content="DexRetargetBench is a benchmark for physical human-to-robot retargeting of dexterous hand–object interaction: 50 tasks from five human demonstration datasets, scored in simulation."
+      content="DexRetargetBench is a benchmark for physical human-to-robot retargeting of dexterous hand–object interaction: task sets of human demonstrations from seven datasets, scored in simulation."
     />
     <meta name="color-scheme" content="light" />
     <script>
@@ -279,7 +279,7 @@
               </tr>
               <tr class="ours">
                 <th scope="row">DexRetargetBench</th>
-                <td><span class="short" data-i18n="setups.bench.demos.short">50 clips from 5 datasets</span><span class="full" data-i18n="setups.bench.demos.full">50 sequences from ARCTIC, OakInk2, HOT3D, TACO, DexterHand<span class="speed">Playback: original speed</span></span></td>
+                <td><span class="short" data-i18n="setups.bench.demos.short">Task sets of 50 and 10,037 clips</span><span class="full" data-i18n="setups.bench.demos.full">Set 1: 50 sequences from ARCTIC, OakInk2, HOT3D, TACO, DexterHand; Set 3: 10,037 clips from DexCanvas, TACO, HOT3D, OakInk2, HRDexDB<span class="speed">Playback: original speed</span></span></td>
                 <td><span class="short" data-i18n="setups.bench.obj.short">Fixed per task</span><span class="full" data-i18n="setups.bench.obj.full">Fixed in each task, the same for every method</span></td>
                 <td><span class="short" data-i18n="setups.bench.hand.short">Two Sharpa Wave</span><span class="full" data-i18n="setups.bench.hand.full">Two Sharpa Wave on free wrists, the same for every method</span></td>
                 <td><span class="short" data-i18n="setups.bench.hphys.short">Vendor model</span><span class="full" data-i18n="setups.bench.hphys.full">Vendor Sharpa Wave model, the same for every method</span></td>
@@ -370,10 +370,12 @@
 
       <section class="tasks wrap" id="tasks" aria-labelledby="tasks-title">
         <div class="section-head">
-          <h2 id="tasks-title" data-i18n="tasks.title">Tasks</h2>
-          <p data-i18n="tasks.sub">Fifty human demonstrations, ten from each of five datasets, chosen to be diverse and challenging yet physically feasible. Each one is a task.</p>
-          <p class="head-stat" id="task-stats"></p>
+          <h2 id="tasks-title" data-i18n="tasks.title">Task sets</h2>
+          <p data-i18n="tasks.sub">Each human demonstration is a task, the same for every method.</p>
         </div>
+
+        <div class="set-tabs" id="task-sets" role="group" aria-label="Task set" data-i18n-aria-label="tasks.sets.aria"></div>
+        <p class="set-intro" id="set-intro"></p>
 
         <div class="filters">
           <div class="chips" id="task-filters" role="group" aria-label="Filter by interaction attribute" data-i18n-aria-label="tasks.filter.aria"></div>
@@ -411,7 +413,7 @@ uv sync --locked --extra evaluation \
           <li>
             <h3 data-i18n="start.s3.title">Submit</h3>
             <p data-i18n="start.s3.body">
-              Evaluate all fifty tasks, pack the results with one command and open a leaderboard submission. Your entry
+              Evaluate all tasks of Set 1, pack the results with one command and open a leaderboard submission. Your entry
               appears as <em>self-evaluated</em>; with a controller image it becomes <em>bench-evaluated</em> after the
               maintainers’ re-run, and with the build code <em>training-reproduced</em>. Reproductions of other authors’
               methods are welcome and are marked as such.
@@ -474,12 +476,12 @@ uv sync --locked --extra evaluation \
         <ul class="features features-4">
           <li>
             <h3 data-i18n="people.f1.title">Submit your method</h3>
-            <p data-i18n="people.f1.body">Evaluate it on the fifty tasks and open a leaderboard submission.</p>
+            <p data-i18n="people.f1.body">Evaluate it on Set 1 and open a leaderboard submission.</p>
             <a class="more" href="https://github.com/DexRetargetBench/h2r-bench/blob/main/docs/evaluation/leaderboard.md" rel="noopener" data-i18n="people.f1.link">Submission guide</a>
           </li>
           <li>
             <h3 data-i18n="people.f2.title">Propose demonstrations</h3>
-            <p data-i18n="people.f2.body">Suggest interactions or datasets the suite should cover, and help turn them into tasks.</p>
+            <p data-i18n="people.f2.body">Suggest interactions or datasets the task sets should cover, and help turn them into tasks.</p>
           </li>
           <li>
             <h3 data-i18n="people.f3.title">Add a robot or an engine</h3>

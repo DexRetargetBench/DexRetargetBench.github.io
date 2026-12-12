@@ -9,9 +9,11 @@
  */
 (function () {
   const en = {
-    /* Task stats line under the gallery intro: "2.8–29.6 s each, 13.4 min in total". */
-    "stats.range": "{min}–{max} s each",
-    "stats.total": "{min} in total",
+    /* Figures on a task set's tab: "v0.4 · 50 tasks · 13.4 min". */
+    "stats.tasks": "{n} tasks",
+    "stats.minutes": "{min} min",
+    "stats.hours": "{h} h",
+    "sets.docs": "Build and versions",
 
     /* Theme toggle. */
     "theme.toWhite": "Switch to white background",
@@ -75,7 +77,7 @@
     "board.note.stop": ".",
     "board.cell.selfReported": "Reported by the submitters; the bench does not re-run training.",
     "board.cell.checkpoint": " Checkpoint hash matched for {v} of {c} cases.",
-    "board.empty.pre": "No entries yet. Evaluate your method on suite {suite} and ",
+    "board.empty.pre": "No entries yet. Evaluate your method on {suite} and ",
     "board.empty.submit": "submit it",
     "board.empty.mid": " to be the first. ",
     "board.empty.guide": "Submission guide",
@@ -188,6 +190,7 @@
     "gallery.allTasks": "{n} tasks",
     "gallery.someOf": "{n} of {all}",
     "gallery.someOfTasks": "{n} of {all} tasks",
+    "gallery.examplesOf": "{n} examples of {all} tasks",
     "gallery.noAttr": "No attribute",
 
     /* Task viewer. */
@@ -208,8 +211,10 @@
 
   const zh = {
     /* 画廊简介下方的任务统计行："每条 2.8–29.6 秒，共 13.4 min"。 */
-    "stats.range": "每条 {min}–{max} 秒",
-    "stats.total": "共 {min}",
+    "stats.tasks": "{n} 个任务",
+    "stats.minutes": "{min} 分钟",
+    "stats.hours": "{h} 小时",
+    "sets.docs": "构建与版本",
 
     /* 主题切换。 */
     "theme.toWhite": "切换为白色背景",
@@ -268,7 +273,7 @@
     "board.note.stop": "。",
     "board.cell.selfReported": "由提交者自报；基准不重新运行训练。",
     "board.cell.checkpoint": "其中 {c} 个案例中 {v} 个的检查点哈希校验一致。",
-    "board.empty.pre": "尚无条目。在套件 {suite} 上评测你的方法并",
+    "board.empty.pre": "尚无条目。在 {suite} 上评测你的方法并",
     "board.empty.submit": "提交",
     "board.empty.mid": "，即可成为第一个。",
     "board.empty.guide": "提交指南",
@@ -361,6 +366,7 @@
     "gallery.allTasks": "{n} 个任务",
     "gallery.someOf": "{all} 个中的 {n} 个",
     "gallery.someOfTasks": "共 {all} 个任务，显示 {n} 个",
+    "gallery.examplesOf": "共 {all} 个任务，展示 {n} 个示例",
     "gallery.noAttr": "无属性标记",
 
     /* 任务查看器。 */

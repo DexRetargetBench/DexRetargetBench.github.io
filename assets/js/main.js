@@ -19,9 +19,15 @@
     return node;
   }
 
-  const tasks = D.datasets.flatMap((ds) =>
-    ds.tasks.map(([id, flags, duration]) => ({ id, flags, duration, ds }))
+  const tasks = D.sets.flatMap((set) =>
+    set.datasets.flatMap((ds) => {
+      ds.set = set;
+      return ds.tasks.map(([id, flags, duration]) => ({ id, flags, duration, ds, set }));
+    })
   );
+  const tasksOf = (set) => tasks.filter((task) => task.set === set);
+  // Every dataset once, for the footer's sources, in the order the sets first name them.
+  const sources = [...new Map(D.sets.flatMap((set) => set.datasets).map((ds) => [ds.key, ds])).values()];
   const taskOf = (ds, id) => tasks.find((t) => t.ds === ds && t.id === id);
 
   /* ---------- i18n helpers ----------
@@ -40,6 +46,14 @@
   const attrName = (a) => (isZh() && a.name_zh ? a.name_zh : a.name);
   const attrHint = (a) => (isZh() && a.hint_zh ? a.hint_zh : a.hint);
   const dsBlurb = (ds) => (isZh() && ds.blurb_zh ? ds.blurb_zh : ds.blurb);
+  const setTitle = (set) => (isZh() && set.title_zh ? set.title_zh : set.title);
+  const setBlurb = (set) => (isZh() && set.blurb_zh ? set.blurb_zh : set.blurb);
+  // The set a leaderboard group was evaluated on, named the way the task section names it.
+  const setOfSuite = (suite) => D.sets.find((set) => set.version === suite);
+  const suiteLabel = (suite) => {
+    const set = setOfSuite(suite);
+    return set ? `${set.name} · ${suite}` : t("board.group.suite", { v: suite });
+  };
   /* Dictionary lookups with the data file's English as the fallback (also covers a
    * missing key when no I18N dictionary is loaded at all). */
   const dictOr = (key, fb) => {
@@ -55,25 +69,23 @@
   // OakInk2 ids are 70+ characters; keep the parts that tell sequences apart.
   function shortId(task) {
     if (task.ds.key !== "oakink2") return task.id;
-    const m = task.id.match(/^(scene_\d+)__.*?seq__([0-9a-f]{8}).*__(st\d+)$/);
+    const m = task.id.match(/^(scene_\d+)__.*?seq__([0-9a-f]{8}).*__(st\d+)(?:__[lr]obj)?$/);
     return m ? `${m[1]} · ${m[2]} · ${m[3]}` : task.id;
   }
 
   const seconds = (s) => `${s.toFixed(1)} s`;
 
-  /* ---------- Task figures, counted from tasks.js ---------- */
+  /* ---------- Task set figures: counted from tasks.js, or the totals of a set shown by examples ---------- */
 
-  const totalSeconds = tasks.reduce((sum, t) => sum + t.duration, 0);
-  const minutes = `${(totalSeconds / 60).toFixed(1)} min`;
-  function paintStats() {
-    const durations = tasks.map((t) => t.duration);
-    const range = t("stats.range", {
-      min: Math.min(...durations).toFixed(1),
-      max: Math.max(...durations).toFixed(1),
-    });
-    $("#task-stats").textContent = `${range}, ${t("stats.total", { min: minutes })}`;
+  const fmtInt = (n) => n.toLocaleString("en-US");
+  function setStats(set) {
+    if (set.total) {
+      return [set.version, t("stats.tasks", { n: fmtInt(set.total.tasks) }), t("stats.hours", { h: set.total.hours.toFixed(1) })];
+    }
+    const own = tasksOf(set);
+    const seconds = own.reduce((sum, task) => sum + task.duration, 0);
+    return [set.version, t("stats.tasks", { n: own.length }), t("stats.minutes", { min: (seconds / 60).toFixed(1) })];
   }
-  paintStats();
 
   function mediaUrl(kind, task, ext) {
     return `${D.media.base}/${kind}/${task.ds.key}/${encodeURIComponent(task.id)}.${ext}`;
@@ -397,7 +409,7 @@
 
   const stepExample = (direction) => showExample(stage.items.indexOf(stage.current) + direction);
 
-  const compared = D.comparison.map(([key, id]) => taskOf(D.datasets.find((ds) => ds.key === key), id));
+  const compared = D.comparison.map(([key, id]) => taskOf(D.sets[0].datasets.find((ds) => ds.key === key), id));
   stage.items = compared.map((task, index) => buildSlide(task, index, compared.length));
   stage.slides.append(...stage.items.map((item) => item.node));
   stage.pager.append(...stage.items.map((item) => item.dot));
@@ -684,7 +696,7 @@
             el(
               "div",
               { class: "board-empty-msg" },
-            t("board.empty.pre", { suite: board.group.suite }),
+            t("board.empty.pre", { suite: suiteLabel(board.group.suite) }),
             el("a", { href: "#get-started", text: t("board.empty.submit") }),
             t("board.empty.mid"),
             el("a", { href: SUBMIT_URL, rel: "noopener", text: t("board.empty.guide") }),
@@ -759,7 +771,7 @@
       g.seeds.length > 1
         ? t("board.group.seeds", { a: g.seeds[0], b: g.seeds[g.seeds.length - 1] })
         : t("board.group.seed", { a: g.seeds[0] });
-    const parts = [t("board.group.suite", { v: g.suite }), groupRobotLabel(g), g.condition, g.backend, seeds];
+    const parts = [suiteLabel(g.suite), groupRobotLabel(g), g.condition, g.backend, seeds];
     if (g.protocol_id) parts.push(t("board.group.protocol", { id: g.protocol_id.slice(0, 8) }));
     $("#board-group").textContent = parts.join(" · ");
   }
@@ -780,7 +792,7 @@
   );
   const refreshDatasetTabs = segment(
     $("#board-datasets"),
-    [{ key: "all", name: "All" }, ...D.datasets],
+    [{ key: "all", name: "All" }, ...(setOfSuite(board.group.suite) || D.sets[0]).datasets],
     (ds) => ds.key === board.dataset,
     (ds) => (board.dataset = ds.key),
     (ds) => (ds.key === "all" ? t("board.all") : ds.name)
@@ -820,6 +832,10 @@
   /* ---------- Task gallery ---------- */
 
   const gallery = {
+    tabs: $("#task-sets"),
+    intro: $("#set-intro"),
+    set: D.sets[0],
+    setTabs: [],
     filters: $("#task-filters"),
     groups: $("#task-groups"),
     count: $("#task-count"),
@@ -827,7 +843,7 @@
     active: new Set(),
     cards: new Map(),
     chips: [],
-    shown: tasks,
+    shown: tasksOf(D.sets[0]),
   };
 
   // On touch screens there is no hover, so cards play while they are mostly on screen.
@@ -853,6 +869,13 @@
   }
 
   function buildCard(task) {
+    const marks = task.set.attributes
+      ? el(
+          "span",
+          { class: "card-marks", role: "img", "aria-label": marksLabel(task) },
+          ...D.attributes.map((a) => mark(a.key, task.flags.includes(a.key)))
+        )
+      : el("span");
     const frame = el("span", { class: "frame" });
     const video = fillFrame(frame, "human", task, "", { poster: "" });
     if (video) {
@@ -870,15 +893,7 @@
       el(
         "span",
         { class: "card-row" },
-        el(
-          "span",
-          {
-            class: "card-marks",
-            role: "img",
-            "aria-label": marksLabel(task),
-          },
-          ...D.attributes.map((a) => mark(a.key, task.flags.includes(a.key)))
-        ),
+        marks,
         el("span", { class: "card-dur", text: seconds(task.duration) })
       )
     );
@@ -903,15 +918,55 @@
     return card;
   }
 
+  for (const set of D.sets) {
+    const title = el("span", { class: "set-title" });
+    const stats = el("span", { class: "set-stats" });
+    const tab = el("button", { class: "set-tab", type: "button" }, el("strong", { text: set.name }), title, stats);
+    tab.addEventListener("click", () => {
+      if (gallery.set === set) return;
+      gallery.set = set;
+      gallery.active.clear();
+      for (const { chip } of gallery.chips) chip.setAttribute("aria-pressed", "false");
+      paintSets();
+      applyFilters();
+    });
+    gallery.setTabs.push({ set, tab, title, stats });
+    gallery.tabs.append(tab);
+  }
+
+  /* The set tabs, the active set's introduction and its attribute counts; re-painted on a language switch. */
+  function paintSets() {
+    for (const { set, tab, title, stats } of gallery.setTabs) {
+      tab.setAttribute("aria-pressed", String(set === gallery.set));
+      title.textContent = setTitle(set);
+      stats.textContent = setStats(set).join(" · ");
+    }
+    const set = gallery.set;
+    const blurb = setBlurb(set);
+    const link = set.blurb_link;
+    const at = link ? blurb.indexOf(link.text) : -1;
+    gallery.intro.replaceChildren(
+      ...(at < 0
+        ? [blurb]
+        : [blurb.slice(0, at), el("a", { href: link.href, rel: "noopener", text: link.text }), blurb.slice(at + link.text.length)]),
+      " ",
+      el("a", { class: "more", href: set.docs, rel: "noopener", text: t("sets.docs") })
+    );
+    gallery.filters.hidden = !set.attributes;
+    for (const { attribute, count } of gallery.chips) {
+      count.textContent = String(tasksOf(set).filter((task) => task.flags.includes(attribute.key)).length);
+    }
+  }
+
   for (const attribute of D.attributes) {
-    const total = tasks.filter((t) => t.flags.includes(attribute.key)).length;
     const nameNode = document.createTextNode(attrName(attribute));
+    const count = el("span", { class: "n" });
     const chip = el(
       "button",
       { class: "chip", type: "button", "aria-pressed": "false", title: attrHint(attribute) },
       mark(attribute.key),
       nameNode,
-      el("span", { class: "n", text: String(total) })
+      count
     );
     chip.addEventListener("click", () => {
       const on = !gallery.active.has(attribute.key);
@@ -920,11 +975,11 @@
       chip.setAttribute("aria-pressed", String(on));
       applyFilters();
     });
-    gallery.chips.push({ attribute, chip, nameNode });
+    gallery.chips.push({ attribute, chip, nameNode, count });
     gallery.filters.append(chip);
   }
 
-  for (const ds of D.datasets) {
+  for (const ds of D.sets.flatMap((set) => set.datasets)) {
     const grid = el("div", { class: "grid" });
     const count = el("span", { class: "n" });
     const blurbEl = el("p", { text: dsBlurb(ds) });
@@ -935,11 +990,11 @@
     }
     const group = el(
       "section",
-      { class: "group", "aria-labelledby": `group-${ds.key}` },
+      { class: "group", "aria-labelledby": `group-${ds.set.key}-${ds.key}` },
       el(
         "div",
         { class: "group-head" },
-        el("h3", { id: `group-${ds.key}`, text: ds.name }),
+        el("h3", { id: `group-${ds.set.key}-${ds.key}`, text: ds.name }),
         blurbEl,
         count
       ),
@@ -955,30 +1010,37 @@
    * re-painted on a language switch without touching card visibility. */
   function paintGalleryCounts() {
     const matches = (task) => [...gallery.active].every((key) => task.flags.includes(key));
-    for (const ds of D.datasets) {
+    const set = gallery.set;
+    for (const ds of set.datasets) {
       const all = tasks.filter((t) => t.ds === ds);
       const n = all.filter(matches).length;
-      ds.count.textContent =
-        n === all.length ? t("gallery.allTasks", { n }) : t("gallery.someOf", { n, all: all.length });
+      ds.count.textContent = ds.size
+        ? t("gallery.examplesOf", { n, all: fmtInt(ds.size) })
+        : n === all.length
+          ? t("gallery.allTasks", { n })
+          : t("gallery.someOf", { n, all: all.length });
     }
     const n = gallery.shown.length;
-    gallery.count.textContent =
-      n === tasks.length ? t("gallery.allTasks", { n }) : t("gallery.someOfTasks", { n, all: tasks.length });
+    const all = tasksOf(set).length;
+    gallery.count.textContent = set.total
+      ? t("gallery.examplesOf", { n, all: fmtInt(set.total.tasks) })
+      : n === all
+        ? t("gallery.allTasks", { n })
+        : t("gallery.someOfTasks", { n, all });
   }
 
   function applyFilters() {
     const wanted = [...gallery.active];
-    const matches = (task) => wanted.every((key) => task.flags.includes(key));
+    const matches = (task) => task.set === gallery.set && wanted.every((key) => task.flags.includes(key));
     gallery.shown = tasks.filter(matches);
     for (const [task, card] of gallery.cards) card.hidden = !matches(task);
-    for (const ds of D.datasets) {
-      const all = tasks.filter((t) => t.ds === ds);
-      const n = all.filter(matches).length;
-      ds.group.hidden = n === 0;
+    for (const ds of D.sets.flatMap((set) => set.datasets)) {
+      ds.group.hidden = !tasks.some((task) => task.ds === ds && matches(task));
     }
     paintGalleryCounts();
     gallery.empty.hidden = gallery.shown.length > 0;
   }
+  paintSets();
   applyFilters();
 
   /* ---------- Task viewer ---------- */
@@ -1198,7 +1260,7 @@
     for (const button of viewer.modes) button.setAttribute("aria-pressed", String(button.dataset.mode === (use3d ? "3d" : "video")));
     if (use3d) show3d(task, resume);
     else showVideo(task, resume);
-    viewer.dataset.textContent = task.ds.name;
+    viewer.dataset.textContent = D.sets.length > 1 ? `${task.set.name} · ${task.ds.name}` : task.ds.name;
     viewer.id.textContent = task.id;
     viewer.id.title = task.id;
     viewer.tags.replaceChildren(...tags(task));
@@ -1311,8 +1373,8 @@
 
   function renderFooterSources() {
     $("#footer-sources").replaceChildren(
-      ...D.datasets.flatMap((ds, i) => [
-        i === 0 ? "" : i === D.datasets.length - 1 ? t("footer.and") : t("footer.comma"),
+      ...sources.flatMap((ds, i) => [
+        i === 0 ? "" : i === sources.length - 1 ? t("footer.and") : t("footer.comma"),
         el("a", { href: ds.url, text: ds.name, rel: "noopener" }),
       ])
     );
@@ -1333,12 +1395,12 @@
     for (const [task, card] of gallery.cards) {
       card.querySelector(".card-marks")?.setAttribute("aria-label", marksLabel(task));
     }
-    for (const ds of D.datasets) ds.blurbEl.textContent = dsBlurb(ds);
+    for (const ds of D.sets.flatMap((set) => set.datasets)) ds.blurbEl.textContent = dsBlurb(ds);
+    paintSets();
     paintGalleryCounts();
   }
 
   function onLangChange() {
-    paintStats();
     labelThemeButton();
     renderNews();
     labelCompare(); // slide labels and captions; playback is not touched
