@@ -1494,6 +1494,21 @@ h2 {
   box-shadow: inset 0 0 0 1px var(--line-strong);
 }
 
+/* Heading of a train or test table of a set with a train/test split. */
+.board-split {
+  margin-top: 26px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.board-split + .board-scroll {
+  margin-top: 8px;
+}
+.board-split-count {
+  margin-left: 10px;
+  font: 400 0.75rem/1.5 var(--mono);
+  color: var(--muted);
+}
+
 /* No colour of its own: the sorted column is set in ink like the page's primary buttons, and a
  * warm wash runs down it. */
 .board-scroll {

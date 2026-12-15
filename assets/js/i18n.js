@@ -398,7 +398,7 @@
     "start.s2.link": "接入指南",
     "start.s3.title": "提交",
     "start.s3.body":
-      "评估 Set 1 的全部任务，用一条命令打包结果，然后发起一次排行榜提交。你的条目先标记为 <em>self-evaluated（自评）</em>；提供控制器镜像并经维护者复跑后变为 <em>bench-evaluated（基准复评）</em>，再提供构建代码则可达到 <em>training-reproduced（训练复现）</em>。也欢迎复现其他作者的方法，并会予以标注。",
+      "评估一个任务集的全部任务，用一条命令打包结果，然后发起一次排行榜提交。你的条目先标记为 <em>self-evaluated（自评）</em>；提供控制器镜像并经维护者复跑后变为 <em>bench-evaluated（基准复评）</em>，再提供构建代码则可达到 <em>training-reproduced（训练复现）</em>。也欢迎复现其他作者的方法，并会予以标注。",
     "start.s3.link": "提交指南",
 
     /* How it works */
@@ -429,7 +429,7 @@
     "people.maintainers": "维护者",
     "people.involved": "参与贡献",
     "people.f1.title": "提交你的方法",
-    "people.f1.body": "在 Set 1 上评估你的方法，并发起一次排行榜提交。",
+    "people.f1.body": "在一个任务集上评估你的方法，并发起一次排行榜提交。",
     "people.f1.link": "提交指南",
     "people.f2.title": "提议演示数据",
     "people.f2.body": "建议任务集应覆盖的交互或数据集，并帮助将其转化为任务。",

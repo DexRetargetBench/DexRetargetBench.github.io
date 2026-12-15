@@ -543,11 +543,15 @@
   ];
 
   const L = window.DRB_LEADERBOARD;
+  // Task sets with results, in page order; a set with a train/test split has one group per part (train first).
+  const boardSuites = [...new Set(L.groups.map((g) => g.suite))];
+  const groupsOf = (suite) => L.groups.filter((g) => g.suite === suite);
   const SUBMIT_URL = "https://github.com/DexRetargetBench/h2r-bench/blob/main/docs/evaluation/leaderboard.md";
   const ISSUES_URL = "https://github.com/DexRetargetBench/h2r-bench/issues";
   const board = {
-    table: $("#board"),
-    group: L.groups[0],
+    tables: $("#board-tables"),
+    suite: boardSuites[0],
+    groups: groupsOf(boardSuites[0]),
     tab: BOARD_TABS[0],
     dataset: "all",
     sort: { field: "mean_success_rate_pct", better: "up", desc: true },
@@ -563,10 +567,10 @@
     return entry.results?.[board.dataset]?.[field] ?? null;
   }
 
-  function sortedEntries() {
+  function sortedEntries(group) {
     const { field, desc } = board.sort;
     const mean = (entry) => metricValue(entry, field)?.mean;
-    return [...board.group.entries].sort((a, b) => {
+    return [...group.entries].sort((a, b) => {
       // Entries missing cases are not ranked: listed after the others.
       if ((a.ranked === false) !== (b.ranked === false)) return (a.ranked === false) - (b.ranked === false);
       const x = mean(a);
@@ -576,7 +580,7 @@
     });
   }
 
-  function methodCell(entry) {
+  function methodCell(entry, group) {
     const name = entry.links?.paper
       ? el("a", { href: entry.links.paper, rel: "noopener", text: entry.name })
       : el("span", { text: entry.name });
@@ -593,7 +597,7 @@
     if (entry.ranked === false)
       meta.append(el("span", {
         class: "badge partial",
-        text: t("board.partial", { n: entry.n_cases, total: board.group.n_cases ?? "?" }),
+        text: t("board.partial", { n: entry.n_cases, total: group.n_cases ?? "?" }),
         title: t("board.partialTitle"),
       }));
     if (entry.data_public === false)
@@ -622,7 +626,7 @@
     return (column.better === "up" ? Math.max : Math.min)(...means).toFixed(column.digits);
   }
 
-  function valueCell(entry, column, best) {
+  function valueCell(entry, column, best, group) {
     const value = metricValue(entry, column.field);
     const sorted = board.sort.field === column.field ? "sorted" : "";
     if (column.text) return el("td", { class: `text ${sorted}`.trim(), text: value == null ? "—" : String(value) });
@@ -633,7 +637,7 @@
     const cell = el("td", {}, shown);
     if (value.sd != null) cell.append(el("span", { class: "sd", text: ` ± ${value.sd.toFixed(column.digits)}` }));
     if (sorted) cell.classList.add("sorted");
-    if (best != null && shown === best && entry.ranked !== false && board.group.entries.length > 1)
+    if (best != null && shown === best && entry.ranked !== false && group.entries.length > 1)
       cell.classList.add("best");
     if (!column.better) cell.classList.add("context");
     if (column.selfReported) {
@@ -673,17 +677,16 @@
     return el("th", { scope: "col", class: active ? "sorted" : null, "aria-sort": sortState }, button);
   }
 
-  function renderBoard() {
-    const columns = shownColumns(board.tab);
-    board.table.tHead.replaceChildren(
-      el("tr", {}, el("th", { scope: "col", class: "method" }, t("board.method")),
-        el("th", { scope: "col", class: "text contributor", title: t("board.contributorTitle") }, t("board.contributor")),
-        ...columns.map(headCell))
-    );
-    const entries = sortedEntries();
+  function renderTable(group, columns) {
+    const table = el("table", { class: "board", "aria-labelledby": "leaderboard-title" });
+    table.append(el("thead", {}, el("tr", {}, el("th", { scope: "col", class: "method" }, t("board.method")),
+      el("th", { scope: "col", class: "text contributor", title: t("board.contributorTitle") }, t("board.contributor")),
+      ...columns.map(headCell))));
+    const entries = sortedEntries(group);
     const best = columns.map((column) => bestValue(entries, column));
     const rows = entries.map((entry) =>
-      el("tr", {}, methodCell(entry), contributorCell(entry), ...columns.map((column, i) => valueCell(entry, column, best[i])))
+      el("tr", {}, methodCell(entry, group), contributorCell(entry),
+        ...columns.map((column, i) => valueCell(entry, column, best[i], group)))
     );
     if (!rows.length) {
       rows.push(
@@ -696,7 +699,7 @@
             el(
               "div",
               { class: "board-empty-msg" },
-            t("board.empty.pre", { suite: suiteLabel(board.group.suite) }),
+            t("board.empty.pre", { suite: suiteLabel(group.suite) }),
             el("a", { href: "#get-started", text: t("board.empty.submit") }),
             t("board.empty.mid"),
             el("a", { href: SUBMIT_URL, rel: "noopener", text: t("board.empty.guide") }),
@@ -707,9 +710,21 @@
         )
       );
     }
-    board.table.tBodies[0].replaceChildren(...rows);
+    table.append(el("tbody", {}, ...rows));
+    const parts = [];
+    // The train and test cases of a split set are separate tables, each with its own heading.
+    if (group.split)
+      parts.push(el("h3", { class: "board-split" }, t(`board.split.${group.split}`),
+        el("span", { class: "board-split-count", text: t("board.split.cases", { n: fmtInt(group.n_cases ?? 0) }) })));
+    parts.push(el("div", { class: "board-scroll" }, table));
+    return parts;
+  }
 
-    const g = board.group;
+  function renderBoard() {
+    const columns = shownColumns(board.tab);
+    board.tables.replaceChildren(...board.groups.flatMap((group) => renderTable(group, columns)));
+
+    const g = board.groups[0];
     const sortColumn = allColumns.find((c) => c.field === board.sort.field);
     const note = [
       t("board.note.seeds", { n: g.seeds.length }),
@@ -766,7 +781,7 @@
   }
 
   function renderGroupLine() {
-    const g = board.group;
+    const g = board.groups[0];
     const seeds =
       g.seeds.length > 1
         ? t("board.group.seeds", { a: g.seeds[0], b: g.seeds[g.seeds.length - 1] })
@@ -790,13 +805,35 @@
     (tab) => (board.tab = tab),
     (tab) => tabName(tab)
   );
-  const refreshDatasetTabs = segment(
-    $("#board-datasets"),
-    [{ key: "all", name: "All" }, ...(setOfSuite(board.group.suite) || D.sets[0]).datasets],
-    (ds) => ds.key === board.dataset,
-    (ds) => (board.dataset = ds.key),
-    (ds) => (ds.key === "all" ? t("board.all") : ds.name)
+  // The dataset tabs follow the selected task set; switching sets rebuilds them.
+  let refreshDatasetTabs;
+  function datasetTabs() {
+    const datasets = [{ key: "all", name: "All" }, ...(setOfSuite(board.suite) || D.sets[0]).datasets];
+    if (!datasets.some((ds) => ds.key === board.dataset)) board.dataset = "all";
+    refreshDatasetTabs = segment(
+      $("#board-datasets"),
+      datasets,
+      (ds) => ds.key === board.dataset,
+      (ds) => (board.dataset = ds.key),
+      (ds) => (ds.key === "all" ? t("board.all") : ds.name)
+    );
+  }
+  datasetTabs();
+  const setName = (suite) => setOfSuite(suite)?.name ?? suite;
+  const refreshSetTabs = segment(
+    $("#board-sets"),
+    boardSuites,
+    (suite) => suite === board.suite,
+    (suite) => {
+      board.suite = suite;
+      board.groups = groupsOf(suite);
+      datasetTabs();
+      renderGroupLine();
+    },
+    (suite) => setName(suite)
   );
+  // A single task set needs no switch (.seg sets display, which would override the hidden attribute).
+  if (boardSuites.length < 2) $("#board-sets").style.display = "none";
   renderGroupLine();
   renderBoard();
 
@@ -1407,6 +1444,7 @@
     setPlaying(stage.playing); // refresh the play/pause aria-label
     paintClock();
     refreshMetricTabs();
+    refreshSetTabs();
     refreshDatasetTabs();
     renderGroupLine();
     renderBoard(); // header, rows, note, defs; tab/sort state kept in `board`
