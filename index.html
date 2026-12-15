@@ -345,17 +345,13 @@
         <p class="board-group" id="board-group"></p>
 
         <div class="filters">
+          <div class="seg" id="board-sets" role="group" aria-label="Task set" data-i18n-aria-label="lb.sets.aria"></div>
           <div class="seg" id="board-metrics" role="group" aria-label="Metric group" data-i18n-aria-label="lb.metrics.aria"></div>
           <div class="seg" id="board-datasets" role="group" aria-label="Dataset" data-i18n-aria-label="lb.datasets.aria"></div>
           <div class="seg" id="board-full"></div>
         </div>
 
-        <div class="board-scroll">
-          <table class="board" id="board" aria-labelledby="leaderboard-title">
-            <thead></thead>
-            <tbody></tbody>
-          </table>
-        </div>
+        <div id="board-tables"></div>
         <p class="board-note" id="board-note"></p>
         <div class="defs-wrap">
           <h3 class="defs-title" data-i18n="lb.defs.title">Metrics</h3>
@@ -413,7 +409,7 @@ uv sync --locked --extra evaluation \
           <li>
             <h3 data-i18n="start.s3.title">Submit</h3>
             <p data-i18n="start.s3.body">
-              Evaluate all tasks of Set 1, pack the results with one command and open a leaderboard submission. Your entry
+              Evaluate all tasks of a task set, pack the results with one command and open a leaderboard submission. Your entry
               appears as <em>self-evaluated</em>; with a controller image it becomes <em>bench-evaluated</em> after the
               maintainers’ re-run, and with the build code <em>training-reproduced</em>. Reproductions of other authors’
               methods are welcome and are marked as such.
@@ -477,7 +473,7 @@ uv sync --locked --extra evaluation \
         <ul class="features features-4">
           <li>
             <h3 data-i18n="people.f1.title">Submit your method</h3>
-            <p data-i18n="people.f1.body">Evaluate it on Set 1 and open a leaderboard submission.</p>
+            <p data-i18n="people.f1.body">Evaluate it on a task set and open a leaderboard submission.</p>
             <a class="more" href="https://github.com/DexRetargetBench/h2r-bench/blob/main/docs/evaluation/leaderboard.md" rel="noopener" data-i18n="people.f1.link">Submission guide</a>
           </li>
           <li>

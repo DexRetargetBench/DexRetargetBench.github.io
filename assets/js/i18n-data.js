@@ -38,6 +38,10 @@
     /* Leaderboard. */
     "board.method": "Method",
     "board.all": "All",
+    "board.split.train": "Train",
+    "board.split.test": "Test: unseen objects",
+    "board.split.cases": "{n} cases",
+    "lb.sets.aria": "Task set",
     "board.selfReported": " · self-reported",
     "board.sortBy": "Sort by {name}",
     "board.noValue": "No value for this set",
@@ -238,6 +242,10 @@
     /* 排行榜。 */
     "board.method": "方法",
     "board.all": "全部",
+    "board.split.train": "训练集",
+    "board.split.test": "测试集：未见过的物体",
+    "board.split.cases": "{n} 个案例",
+    "lb.sets.aria": "任务集",
     "board.selfReported": " · 自报",
     "board.sortBy": "按 {name} 排序",
     "board.noValue": "该集合无数据",
