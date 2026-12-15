@@ -16,6 +16,18 @@
       "tier": "bench",
       "evaluated": "2026-12-09",
       "submission": "https://github.com/DexRetargetBench/h2r-bench/issues/1"
+    },
+    "baseline-generalist": {
+      "name": "Baseline",
+      "kind": "Generalist RL tracking policy",
+      "contributor": {
+        "name": "Bench Team",
+        "role": "bench-team"
+      },
+      "tier": "self",
+      "evaluated": "2026-12-15",
+      "hardware": "1× A800",
+      "submission": "https://github.com/DexRetargetBench/h2r-bench/issues/9"
     }
   }
 }
