@@ -1795,10 +1795,10 @@ h2 {
   align-self: flex-start;
 }
 
-/* Maintainers in whole rows of four. */
+/* Maintainers in rows of six. */
 .people {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 20px 32px;
   margin: 24px 0 0;
   padding: 0;
@@ -2051,6 +2051,10 @@ h2 {
 @media (max-width: 1100px) {
   .grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .people {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
