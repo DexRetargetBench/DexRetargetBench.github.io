@@ -738,6 +738,9 @@
       columns.some((c) => c.selfReported) ? t("board.note.selfReportedStar") : "",
     ];
     $("#board-note").textContent = note.filter(Boolean).join(" ");
+    // The set's rollouts, compared task by task, open from here.
+    $("#board-compare").hidden = !D.rollouts?.sets?.[board.suite];
+    $("#board-compare").title = t("board.compareTitle");
     const hidden = board.tab.columns.length - board.tab.columns.filter((c) => c.core).length;
     // .seg sets display, which would override the hidden attribute.
     $("#board-full").style.display = hidden === 0 ? "none" : "";
@@ -1085,6 +1088,7 @@
   const viewer = {
     dialog: $("#viewer"),
     frame: $("#viewer-frame"),
+    grid: $("#viewer-grid"),
     dataset: $("#viewer-dataset"),
     id: $("#viewer-id"),
     tags: $("#viewer-tags"),
@@ -1095,8 +1099,18 @@
     scrub: $("#viewer-scrub"),
     clock: $("#viewer-clock"),
     modes: [...document.querySelectorAll("#viewer-mode button")],
+    rollouts: $("#viewer-rollouts"),
+    sources: $("#viewer-source"),
+    refs: $("#viewer-refs"),
+    rolloutText: $("#viewer-rollout"),
+    list: [], // the tasks the viewer steps through
     index: 0,
-    mode: "3d", // the visitor's choice, kept from task to task
+    mode: null, // "3d", "video" or "compare": the visitor's choice, kept from task to task (null: comparison if offered, else 3D)
+    source: null, // the method whose rollout is shown, or null for the demonstration; kept from task to task
+    compare: null, // what the comparison shows (DEMO and methods), kept from task to task; null: the demonstration and the top 3
+    relabel: [], // re-labels the comparison's panes after a language switch
+    blobs: new Map(), // the open task's fetched videos, by address: switching panes on and off fetches nothing twice
+    references: true, // under a rollout in 3D, the demonstration's hands and objects as translucent references
     scene: null, // the open 3D scene
     token: 0, // bumped whenever the frame changes, so a scene that loads late is dropped
   };
@@ -1133,6 +1147,376 @@
     const video = viewer.frame.querySelector("video");
     if (video) return { time: video.currentTime, playing: !video.paused && !video.ended };
     return null;
+  }
+
+  /* ---------- Rollouts: methods' recorded rollouts of a set's tasks (rollouts.js) ----------
+     The videos and 3D tracks are hosted on Hugging Face, at each address of rollouts.js (huggingface.co, then a
+     mirror). A request goes first to the address that answered last; if that has not answered within
+     HEAD_START_MS, or fails, the next one is tried as well, and the first to answer is used. A download that
+     breaks off is retried from the next address. Large files come from Hugging Face's CDN, also through the
+     mirror; from some networks its first connection takes several seconds, or a download breaks off. */
+  const R = D.rollouts;
+  const HEAD_START_MS = 4000;
+  const ANSWER_TIMEOUT_MS = 30000; // for an address to answer (its headers); the download itself is not bounded
+  let hostIndex = 0;
+
+  function answer(path) {
+    return new Promise((resolve, reject) => {
+      const n = R.hosts.length;
+      const started = new Set();
+      const controllers = [];
+      const timers = [];
+      let failed = 0;
+      let done = false;
+      const start = (k) => {
+        if (done || k >= n || started.has(k)) return;
+        started.add(k);
+        const i = (hostIndex + k) % n;
+        const controller = new AbortController();
+        controllers.push(controller);
+        const timeout = setTimeout(() => controller.abort(), ANSWER_TIMEOUT_MS);
+        timers.push(timeout, setTimeout(() => start(k + 1), HEAD_START_MS));
+        fetch(`${R.hosts[i]}/${path}`, { signal: controller.signal })
+          .then((response) => {
+            clearTimeout(timeout);
+            if (!response.ok) throw new Error(`${response.status} ${path}`);
+            if (done) return;
+            done = true;
+            hostIndex = i;
+            timers.forEach(clearTimeout);
+            for (const other of controllers) if (other !== controller) other.abort();
+            resolve(response);
+          })
+          .catch((error) => {
+            clearTimeout(timeout);
+            if (done) return;
+            if (++failed === n) reject(error);
+            else start(k + 1);
+          });
+      };
+      start(0);
+    });
+  }
+
+  /* A rollout file read as "blob", "arrayBuffer" or "json". */
+  async function fetchRollout(path, as) {
+    let failure;
+    for (let attempt = 0; attempt < R.hosts.length; attempt++) {
+      const response = await answer(path); // rejects once no address answers
+      try {
+        return await response[as]();
+      } catch (error) {
+        failure = error;
+        hostIndex = (hostIndex + 1) % R.hosts.length;
+      }
+    }
+    throw failure;
+  }
+
+  const robotAssets = new Map();
+  function robotAsset(name) {
+    if (!robotAssets.has(name)) {
+      const base = `${D.media.base}/web3d/robots/${name}`;
+      robotAssets.set(name, Promise.all([
+        fetch(`${base}/robot.json`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.statusText)))),
+        fetch(`${base}/robot.bin.gz`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.statusText)))),
+      ]).catch((error) => {
+        robotAssets.delete(name);
+        throw error;
+      }));
+    }
+    return robotAssets.get(name);
+  }
+
+  // The leaderboard's name of a method on a suite.
+  function methodName(suite, method) {
+    for (const group of L.groups) {
+      if (group.suite !== suite) continue;
+      const entry = group.entries.find((e) => e.method === method);
+      if (entry) return entry.name;
+    }
+    return method;
+  }
+
+  /* The methods with a rollout of this task: { method, name, path, entry, set } in rollouts.js order. */
+  function rolloutsOf(task) {
+    const set = R?.sets?.[task.set.version];
+    if (!set) return [];
+    const key = `${task.ds.key}/${task.id}`;
+    return Object.entries(set.methods)
+      .filter(([, m]) => m.cases[key])
+      .map(([method, m]) => ({ method, name: methodName(task.set.version, method), entry: m.cases[key], set,
+                               path: `${m.path}/${task.ds.key}/${encodeURIComponent(task.id)}` }));
+  }
+
+  const yes = (value) => (value == null ? "–" : value >= 50 ? "✓" : "✗");
+
+  /* The line under a rollout: which seed is shown and why, how it went, and where the files are. */
+  function rolloutLine(rollout) {
+    const e = rollout.entry;
+    const parts = [
+      t("viewer.rollout.seed", { method: rollout.name, seed: e.seed, n: e.seeds, auc: (e.auc ?? 0).toFixed(1) }),
+      ["SR-Mean", "SR-Obj-Mean", "SR-Max", "SR-Obj-Max"].map((label) => `${label} ${yes(e.success[label])}`).join("  "),
+    ];
+    if (!e.video) parts.push(t("viewer.rollout.noFrames", { reason: endReason(e.reason) }));
+    else if (e.end && !e.end.complete)
+      parts.push(t("viewer.rollout.ended", { time: e.end.time_s.toFixed(1), reason: endReason(e.end.reason) }));
+    parts.push(t("viewer.rollout.hosted"));
+    return parts.join(" · ");
+  }
+
+  function endReason(reason) {
+    const key = `viewer.rollout.reason.${reason}`;
+    const text = t(key);
+    return text === key ? reason ?? "" : text;
+  }
+
+  /* In a frame: why a rollout cannot be shown, with the address of its files. */
+  function unavailableLabel(frame, rollout, key = "viewer.rollout.unreachable") {
+    frame.replaceChildren();
+    frame.classList.remove("is-3d", "is-loading");
+    frame.classList.add("ph");
+    // One line of text in the label's grid cell, so the link stays with the sentence.
+    const text = el("span", {}, t(key, { reason: endReason(rollout.entry.reason) }));
+    if (key === "viewer.rollout.unreachable")
+      text.append(" ", el("a", { href: `${R.dataset}/tree/main/${rollout.path}`, rel: "noopener", text: t("viewer.rollout.link") }));
+    frame.append(el("span", { class: "ph-label" }, text));
+  }
+
+  function rolloutUnavailable(frame, rollout, key) {
+    unavailableLabel(frame, rollout, key);
+    viewer.transport.hidden = true;
+    viewer.refs.hidden = true;
+  }
+
+  /* A video of the open task as a blob address, fetched once while the task stays open. */
+  function blobUrl(key, fetchIt) {
+    if (!viewer.blobs.has(key)) {
+      const promise = fetchIt().then((blob) => URL.createObjectURL(blob));
+      promise.catch(() => viewer.blobs.delete(key));
+      viewer.blobs.set(key, promise);
+    }
+    return viewer.blobs.get(key);
+  }
+
+  function dropBlobs() {
+    for (const promise of viewer.blobs.values()) promise.then(URL.revokeObjectURL, () => {});
+    viewer.blobs.clear();
+  }
+
+  /* ---------- Comparison: the demonstration and methods' rollouts of one task, side by side ----------
+     Every video is rendered from the task's camera on the task's clock, so one transport drives them all:
+     a clock of its own plays, pauses and seeks the videos and pulls back any that drift. A rollout that
+     stopped early holds its last frame; one that has no frame says why. */
+  const DEMO = "demo";
+  const MAX_PANES = 6;
+
+  // A suite's methods in the leaderboard's current order (its sort and dataset).
+  function boardOrder(suite) {
+    return [...new Set(groupsOf(suite).flatMap(sortedEntries).map((entry) => entry.method))];
+  }
+
+  function byBoard(task, rollouts) {
+    const order = boardOrder(task.set.version);
+    const rank = (r) => (order.includes(r.method) ? order.indexOf(r.method) : order.length);
+    return [...rollouts].sort((a, b) => rank(a) - rank(b));
+  }
+
+  // The demonstration and the first methods of the leaderboard that have rollouts of the suite.
+  function defaultCompare(suite) {
+    const methods = R?.sets?.[suite]?.methods || {};
+    return [DEMO, ...boardOrder(suite).filter((m) => methods[m]).slice(0, 3)];
+  }
+
+  /* The comparison's clock, with the interface of a 3D scene that the viewer's transport drives. */
+  function compareClock(duration) {
+    const videos = []; // [video, onTime(time, end)]
+    let raf = 0;
+    let last = null;
+    let change = () => {};
+    const sync = (hard) => {
+      for (const [video, onTime] of videos) {
+        if (video.readyState < 1) continue;
+        const end = Math.max(video.duration - 0.001, 0);
+        const target = Math.min(clock.time, end);
+        const running = clock.playing && clock.time < end;
+        // While playing, the videos run on their own and are pulled back only if they drift.
+        if (Math.abs(video.currentTime - target) > (hard || !running ? 0.02 : 0.15)) video.currentTime = target;
+        if (running && video.paused) video.play().catch(() => {});
+        if (!running && !video.paused) video.pause();
+        onTime?.(clock.time, end);
+      }
+    };
+    const tick = (now) => {
+      raf = requestAnimationFrame(tick);
+      if (!clock.playing) return;
+      if (last != null) clock.time += Math.min((now - last) / 1000, 0.1);
+      last = now;
+      const wrapped = clock.time >= duration;
+      if (wrapped) clock.time = 0; // loops, as the single views do
+      sync(wrapped);
+      change();
+    };
+    const clock = {
+      meta: true,
+      time: 0,
+      duration,
+      playing: false,
+      add(video, onTime) {
+        videos.push([video, onTime]);
+        video.addEventListener("loadedmetadata", () => sync(true));
+      },
+      play() {
+        clock.playing = true;
+        last = null;
+        sync(true);
+        change();
+      },
+      pause() {
+        clock.playing = false;
+        sync(true);
+        change();
+      },
+      seek(time) {
+        clock.time = Math.max(0, Math.min(time, duration));
+        sync(true);
+        change();
+      },
+      onChange(fn) {
+        change = fn;
+      },
+      setReferences() {},
+      resetView() {},
+      dispose() {
+        cancelAnimationFrame(raf);
+        for (const [video] of videos) video.pause();
+      },
+    };
+    raf = requestAnimationFrame(tick);
+    return clock;
+  }
+
+  /* One pane: a frame, and under it the name, the shown seed and how it went, and a way into 3D. */
+  function comparePane(task, rollout, clock, token) {
+    const frame = el("div", { class: "frame" });
+    const name = el("span", { class: "pane-name" });
+    const stats = el("span", { class: "pane-stats" });
+    const caption = el("figcaption", { class: "pane-cap" }, name, stats);
+    const pane = el("figure", { class: "pane" }, frame, caption);
+    const offer3d = has3d(task) && (!rollout || rollout.entry.track);
+    let open3d = null;
+    if (offer3d) {
+      open3d = el("button", { type: "button", class: "link-button pane-3d" });
+      open3d.addEventListener("click", () => {
+        const resume = viewerPosition();
+        viewer.mode = "3d";
+        viewer.source = rollout ? rollout.method : null;
+        showInViewer(viewer.index, resume);
+      });
+      caption.append(open3d);
+    }
+    const stop = rollout?.entry.end && !rollout.entry.end.complete ? el("span", { class: "pane-stop" }) : null;
+    const label = () => {
+      if (open3d) {
+        open3d.textContent = t("viewer.compare.open3d");
+        open3d.title = t("viewer.compare.open3dTitle");
+      }
+      if (!rollout) {
+        name.textContent = t("viewer.source.demo");
+        stats.textContent = seconds(task.duration);
+        return;
+      }
+      const e = rollout.entry;
+      name.textContent = rollout.name;
+      stats.textContent = [
+        t("viewer.compare.stats", { seed: e.seed, auc: (e.auc ?? 0).toFixed(1) }),
+        ...["SR-Mean", "SR-Obj-Mean"].map((key) => `${key} ${yes(e.success[key])}`),
+      ].join(" · ");
+      pane.title = rolloutLine(rollout);
+      if (stop) stop.textContent = t("viewer.rollout.ended", { time: e.end.time_s.toFixed(1), reason: endReason(e.end.reason) });
+    };
+    label();
+    viewer.relabel.push(label);
+
+    if (rollout && !rollout.entry.video) {
+      unavailableLabel(frame, rollout, "viewer.rollout.noVideo");
+      return pane;
+    }
+    const video = el("video", { muted: true, playsInline: true, preload: "auto" });
+    frame.classList.add("is-loading");
+    frame.append(video, el("span", { class: "pane-loading", text: t("viewer.compare.loading") }));
+    if (stop) frame.append(stop);
+    const url = rollout
+      ? blobUrl(rollout.path, () => fetchRollout(`${rollout.path}/video.mp4`, "blob"))
+      : blobUrl(mediaUrl("human", task, "mp4"), () =>
+          fetch(mediaUrl("human", task, "mp4")).then((r) => (r.ok ? r.blob() : Promise.reject(new Error(r.statusText)))));
+    url.then(
+      (src) => {
+        if (token !== viewer.token) return;
+        video.src = src;
+        video.addEventListener("loadeddata", () => frame.classList.remove("is-loading"), { once: true });
+      },
+      (error) => {
+        console.error(error);
+        if (token !== viewer.token) return;
+        rollout ? unavailableLabel(frame, rollout) : frame.replaceChildren();
+      }
+    );
+    clock.add(video, stop ? (time, end) => stop.classList.toggle("on", time >= end - 0.05) : null);
+    return pane;
+  }
+
+  function showCompare(task, rollouts, resume) {
+    const token = viewer.token;
+    const keys = viewer.compare;
+    const shown = [
+      ...(keys.includes(DEMO) ? [null] : []),
+      ...byBoard(task, rollouts).filter((r) => keys.includes(r.method)),
+    ];
+    const clock = (viewer.scene = compareClock(task.duration));
+    viewer.relabel = [];
+    const n = shown.length;
+    const cols = n <= 3 ? n : n === 4 ? 2 : 3;
+    viewer.grid.style.setProperty("--cols-narrow", Math.min(n, 2));
+    viewer.grid.style.setProperty("--rows", Math.ceil(n / cols));
+    viewer.grid.style.setProperty("--cols", cols);
+    viewer.grid.replaceChildren(...shown.map((rollout) => comparePane(task, rollout, clock, token)));
+    clock.onChange(paintViewerClock);
+    if (resume) clock.seek(resume.time);
+    if (resume ? resume.playing : !reducedMotion) clock.play();
+    paintViewerClock();
+  }
+
+  function showRolloutVideo(task, rollout, resume) {
+    const frame = viewer.frame;
+    const token = viewer.token;
+    frame.replaceChildren();
+    frame.classList.remove("ph");
+    if (!rollout.entry.video) return rolloutUnavailable(frame, rollout, "viewer.rollout.noVideo");
+    const video = el("video", { controls: true, muted: true, loop: true, playsInline: true,
+                                autoplay: resume ? resume.playing : true });
+    frame.append(video);
+    fetchRollout(`${rollout.path}/video.mp4`, "blob")
+      .then((blob) => {
+        if (token !== viewer.token) return;
+        if (resume) video.addEventListener("loadedmetadata", () => (video.currentTime = resume.time), { once: true });
+        video.src = URL.createObjectURL(blob);
+      })
+      .catch((error) => {
+        console.error(error);
+        if (token === viewer.token) rolloutUnavailable(frame, rollout);
+      });
+  }
+
+  /* The rollout over the open 3D scene. */
+  async function addRollout(view, rollout) {
+    const [track, trackData, [robot, robotData]] = await Promise.all([
+      fetchRollout(`${rollout.path}/track.json`, "json"),
+      fetchRollout(`${rollout.path}/track.bin.gz`, "arrayBuffer"),
+      robotAsset(rollout.set.robot),
+    ]);
+    await view.showRollout({ track, trackData, robot, robotData, references: rollout.set.references });
+    view.setReferences(viewer.references);
   }
 
   function showVideo(task, resume) {
@@ -1239,7 +1623,7 @@
 
   /* The demonstration as a 3D scene: drag to turn it, and once it rests a path tracer refines the view
      towards the rendered video's look. The poster stands in while the scene downloads. */
-  async function show3d(task, resume) {
+  async function show3d(task, resume, rollout = null) {
     const token = viewer.token;
     const frame = viewer.frame;
     frame.replaceChildren();
@@ -1256,13 +1640,24 @@
       if (token !== viewer.token) return;
       view = viewer.scene = new Scene3D(stage, { traceAfter: coarsePointer ? null : 600 });
       await view.load(`${D.media.base}/web3d`, `${task.ds.key}/${encodeURIComponent(task.id)}`);
+      if (rollout) {
+        try {
+          await addRollout(view, rollout);
+        } catch (error) {
+          console.error(error);
+          if (token !== viewer.token) return;
+          clearViewer();
+          rolloutUnavailable(frame, rollout);
+          return;
+        }
+      }
     } catch (error) {
       console.error(error);
       if (token !== viewer.token) return;
       clearViewer(); // no WebGL, or the scene failed: the video instead
       frame.classList.remove("is-3d", "is-loading");
       viewer.transport.hidden = true;
-      showVideo(task, resume);
+      rollout ? showRolloutVideo(task, rollout, resume) : showVideo(task, resume);
       return;
     }
     if (token !== viewer.token) return;
@@ -1281,39 +1676,293 @@
     report();
   }
 
+  /* What the viewer shows of a task: the methods with rollouts, the view (the visitor's choice where the
+     task offers it), and in a single view the rollout shown, if any. */
+  function viewOf(task) {
+    const rollouts = rolloutsOf(task);
+    let mode = viewer.mode ?? (rollouts.length ? "compare" : "3d");
+    if (mode === "compare" && !rollouts.length) mode = "3d";
+    const rollout = mode === "compare" ? null : rollouts.find((r) => r.method === viewer.source) ?? null;
+    const offer3d = has3d(task) && (!rollout || rollout.entry.track);
+    if (mode === "3d" && !offer3d) mode = "video";
+    return { rollouts, mode, rollout, offer3d };
+  }
+
   /* resume, from viewerPosition(), continues at that moment; a newly opened task starts at its beginning. */
   function showInViewer(index, resume = null) {
-    const list = gallery.shown;
+    const list = viewer.list;
+    const previous = list[viewer.index];
     viewer.index = (index + list.length) % list.length;
     const task = list[viewer.index];
     clearViewer();
+    closePicker();
+    if (task !== previous) dropBlobs();
     // The bar shows where the view will start, also while a 3D scene is still loading.
     paintClockAt(resume ? resume.time : 0, task.duration, resume ? resume.playing : !reducedMotion);
-    viewer.frame.classList.remove("is-3d", "is-loading");
-    const offer3d = has3d(task);
-    const use3d = offer3d && viewer.mode === "3d";
-    viewer.controls.hidden = !offer3d;
-    viewer.transport.hidden = !use3d;
-    for (const button of viewer.modes) button.setAttribute("aria-pressed", String(button.dataset.mode === (use3d ? "3d" : "video")));
-    if (use3d) show3d(task, resume);
+    viewer.frame.classList.remove("is-3d", "is-loading", "ph");
+    const { rollouts, mode, rollout, offer3d } = viewOf(task);
+    if (mode === "compare" && !viewer.compare) viewer.compare = defaultCompare(task.set.version);
+    const compare = mode === "compare";
+    viewer.dialog.classList.toggle("is-compare", compare);
+    viewer.frame.hidden = compare;
+    viewer.grid.hidden = !compare;
+    viewer.grid.replaceChildren();
+    if (!compare) viewer.frame.replaceChildren();
+    viewer.controls.hidden = !offer3d && !rollouts.length;
+    viewer.transport.hidden = mode === "video";
+    $("#viewer-reset").hidden = compare;
+    for (const button of viewer.modes) {
+      const offered = { "3d": offer3d, video: true, compare: rollouts.length > 0 }[button.dataset.mode];
+      button.hidden = !offered;
+      button.setAttribute("aria-pressed", String(button.dataset.mode === mode));
+    }
+    renderSources(task, rollouts, rollout, mode);
+    if (compare) showCompare(task, rollouts, resume);
+    else if (mode === "3d") show3d(task, resume, rollout);
+    else if (rollout) showRolloutVideo(task, rollout, resume);
     else showVideo(task, resume);
     viewer.dataset.textContent = D.sets.length > 1 ? `${task.set.name} · ${task.ds.name}` : task.ds.name;
     viewer.id.textContent = task.id;
     viewer.id.title = task.id;
     viewer.tags.replaceChildren(...tags(task));
     viewer.pos.textContent = `${viewer.index + 1} / ${list.length}`;
+    if (viewer.dialog.open) writeHash();
+  }
+
+  /* For tasks with rollouts: in a single view the demonstration / method switch, in the comparison the
+     toggles of what is shown side by side; then the line about what is shown. */
+  function renderSources(task, rollouts, rollout, mode) {
+    viewer.rollouts.hidden = !rollouts.length;
+    if (!rollouts.length) return;
+    const compare = mode === "compare";
+    const items = [{ method: null, name: t("viewer.source.demo") }, ...byBoard(task, rollouts)];
+    const keyOf = (item) => item.method ?? DEMO;
+    const full = compare && items.filter((item) => viewer.compare.includes(keyOf(item))).length >= MAX_PANES;
+    viewer.sources.setAttribute("aria-label", t(compare ? "viewer.compare.aria" : "viewer.source.aria"));
+    viewer.sources.classList.toggle("is-multi", compare);
+    viewer.sources.replaceChildren(...items.map((item) => {
+      const on = compare ? viewer.compare.includes(keyOf(item)) : item.method === (rollout?.method ?? null);
+      const button = el("button", { class: "seg-btn", type: "button", text: item.name, "aria-pressed": String(on) });
+      if (compare && full && !on) {
+        button.disabled = true;
+        button.title = t("viewer.compare.max", { n: MAX_PANES });
+      }
+      button.addEventListener("click", () => {
+        const resume = viewerPosition();
+        if (compare) {
+          const key = keyOf(item);
+          if (on && viewer.compare.length <= 1) return; // something stays shown
+          viewer.compare = on ? viewer.compare.filter((k) => k !== key) : [...viewer.compare, key];
+        } else {
+          if (on) return;
+          viewer.source = item.method;
+        }
+        showInViewer(viewer.index, resume);
+      });
+      return button;
+    }));
+    viewer.refs.hidden = !(rollout && mode === "3d");
+    viewer.refs.textContent = t("viewer.references");
+    viewer.refs.title = t("viewer.referencesTitle");
+    viewer.refs.setAttribute("aria-pressed", String(viewer.references));
+    viewer.rolloutText.hidden = !compare && !rollout;
+    viewer.rolloutText.textContent = compare ? t("viewer.compare.note") : rollout ? rolloutLine(rollout) : "";
   }
 
   function openViewer(task) {
-    showInViewer(gallery.shown.indexOf(task));
-    viewer.dialog.showModal();
+    viewer.list = gallery.shown;
+    showInViewer(viewer.list.indexOf(task));
+    openDialog();
   }
+
+  /* From the leaderboard: the set's tasks with rollouts (of the dataset it shows), compared one by one,
+     starting with the demonstration and the leaderboard's first three methods. */
+  function openCompare(suite) {
+    const set = setOfSuite(suite);
+    if (!set) return;
+    viewer.list = tasksOf(set).filter((task) =>
+      (board.dataset === "all" || task.ds.key === board.dataset) && rolloutsOf(task).length);
+    if (!viewer.list.length) return;
+    viewer.mode = "compare";
+    viewer.compare = defaultCompare(suite);
+    viewer.index = -1; // a new task: its videos are fetched
+    showInViewer(0);
+    openDialog();
+  }
+  $("#board-compare").addEventListener("click", () => openCompare(board.suite));
+
+  function openDialog() {
+    viewer.dialog.showModal();
+    writeHash();
+  }
+
+  /* ---------- The open task in the address: #task/<suite>/<dataset>/<id>?view=<view>&show=<a,b> ---------- */
+  function writeHash() {
+    const task = viewer.list[viewer.index];
+    if (!task) return;
+    const { mode } = viewOf(task);
+    const show = mode === "compare" ? viewer.compare : viewer.source ? [viewer.source] : [];
+    const query = `view=${mode}` + (show.length ? `&show=${show.map(encodeURIComponent).join(",")}` : "");
+    history.replaceState(null, "", `#task/${task.set.version}/${task.ds.key}/${encodeURIComponent(task.id)}?${query}`);
+  }
+
+  function clearHash() {
+    if (location.hash.startsWith("#task/")) history.replaceState(null, "", location.pathname + location.search);
+  }
+
+  function openFromHash() {
+    const match = location.hash.match(/^#task\/([^/]+)\/([^/]+)\/([^?]+)(?:\?(.*))?$/);
+    const set = match && setOfSuite(decodeURIComponent(match[1]));
+    if (!set) return;
+    const id = decodeURIComponent(match[3]);
+    const task = tasksOf(set).find((one) => one.ds.key === match[2] && one.id === id);
+    if (!task) return;
+    const query = new URLSearchParams(match[4] || "");
+    const view = query.get("view");
+    const methods = R?.sets?.[set.version]?.methods || {};
+    const show = (query.get("show") || "").split(",").filter((key) => key === DEMO || methods[key]);
+    if (["3d", "video", "compare"].includes(view)) viewer.mode = view;
+    if (view === "compare" && show.length) viewer.compare = [...new Set(show)].slice(0, MAX_PANES);
+    else if (view !== "compare" && show[0] && show[0] !== DEMO) viewer.source = show[0];
+    viewer.list = tasksOf(set);
+    viewer.index = -1;
+    showInViewer(viewer.list.indexOf(task));
+    openDialog();
+  }
+
+  /* ---------- Task picker: the viewer's tasks by dataset, with the compared methods' results ---------- */
+  const picker = {
+    root: $("#viewer-picker"),
+    list: $("#viewer-picker-list"),
+    search: $("#viewer-search"),
+    button: $("#viewer-pick"),
+  };
+
+  // The methods whose results the picker shows: those compared, in the leaderboard's order.
+  function pickerMethods(task) {
+    const set = R?.sets?.[task.set.version];
+    if (!set) return [];
+    const keys = viewer.compare ?? defaultCompare(task.set.version);
+    const order = boardOrder(task.set.version);
+    const rank = (method) => (order.includes(method) ? order.indexOf(method) : order.length);
+    return keys
+      .filter((method) => set.methods[method])
+      .sort((a, b) => rank(a) - rank(b))
+      .map((method) => ({ name: methodName(task.set.version, method), cases: set.methods[method].cases }));
+  }
+
+  function renderPicker() {
+    const list = viewer.list;
+    const methods = pickerMethods(list[viewer.index]);
+    picker.list.style.setProperty("--m", methods.length);
+    const rows = [];
+    if (methods.length)
+      rows.push(el("div", { class: "pick-head", "aria-hidden": "true" }, el("span"), el("span"),
+        ...methods.map((m) => el("span", { class: "pick-col", text: m.name, title: m.name }))));
+    let group = null;
+    list.forEach((task, i) => {
+      const label = D.sets.length > 1 ? `${task.set.name} · ${task.ds.name}` : task.ds.name;
+      if (label !== group) {
+        group = label;
+        rows.push(el("div", { class: "pick-group", text: label }));
+      }
+      const key = `${task.ds.key}/${task.id}`;
+      const marks = methods.map((m) => {
+        const e = m.cases[key];
+        if (!e) return el("span", { class: "pick-mark", text: "–" });
+        const sr = yes(e.success["SR-Mean"]);
+        const auc = (e.auc ?? 0).toFixed(1);
+        return el("span", {
+          class: `pick-mark ${sr === "✓" ? "ok" : "no"}`,
+          text: `${sr} ${auc}`,
+          title: e.video ? t("viewer.pickMark", { method: m.name, sr, auc }) : t("viewer.pickNoFrames", { method: m.name }),
+        });
+      });
+      const row = el("button", {
+        type: "button", class: "pick-row", role: "option", "aria-selected": String(i === viewer.index),
+        "data-search": `${task.id} ${task.ds.name}`.toLowerCase(),
+      }, el("code", { text: task.id, title: task.id }), el("span", { class: "pick-dur", text: seconds(task.duration) }), ...marks);
+      row.addEventListener("click", () => showInViewer(i));
+      rows.push(row);
+    });
+    rows.push(el("p", { class: "pick-empty", text: t("viewer.pickEmpty") }));
+    picker.list.replaceChildren(...rows);
+    filterPicker();
+  }
+
+  function filterPicker() {
+    const query = picker.search.value.trim().toLowerCase();
+    let header = null;
+    let inGroup = 0;
+    let total = 0;
+    const closeGroup = () => header && (header.hidden = inGroup === 0);
+    for (const node of picker.list.children) {
+      if (node.classList.contains("pick-group")) {
+        closeGroup();
+        header = node;
+        inGroup = 0;
+      } else if (node.classList.contains("pick-row")) {
+        const on = !query || node.dataset.search.includes(query);
+        node.hidden = !on;
+        inGroup += on;
+        total += on;
+      }
+    }
+    closeGroup();
+    picker.list.querySelector(".pick-empty").hidden = total > 0;
+  }
+
+  const visibleRows = () => [...picker.list.querySelectorAll(".pick-row:not([hidden])")];
+
+  function openPicker() {
+    // Just above the task line, over the frames.
+    const meta = viewer.dialog.querySelector(".viewer-meta");
+    picker.root.style.bottom = `${meta.offsetParent.clientHeight - meta.offsetTop + 8}px`;
+    picker.root.style.maxHeight = `${Math.min(560, Math.max(meta.offsetTop - 16, 220))}px`;
+    picker.search.value = "";
+    renderPicker();
+    picker.root.hidden = false;
+    picker.button.setAttribute("aria-expanded", "true");
+    picker.list.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "center" });
+    if (!coarsePointer) picker.search.focus();
+  }
+
+  function closePicker() {
+    if (picker.root.hidden) return;
+    picker.root.hidden = true;
+    picker.button.setAttribute("aria-expanded", "false");
+  }
+
+  picker.button.addEventListener("click", () => (picker.root.hidden ? openPicker() : closePicker()));
+  picker.search.addEventListener("input", filterPicker);
+  picker.root.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && event.target === picker.search) {
+      visibleRows()[0]?.click();
+      return;
+    }
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    event.preventDefault();
+    const rows = visibleRows();
+    const at = rows.indexOf(document.activeElement);
+    const next = event.key === "ArrowDown" ? Math.min(at + 1, rows.length - 1) : at - 1;
+    (next < 0 ? picker.search : rows[next])?.focus();
+  });
+  // Escape and a click elsewhere close the picker, not the viewer.
+  viewer.dialog.addEventListener("cancel", (event) => {
+    if (picker.root.hidden) return;
+    event.preventDefault();
+    closePicker();
+    picker.button.focus();
+  });
+  viewer.dialog.addEventListener("pointerdown", (event) => {
+    if (!picker.root.hidden && !picker.root.contains(event.target) && !picker.button.contains(event.target)) closePicker();
+  });
 
   $("#viewer-prev").addEventListener("click", () => showInViewer(viewer.index - 1));
   $("#viewer-next").addEventListener("click", () => showInViewer(viewer.index + 1));
   $("#viewer-close").addEventListener("click", () => viewer.dialog.close());
   viewer.dialog.addEventListener("keydown", (event) => {
-    if (event.target.matches?.("input")) return; // arrows move the scrub bar
+    if (event.target.matches?.("input") || picker.root.contains(event.target)) return; // arrows move the scrub bar
     if (event.key === "ArrowLeft") showInViewer(viewer.index - 1);
     if (event.key === "ArrowRight") showInViewer(viewer.index + 1);
   });
@@ -1323,6 +1972,11 @@
   viewer.dialog.addEventListener("close", () => {
     clearViewer();
     viewer.frame.replaceChildren();
+    viewer.grid.replaceChildren();
+    dropBlobs();
+    closePicker();
+    clearHash();
+    viewer.index = -1; // reopening fetches again
   });
   viewer.play.addEventListener("click", () => {
     const view = viewer.scene;
@@ -1333,9 +1987,14 @@
     if (view?.meta) view.seek((viewer.scrub.value / 1000) * view.duration);
   });
   $("#viewer-reset").addEventListener("click", () => viewer.scene?.resetView());
+  viewer.refs.addEventListener("click", () => {
+    viewer.references = !viewer.references;
+    viewer.refs.setAttribute("aria-pressed", String(viewer.references));
+    viewer.scene?.setReferences(viewer.references);
+  });
   for (const button of viewer.modes) {
     button.addEventListener("click", () => {
-      if (viewer.mode === button.dataset.mode) return;
+      if (button.getAttribute("aria-pressed") === "true") return;
       const resume = viewerPosition();
       viewer.mode = button.dataset.mode;
       showInViewer(viewer.index, resume);
@@ -1347,9 +2006,15 @@
    * frame / paint, as their loops read t() each time. */
   function refreshViewer() {
     if (!viewer.dialog.open) return;
-    const task = gallery.shown[viewer.index];
+    const task = viewer.list[viewer.index];
     if (task) {
       viewer.tags.replaceChildren(...tags(task));
+      const { rollouts, mode, rollout } = viewOf(task);
+      // A 3D view that fell back to video has no references to toggle.
+      renderSources(task, rollouts, rollout, mode === "3d" && !viewer.frame.classList.contains("is-3d") ? "video" : mode);
+      for (const label of viewer.relabel) label();
+      if (!picker.root.hidden) renderPicker();
+      for (const node of viewer.grid.querySelectorAll(".pane-loading")) node.textContent = t("viewer.compare.loading");
       const ph = viewer.frame.querySelector(".ph-label");
       if (ph) ph.textContent = t("viewer.phVideo", { dur: seconds(task.duration) });
     }
@@ -1454,4 +2119,5 @@
     refreshViewer();
   }
   document.addEventListener("drb:lang", onLangChange);
+  openFromHash();
 })();
