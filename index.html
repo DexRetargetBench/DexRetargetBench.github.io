@@ -342,7 +342,13 @@
           <h2 id="leaderboard-title" data-i18n="lb.title">Leaderboard</h2>
           <p data-i18n="lb.sub">Each method runs its own controller in closed loop on the physics of the bench.</p>
         </div>
-        <p class="board-group" id="board-group"></p>
+        <div class="board-head">
+          <p class="board-group" id="board-group"></p>
+          <button class="link-btn board-compare" id="board-compare" type="button" hidden>
+            <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" /></svg>
+            <span data-i18n="board.compare">Compare rollouts</span>
+          </button>
+        </div>
 
         <div class="filters">
           <div class="seg" id="board-sets" role="group" aria-label="Task set" data-i18n-aria-label="lb.sets.aria"></div>
@@ -506,6 +512,7 @@ uv sync --locked --extra evaluation \
     <dialog class="viewer" id="viewer" aria-labelledby="viewer-id">
       <div class="viewer-body">
         <div class="frame" id="viewer-frame"></div>
+        <div class="compare-grid" id="viewer-grid" hidden></div>
         <div class="viewer-controls" id="viewer-controls" hidden>
           <div class="viewer-transport" id="viewer-transport">
             <button class="play" id="viewer-play" type="button" aria-label="Play" aria-pressed="false" data-i18n-aria-label="viewer.play">
@@ -521,13 +528,26 @@ uv sync --locked --extra evaluation \
           <div class="seg viewer-mode" id="viewer-mode" role="group" aria-label="View" data-i18n-aria-label="viewer.mode.aria">
             <button class="seg-btn" type="button" data-mode="3d" data-i18n="viewer.mode.3d">3D</button>
             <button class="seg-btn" type="button" data-mode="video" data-i18n="viewer.mode.video">Video</button>
+            <button class="seg-btn" type="button" data-mode="compare" data-i18n="viewer.mode.compare">Compare</button>
           </div>
         </div>
+        <div class="viewer-rollouts" id="viewer-rollouts" hidden>
+          <div class="viewer-sources">
+            <div class="seg viewer-source" id="viewer-source" role="group"></div>
+            <button class="seg-btn viewer-refs" id="viewer-refs" type="button" aria-pressed="true"></button>
+          </div>
+          <p class="viewer-rollout" id="viewer-rollout" hidden></p>
+        </div>
+        <div class="viewer-picker" id="viewer-picker" hidden>
+          <input class="viewer-search" id="viewer-search" type="search" placeholder="Search tasks" data-i18n-placeholder="viewer.search" aria-label="Search tasks" data-i18n-aria-label="viewer.search" autocomplete="off" spellcheck="false" />
+          <div class="picker-list" id="viewer-picker-list" role="listbox"></div>
+        </div>
         <div class="viewer-meta">
-          <div class="viewer-text">
+          <button type="button" class="viewer-text" id="viewer-pick" aria-haspopup="listbox" aria-expanded="false" aria-controls="viewer-picker" title="Go to a task" data-i18n-title="viewer.pick">
             <span class="viewer-dataset" id="viewer-dataset"></span>
             <code id="viewer-id"></code>
-          </div>
+            <svg class="viewer-pick-icon" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+          </button>
           <div class="viewer-tags" id="viewer-tags"></div>
           <div class="viewer-nav">
             <button type="button" id="viewer-prev" aria-label="Previous task" data-i18n-aria-label="viewer.prev">
@@ -547,6 +567,7 @@ uv sync --locked --extra evaluation \
 
     <script src="assets/js/tasks.js"></script>
     <script src="assets/js/media.js"></script>
+    <script src="assets/js/rollouts.js"></script>
     <script src="assets/js/leaderboard.js"></script>
     <script src="assets/js/news.js"></script>
     <script src="assets/js/i18n.js"></script>

@@ -1,7 +1,9 @@
 /* Interactive 3D playback of a human demonstration, lit like the rendered videos.
  *
- * Scenes come from the media repository's website/web3d_export.py: scene.json describes meshes,
- * materials, tables, camera and the studio style; data.bin.gz holds the arrays it points into.
+ * Scenes come from h2r-bench's export-task-media: scene.json describes meshes, materials, tables, camera
+ * and the studio style; data.bin.gz holds the arrays it points into. A method's recorded rollout of the
+ * task (export-leaderboard-media) can be shown over it: the robot asset (robot.json, robot.bin.gz) moved
+ * by the rollout's track (track.json, track.bin.gz), with the demonstration as translucent references.
  * The studio follows studio() of the Blender render: three soft lights placed relative to the view,
  * a uniform sky, a grey backdrop below that only bounces light, AgX, all composited on white.
  */
@@ -47,6 +49,13 @@ const WhiteCompositeShader = {
       gl_FragColor = vec4(mix(vec3(1.0), shown, a), 1.0);
     }`,
 };
+
+/* A gzip file's content, whether or not the server already decoded it (Content-Encoding). */
+async function gunzip(buffer) {
+  const head = new Uint8Array(buffer, 0, Math.min(2, buffer.byteLength));
+  if (head[0] !== 0x1f || head[1] !== 0x8b) return buffer;
+  return new Response(new Blob([buffer]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+}
 
 function viewer(buffer) {
   return (entry) => new TYPES[entry.t](buffer, entry.o, entry.n);
@@ -139,8 +148,28 @@ function buildMesh(entry, view) {
   return geometry;
 }
 
+/* One rigid track of a rollout: int16 positions within the track's bounds and int16 wxyz quaternions. */
+function rigidTrack(entry, view) {
+  const position = view(entry.position), quaternion = view(entry.quaternion);
+  const p = new THREE.Vector3(), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1);
+  return (f, matrix) => {
+    const i = f * 3, j = f * 4;
+    p.set(...[0, 1, 2].map((k) => (position[i + k] / 32767) * entry.half[k] + entry.center[k]));
+    q.set(quaternion[j + 1], quaternion[j + 2], quaternion[j + 3], quaternion[j]).normalize();
+    return matrix.compose(p, q, one);
+  };
+}
+
+/* A reference layer of the evaluation videos: one translucent colour. */
+function ghostMaterial(rgba) {
+  return new THREE.MeshStandardMaterial({
+    color: new THREE.Color().setRGB(rgba[0], rgba[1], rgba[2], THREE.SRGBColorSpace),
+    roughness: 0.6, metalness: 0, transparent: true, opacity: rgba[3], depthWrite: false, side: THREE.DoubleSide,
+  });
+}
+
 function setMatrix(matrix, m, o = 0) {
-  matrix.set(m[o], m[o + 1], m[o + 2], m[o + 3], m[o + 4], m[o + 5], m[o + 6], m[o + 7], m[o + 8], m[o + 9], m[o + 10], m[o + 11], 0, 0, 0, 1);
+  return matrix.set(m[o], m[o + 1], m[o + 2], m[o + 3], m[o + 4], m[o + 5], m[o + 6], m[o + 7], m[o + 8], m[o + 9], m[o + 10], m[o + 11], 0, 0, 0, 1);
 }
 
 /* One hand: rigid motion R_f, t_f of a shape mean + coef_f · basis, then the shared subdivision stencil. */
@@ -534,6 +563,66 @@ export class Scene3D {
       }
     }
     for (const hand of this.hands) hand.setFrame(f);
+    if (this.rollout) this.placeRollout(f);
+    this.dirty = true;
+  }
+
+  /* The rollout over the demonstration. track and robot are the parsed track.json and robot.json, with
+     their data files; references gives the colours of the object and human hand layers. The robot holds
+     its last recorded pose after the rollout ended. */
+  async showRollout({ track, trackData, robot, robotData, references }) {
+    if (track.source.task_id !== this.meta.source.task_id) throw new Error("The rollout is of another task");
+    if (track.robot_identity !== robot.identity) throw new Error("The rollout is of another robot asset");
+    const tview = viewer(await gunzip(trackData)), rview = viewer(await gunzip(robotData));
+    const geometries = robot.meshes.map((m) => buildMesh(m, rview));
+    const bodies = track.bodies.map((entry) => ({ pose: rigidTrack(entry, tview), matrix: new THREE.Matrix4() }));
+    const parts = robot.actors.map((a) => {
+      const mesh = new THREE.Mesh(geometries[a.mesh], surfaceMaterial(a.material, new Map()));
+      mesh.matrixAutoUpdate = false;
+      mesh.castShadow = mesh.receiveShadow = true;
+      this.scene.add(mesh);
+      return { mesh, body: a.body, local: setMatrix(new THREE.Matrix4(), a.matrix) };
+    });
+    // A measured part takes the demonstration's mesh and look; the demonstration's own becomes its reference.
+    const objectGhost = ghostMaterial(references.object), handGhost = ghostMaterial(references.human_hand);
+    const objects = track.objects.map((entry) => {
+      const reference = this.actors[entry.actor].mesh;
+      const mesh = new THREE.Mesh(reference.geometry, reference.material);
+      mesh.matrixAutoUpdate = false;
+      mesh.castShadow = mesh.receiveShadow = true;
+      this.scene.add(mesh);
+      reference.material = objectGhost;
+      reference.castShadow = false;
+      return { mesh, reference, pose: rigidTrack(entry, tview) };
+    });
+    for (const hand of this.hands) {
+      hand.mesh.material = handGhost;
+      hand.mesh.castShadow = false;
+    }
+    this.rollout = { frames: track.frames, bodies, parts, objects };
+    this.placeRollout(Math.max(this.frame, 0));
+    this.dirty = true;
+  }
+
+  placeRollout(f) {
+    const { frames, bodies, parts, objects } = this.rollout;
+    const g = Math.min(f, frames - 1);
+    for (const body of bodies) body.pose(g, body.matrix);
+    for (const part of parts) {
+      part.mesh.matrix.multiplyMatrices(bodies[part.body].matrix, part.local);
+      part.mesh.matrixWorldNeedsUpdate = true;
+    }
+    for (const object of objects) {
+      object.pose(g, object.mesh.matrix);
+      object.mesh.matrixWorldNeedsUpdate = true;
+    }
+  }
+
+  /* Shows or hides the demonstration's references (its objects and hands) under a rollout. */
+  setReferences(shown) {
+    if (!this.rollout) return;
+    for (const { reference } of this.rollout.objects) reference.visible = shown;
+    for (const hand of this.hands) hand.mesh.visible = shown;
     this.dirty = true;
   }
 
