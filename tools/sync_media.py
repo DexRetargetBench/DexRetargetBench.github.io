@@ -12,10 +12,11 @@ these, the source directory holds <dataset>--<sequence id>.mp4 with two stills o
 .jpg, the poster, and .start.jpg, the first frame. Clips are copied to
 assets/media/<kind>/<dataset>/<sequence id>.*.
 
-For web3d, the source is the output of the media repository's website/web3d_export.py: one
+For web3d, the source is the web3d/ output of h2r-bench's export-task-media: one
 <dataset>--<sequence id>/ directory per scene (scene.json, data.bin.gz, textures), copied to
 assets/media/web3d/<dataset>/<sequence id>/, and the files every scene shares (the hand subdivision,
-mano.*, and the AgX table, agx-*), copied to assets/media/web3d/.
+mano.*, and the AgX table, agx-*, which the media repository's website/agx_lut.py bakes from Blender and
+which is copied into the source first), copied to assets/media/web3d/.
 
 assets/js/media.js is then regenerated from what is on disk, so it never lists media that is not there.
 """
