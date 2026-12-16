@@ -606,7 +606,8 @@
     if (entry.contributor?.name) meta.append(el("span", { class: "contributor-inline", text: entry.contributor.name }));
     if (entry.kind) meta.append(el("span", { text: entry.kind }));
     if (entry.links?.code) meta.append(el("a", { href: entry.links.code, rel: "noopener", text: t("board.code") }));
-    if (entry.submission) meta.append(el("a", { href: entry.submission, rel: "noopener", text: t("board.details") }));
+    if (entry.submission)
+      meta.append(el("a", { href: entry.submission, rel: "noopener", text: t("board.details"), title: releaseText(entry) }));
     return el("th", { scope: "row", class: "method" }, title, meta);
   }
 
@@ -720,6 +721,13 @@
     return parts;
   }
 
+  // Each entry comes from its own frozen result release.
+  function releaseText(entry) {
+    return entry.release
+      ? t("board.note.release", { release: entry.release }) + (entry.frozen ? t("board.note.frozen", { date: entry.frozen }) : "")
+      : null;
+  }
+
   function renderBoard() {
     const columns = shownColumns(board.tab);
     board.tables.replaceChildren(...board.groups.flatMap((group) => renderTable(group, columns)));
@@ -729,10 +737,7 @@
     const note = [
       t("board.note.seeds", { n: g.seeds.length }),
       t("board.note.sortedBy", { name: colName(sortColumn) }),
-      g.release
-        ? t("board.note.release", { release: g.release }) + (g.frozen ? t("board.note.frozen", { date: g.frozen }) : "") +
-          t("board.note.stop")
-        : "",
+      t("board.note.releases"),
       t("board.note.selfSim"),
       // Explains the asterisk of self-reported columns, whose tooltip phones cannot show.
       columns.some((c) => c.selfReported) ? t("board.note.selfReportedStar") : "",
