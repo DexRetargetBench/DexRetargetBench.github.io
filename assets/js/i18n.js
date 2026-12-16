@@ -371,6 +371,7 @@
 
     /* Leaderboard (static parts only) */
     "lb.title": "排行榜",
+    "board.compare": "对比 rollout",
     "lb.sub": "每种方法均在基准的物理上以闭环运行各自的控制器。",
     "lb.metrics.aria": "指标组",
     "lb.datasets.aria": "数据集",
@@ -450,6 +451,9 @@
     "viewer.mode.aria": "视图",
     "viewer.mode.3d": "3D",
     "viewer.mode.video": "视频",
+    "viewer.mode.compare": "对比",
+    "viewer.pick": "跳转到任务",
+    "viewer.search": "搜索任务",
     "viewer.prev": "上一个任务",
     "viewer.next": "下一个任务",
     "viewer.close": "关闭",
