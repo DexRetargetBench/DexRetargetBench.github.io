@@ -28,6 +28,22 @@
       "evaluated": "2026-12-15",
       "hardware": "1× A800",
       "submission": "https://github.com/DexRetargetBench/h2r-bench/issues/9"
+    },
+    "contrack": {
+      "name": "ConTrack",
+      "links": {
+        "paper": "https://arxiv.org/abs/2606.03177",
+        "code": "https://github.com/DexRetargetBench/ConTrack/tree/cdb7cf94ca6540db9e786eb737bd657d17501af1"
+      },
+      "kind": "Per-task RL",
+      "contributor": {
+        "name": "Bench Team",
+        "role": "bench-team"
+      },
+      "tier": "self",
+      "evaluated": "2026-12-16",
+      "hardware": "1× RTX 5090",
+      "submission": "https://github.com/DexRetargetBench/h2r-bench/issues/11"
     }
   }
 }
