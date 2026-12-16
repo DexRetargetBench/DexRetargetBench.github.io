@@ -428,6 +428,7 @@
     "people.sub":
       '本基准在积极维护并不断扩展。欢迎通过 <a href="https://github.com/DexRetargetBench/h2r-bench/issues" rel="noopener">GitHub Issues</a> 或邮件（<span class="nowrap">Mingrui Yu（<a href="mailto:mingrui@berkeley.edu">mingrui@berkeley.edu</a>）</span>）提出建议与需求。',
     "people.maintainers": "维护者",
+    "people.contributors": "贡献者",
     "people.involved": "参与贡献",
     "people.f1.title": "提交你的方法",
     "people.f1.body": "在一个任务集上评估你的方法，并发起一次排行榜提交。",
