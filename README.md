@@ -94,10 +94,12 @@ address links to the open task and view (`#task/<suite>/<dataset>/<id>?view=comp
 They come from `h2r-bench export-leaderboard-media`. The videos and
 3D tracks are hosted on Hugging Face (`unilabsim/DexRetargetBench-media`, under `<suite>/<method>/`); the
 page fetches them from huggingface.co, and from the hf-mirror.com mirror when that fails. Upload the export's
-method directories, then register them at the upload's commit; the robot assets are copied into the site:
+method directories, then register them at the upload's commit; the robot assets are copied into the site.
+With `--keep-existing`, a new method is added beside the listed ones (one release per method); the commit must
+hold every listed method's upload:
 
 ```bash
-python3 tools/sync_rollouts.py /path/to/export --suite v0.4 --revision <commit>
+python3 tools/sync_rollouts.py --keep-existing /path/to/export --suite v0.4 --revision <commit>
 ```
 
 For a local preview, link the export's method directories under `media-preview/<suite>/` (ignored by git) and
