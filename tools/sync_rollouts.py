@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
 """Register the rollout media of a leaderboard release: the robot assets into the site, the rest by reference.
 
-    python3 tools/sync_rollouts.py /path/to/export --suite v0.4 --revision <commit of the media dataset>
+    python3 tools/sync_rollouts.py [--keep-existing] /path/to/export --suite v0.4 --revision <commit of the media dataset>
 
 The source is the output of h2r-bench's export-leaderboard-media: robots/<robot>/ (robot.json, robot.bin.gz) and
 one <method>/ directory per method with its manifest.json. The robot assets are copied to
 assets/media/web3d/robots/<robot>/. The videos and 3D tracks stay on Hugging Face, uploaded beforehand as
 <suite>/<method>/... of the media dataset; the page fetches them at the given revision, from huggingface.co
 first and from the mirror if that fails. assets/js/rollouts.js is rewritten with the shown seed and outcome of
-every case; the entries of other suites are kept.
+every case; the entries of other suites are kept. Each method names the release its media come from (one release per
+method and update, as on the leaderboard). `--keep-existing` merges the export into the suite's entry method by method:
+a method of the export replaces the page's entry of that method, and the other methods stay (their media need not be
+at hand); robot and references must be the page's. Without it the suite's entry holds exactly the export's methods.
+The revision is the one address of all methods of the page, so give a commit of the media dataset that holds every
+listed method's upload.
 
 For a local preview, --host <path or URL> (repeatable) replaces the Hugging Face addresses, e.g. --host
 media-preview after linking the export's method directories under media-preview/<suite>/.
@@ -46,6 +51,8 @@ def main():
     parser.add_argument("--suite", required=True, help="Suite version of the leaderboard group, e.g. v0.4")
     parser.add_argument("--revision", help="Commit of the media dataset on Hugging Face holding the upload")
     parser.add_argument("--host", action="append", default=[], help="Address to fetch from instead; repeatable")
+    parser.add_argument("--keep-existing", action="store_true",
+                        help="Keep the suite's methods that the export does not replace")
     args = parser.parse_args()
     if bool(args.revision) == bool(args.host):
         parser.error("Give either --revision or --host")
@@ -66,17 +73,28 @@ def main():
         release = record["release"]
         if not (ROBOTS / record["robot"]["name"] / "robot.json").is_file():
             raise SystemExit(f"Missing robot asset {record['robot']['name']}")
-        entry.update(release=release, robot=record["robot"]["name"], references=record["references"])
+        entry.update(robot=record["robot"]["name"], references=record["references"])
         entry["methods"][record["method"]] = {
-            "path": f"{args.suite}/{record['method']}",
+            "path": f"{args.suite}/{record['method']}", "release": release,
             "cases": {case["directory"]: case_entry(case) for case in record["cases"]},
         }
     if not entry["methods"]:
         raise SystemExit(f"No <method>/manifest.json in {args.source}")
+    current = data["sets"].get(args.suite)
+    if args.keep_existing and current:
+        differing = [key for key in ("robot", "references") if current[key] != entry[key]]
+        if differing:
+            raise SystemExit(f"{args.suite}: the export differs from the page in {', '.join(differing)}")
+        # Page data written before methods named their release names it once for the suite.
+        kept = {method: {"release": current.get("release"), **media} for method, media in current["methods"].items()
+                if method not in entry["methods"]}
+        replaced = sorted(set(current["methods"]) & set(entry["methods"]))
+        print(f"{args.suite}: kept {', '.join(kept) or 'none'}, replaced {', '.join(replaced) or 'none'}")
+        entry["methods"] = {**kept, **entry["methods"]}
     data["sets"][args.suite] = entry
     OUTPUT.write_text(HEADER + PREFIX + json.dumps(data, indent=1) + ";\n")
     total = sum(len(m["cases"]) for m in entry["methods"].values())
-    print(f"{args.suite}: {len(entry['methods'])} methods, {total} cases from {release}; hosts {data['hosts']}")
+    print(f"{args.suite}: {len(entry['methods'])} methods, {total} cases; hosts {data['hosts']}")
 
 
 if __name__ == "__main__":
