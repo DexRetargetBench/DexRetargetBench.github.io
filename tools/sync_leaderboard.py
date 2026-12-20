@@ -16,7 +16,8 @@ exactly the given exports. What a release does not record is in tools/leaderboar
          "name": "Display name", "links": {"paper": "https://...", "code": "https://..."},
          "kind": "Per-task RL", "contributor": {"name": "Bench Team", "role": "authors" | "bench-team" | "community"},
          "tier": "self" | "bench" | "reproduced", "evaluated": "YYYY-MM-DD", "data_public": true,
-         "hardware": "1x L40S", "submission": "https://github.com/DexRetargetBench/h2r-bench/issues/..."}}}
+         "hardware": "1x L40S", "submission": "https://github.com/DexRetargetBench/h2r-bench/issues/...",
+         "suites": {"<suite version>": {"evaluated": "...", "submission": "..."}}}}}
 
 Every method of an export needs an entry there; links, hardware and submission may be left out (without hardware,
 the page shows the GPUs the build records name). `tier` is how far the maintainers verified the entry
@@ -25,7 +26,8 @@ the page shows the GPUs the build records name). `tier` is how far the maintaine
 shown as the entry's details. `contributor` is who integrated, trained and submitted the entry: the method's authors
 (its official entry), the bench maintainers (shown as "Bench Team") or anyone else; entries of one method by different
 contributors are listed side by side under different method identities. Entries an export marks unranked (missing
-cases) are listed after the others.
+cases) are listed after the others. `suites` overrides these fields for the entry of one suite version, e.g. the
+submission issue and date of a method submitted to several sets.
 """
 
 import argparse
@@ -92,6 +94,7 @@ def main():
                 info = metadata["methods"].get(entry["method"])
                 if info is None:
                     raise SystemExit(f"Method {entry['method']} has no entry in {METADATA.name}")
+                info = {**info, **info.get("suites", {}).get(export["suite"]["version"], {})}
                 if info.get("tier") not in TIERS:
                     raise SystemExit(f"Method {entry['method']}: tier must be one of {', '.join(TIERS)}")
                 if not isinstance(info.get("data_public", True), bool):
