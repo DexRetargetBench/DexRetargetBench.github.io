@@ -1434,6 +1434,700 @@ window.DRB_LEADERBOARD = {
      "ranked": true,
      "release": "leaderboard-v0.4-contrack-r1",
      "frozen": "2026-12-16"
+    },
+    {
+     "name": "SPIDER",
+     "links": {
+      "paper": "https://arxiv.org/abs/2511.09484",
+      "code": "https://github.com/jc-bao/spider-facebookresearch/tree/c24d16342e47855add39165f7138ef45ce81f85a"
+     },
+     "kind": "Sampling-based MPC (CPU)",
+     "contributor": {
+      "name": "Chaoyi Pan",
+      "role": "authors"
+     },
+     "tier": "self",
+     "evaluated": "2026-12-20",
+     "hardware": "CPU only",
+     "submission": "https://github.com/DexRetargetBench/h2r-bench/issues/20",
+     "method": "spider-cpu-ours",
+     "training_seed": null,
+     "results": {
+      "all": {
+       "object_position_error_cm": {
+        "mean": 0.730530736452035,
+        "sd": 0.01119629653129692
+       },
+       "object_orientation_error_deg": {
+        "mean": 2.8201402849843094,
+        "sd": 0.03868061717097006
+       },
+       "articulation_joint_error_deg": {
+        "mean": 1.5244746210167963,
+        "sd": 0.05117678053523325
+       },
+       "surface_position_error_cm": {
+        "mean": 0.7652782476342059,
+        "sd": 0.011656014593551811
+       },
+       "surface_velocity_error_m_s": {
+        "mean": 0.04924417584787517,
+        "sd": 0.0006426712747428267
+       },
+       "success_rate_pct": {
+        "mean": 98.6,
+        "sd": 1.3498971154211057
+       },
+       "max_success_rate_pct": {
+        "mean": 98.6,
+        "sd": 1.3498971154211057
+       },
+       "object_mean_success_rate_pct": {
+        "mean": 100.0,
+        "sd": 0.0
+       },
+       "mean_success_rate_pct": {
+        "mean": 100.0,
+        "sd": 0.0
+       },
+       "wrist_translation_jerk_m_s3": {
+        "mean": 22.416770912921272,
+        "sd": 0.11621659504780349
+       },
+       "wrist_rotation_jerk_rad_s3": {
+        "mean": 169.03951888362084,
+        "sd": 0.08605443142812562
+       },
+       "finger_joint_jerk_rad_s3": {
+        "mean": 664.9037582129156,
+        "sd": 2.9664315037515703
+       },
+       "hand_keypoint_jerk_m_s3": {
+        "mean": 60.12757824697739,
+        "sd": 0.2740327373888202
+       },
+       "wrist_translation_acceleration_m_s2": {
+        "mean": 1.252121054391003,
+        "sd": 0.002626566317852918
+       },
+       "wrist_rotation_acceleration_rad_s2": {
+        "mean": 10.699273268084257,
+        "sd": 0.0030798140036720108
+       },
+       "finger_joint_acceleration_rad_s2": {
+        "mean": 16.718517270051166,
+        "sd": 0.06453733166354088
+       },
+       "hand_keypoint_acceleration_m_s2": {
+        "mean": 2.1680483532269905,
+        "sd": 0.004553479704547464
+       },
+       "contact_chattering_rate_200ms": {
+        "mean": 0.6339160609060046,
+        "sd": 0.006146412067229092
+       },
+       "contact_coverage_pct": {
+        "mean": 90.24052907394496,
+        "sd": 0.04067733445178913
+       },
+       "contact_force_fluctuation_per_s": {
+        "mean": 6.381838278861569,
+        "sd": 0.034578877116067726
+       },
+       "grip_force_to_weight": {
+        "mean": 14.838609791760268,
+        "sd": 0.054435145829435976
+       },
+       "human_fingertip_error_cm": {
+        "mean": 1.0412819526771346,
+        "sd": 0.0023562781102873507
+       },
+       "human_wrist_position_error_cm": {
+        "mean": 2.1623637935333773,
+        "sd": 0.0016466950256267855
+       },
+       "human_wrist_orientation_error_deg": {
+        "mean": 4.069430283815663,
+        "sd": 0.00347492171187816
+       },
+       "add_auc_10_all_pct": {
+        "mean": 92.2724092296658,
+        "sd": 0.03490372006002041
+       },
+       "add_auc_10_success_pct": {
+        "mean": 92.34721752365795,
+        "sd": 0.11656014593551817
+       },
+       "synthesis_time_ratio": {
+        "mean": 30.922537945588495,
+        "sd": null
+       }
+      },
+      "arctic": {
+       "object_position_error_cm": {
+        "mean": 0.77997784166723,
+        "sd": 0.009175172782765348
+       },
+       "object_orientation_error_deg": {
+        "mean": 2.2576423898072076,
+        "sd": 0.04037552740497733
+       },
+       "articulation_joint_error_deg": {
+        "mean": 1.1978782350501156,
+        "sd": 0.07073565024850174
+       },
+       "surface_position_error_cm": {
+        "mean": 0.8137203239992934,
+        "sd": 0.007953360676657853
+       },
+       "surface_velocity_error_m_s": {
+        "mean": 0.04511987889876505,
+        "sd": 0.00020374047716963697
+       },
+       "success_rate_pct": {
+        "mean": 99.0,
+        "sd": 3.1622776601683795
+       },
+       "max_success_rate_pct": {
+        "mean": 99.0,
+        "sd": 3.1622776601683795
+       },
+       "object_mean_success_rate_pct": {
+        "mean": 100.0,
+        "sd": 0.0
+       },
+       "mean_success_rate_pct": {
+        "mean": 100.0,
+        "sd": 0.0
+       },
+       "wrist_translation_jerk_m_s3": {
+        "mean": 25.10959389835653,
+        "sd": 0.062369056651328386
+       },
+       "wrist_rotation_jerk_rad_s3": {
+        "mean": 204.38607053203083,
+        "sd": 0.10146494700372205
+       },
+       "finger_joint_jerk_rad_s3": {
+        "mean": 620.9115445025202,
+        "sd": 4.48956341211086
+       },
+       "hand_keypoint_jerk_m_s3": {
+        "mean": 65.3200275667668,
+        "sd": 0.3589220814418386
+       },
+       "wrist_translation_acceleration_m_s2": {
+        "mean": 1.7302786952098526,
+        "sd": 0.0011395426404047604
+       },
+       "wrist_rotation_acceleration_rad_s2": {
+        "mean": 12.814022803837991,
+        "sd": 0.0036576625272799986
+       },
+       "finger_joint_acceleration_rad_s2": {
+        "mean": 16.13971320532317,
+        "sd": 0.09231281036068131
+       },
+       "hand_keypoint_acceleration_m_s2": {
+        "mean": 2.7991853083389535,
+        "sd": 0.003573212618281362
+       },
+       "contact_chattering_rate_200ms": {
+        "mean": 0.5547382729250511,
+        "sd": 0.013330396673160449
+       },
+       "contact_coverage_pct": {
+        "mean": 86.06311497824424,
+        "sd": 0.019011765799800646
+       },
+       "contact_force_fluctuation_per_s": {
+        "mean": 6.203826858799829,
+        "sd": 0.028675471759143326
+       },
+       "grip_force_to_weight": {
+        "mean": 7.092632254925458,
+        "sd": 0.07232156040875852
+       },
+       "human_fingertip_error_cm": {
+        "mean": 1.053265659987106,
+        "sd": 0.004501987253477328
+       },
+       "human_wrist_position_error_cm": {
+        "mean": 3.0258677756832766,
+        "sd": 0.001501585929744568
+       },
+       "human_wrist_orientation_error_deg": {
+        "mean": 5.885153810962433,
+        "sd": 0.004292892037052937
+       },
+       "add_auc_10_all_pct": {
+        "mean": 91.87767072132596,
+        "sd": 0.057070308419060786
+       },
+       "add_auc_10_success_pct": {
+        "mean": 91.86279676000706,
+        "sd": 0.079533606766572
+       },
+       "synthesis_time_ratio": {
+        "mean": 25.169716116442995,
+        "sd": null
+       }
+      },
+      "oakink2": {
+       "object_position_error_cm": {
+        "mean": 0.6241834880114684,
+        "sd": 0.01072453758850484
+       },
+       "object_orientation_error_deg": {
+        "mean": 2.5420889768846644,
+        "sd": 0.05348257684471854
+       },
+       "articulation_joint_error_deg": {
+        "mean": 3.138317736969615,
+        "sd": 0.02268964379925211
+       },
+       "surface_position_error_cm": {
+        "mean": 0.6345939343908392,
+        "sd": 0.008139934646208893
+       },
+       "surface_velocity_error_m_s": {
+        "mean": 0.023624867076227227,
+        "sd": 0.0002324549959010893
+       },
+       "success_rate_pct": {
+        "mean": 100.0,
+        "sd": 0.0
+       },
+       "max_success_rate_pct": {
+        "mean": 100.0,
+        "sd": 0.0
+       },
+       "object_mean_success_rate_pct": {
+        "mean": 100.0,
+        "sd": 0.0
+       },
+       "mean_success_rate_pct": {
+        "mean": 100.0,
+        "sd": 0.0
+       },
+       "wrist_translation_jerk_m_s3": {
+        "mean": 10.967596671624126,
+        "sd": 0.10532452973132332
+       },
+       "wrist_rotation_jerk_rad_s3": {
+        "mean": 42.66940169135384,
+        "sd": 0.09755104588385609
+       },
+       "finger_joint_jerk_rad_s3": {
+        "mean": 420.1128715932734,
+        "sd": 3.4663309869984897
+       },
+       "hand_keypoint_jerk_m_s3": {
+        "mean": 31.692833682283407,
+        "sd": 0.27277780832060455
+       },
+       "wrist_translation_acceleration_m_s2": {
+        "mean": 0.44842607888586156,
+        "sd": 0.004005567765199781
+       },
+       "wrist_rotation_acceleration_rad_s2": {
+        "mean": 2.3850439835739836,
+        "sd": 0.003697417289171085
+       },
+       "finger_joint_acceleration_rad_s2": {
+        "mean": 9.95537089139614,
+        "sd": 0.08247489025209796
+       },
+       "hand_keypoint_acceleration_m_s2": {
+        "mean": 0.8572783430685176,
+        "sd": 0.006723427115311309
+       },
+       "contact_chattering_rate_200ms": {
+        "mean": 0.24705581774055235,
+        "sd": 0.009271743519118811
+       },
+       "contact_coverage_pct": {
+        "mean": 98.88752504273741,
+        "sd": 0.025008903949849025
+       },
+       "contact_force_fluctuation_per_s": {
+        "mean": 4.504496038019857,
+        "sd": 0.03185663310303438
+       },
+       "grip_force_to_weight": {
+        "mean": 18.555234346082678,
+        "sd": 0.256688077020147
+       },
+       "human_fingertip_error_cm": {
+        "mean": 0.8903653743894686,
+        "sd": 0.004271896126982475
+       },
+       "human_wrist_position_error_cm": {
+        "mean": 2.086643485430097,
+        "sd": 0.0028035575460762696
+       },
+       "human_wrist_orientation_error_deg": {
+        "mean": 3.6597203008444863,
+        "sd": 0.0031403529973352603
+       },
+       "add_auc_10_all_pct": {
+        "mean": 93.65406065609162,
+        "sd": 0.08139934646209095
+       },
+       "add_auc_10_success_pct": {
+        "mean": 93.65406065609162,
+        "sd": 0.08139934646209095
+       },
+       "synthesis_time_ratio": {
+        "mean": 40.02290245170393,
+        "sd": null
+       }
+      },
+      "hot3d": {
+       "object_position_error_cm": {
+        "mean": 0.6340825248612009,
+        "sd": 0.011568108542027609
+       },
+       "object_orientation_error_deg": {
+        "mean": 2.569713971532585,
+        "sd": 0.13545224300654354
+       },
+       "articulation_joint_error_deg": {
+        "mean": null,
+        "sd": null,
+        "note": "Not applicable to these tasks"
+       },
+       "surface_position_error_cm": {
+        "mean": 0.6433217724714252,
+        "sd": 0.010958612188807731
+       },
+       "surface_velocity_error_m_s": {
+        "mean": 0.0535584296606334,
+        "sd": 0.000452147345461581
+       },
+       "success_rate_pct": {
+        "mean": 100.0,
+        "sd": 0.0
+       },
+       "max_success_rate_pct": {
+        "mean": 100.0,
+        "sd": 0.0
+       },
+       "object_mean_success_rate_pct": {
+        "mean": 100.0,
+        "sd": 0.0
+       },
+       "mean_success_rate_pct": {
+        "mean": 100.0,
+        "sd": 0.0
+       },
+       "wrist_translation_jerk_m_s3": {
+        "mean": 22.70929318717817,
+        "sd": 0.221173261040147
+       },
+       "wrist_rotation_jerk_rad_s3": {
+        "mean": 201.4080633957183,
+        "sd": 0.12961007303231228
+       },
+       "finger_joint_jerk_rad_s3": {
+        "mean": 541.7772068139444,
+        "sd": 1.937524942250619
+       },
+       "hand_keypoint_jerk_m_s3": {
+        "mean": 55.44469932127373,
+        "sd": 0.2378500614989994
+       },
+       "wrist_translation_acceleration_m_s2": {
+        "mean": 1.5707083164445135,
+        "sd": 0.0030355939838749386
+       },
+       "wrist_rotation_acceleration_rad_s2": {
+        "mean": 13.466625684208598,
+        "sd": 0.003885357398043711
+       },
+       "finger_joint_acceleration_rad_s2": {
+        "mean": 13.808188512095265,
+        "sd": 0.043373033995268324
+       },
+       "hand_keypoint_acceleration_m_s2": {
+        "mean": 2.423967306769351,
+        "sd": 0.003690871219796611
+       },
+       "contact_chattering_rate_200ms": {
+        "mean": 0.3447571392347607,
+        "sd": 0.013084544371809153
+       },
+       "contact_coverage_pct": {
+        "mean": 93.96241478983225,
+        "sd": 0.06421980145291098
+       },
+       "contact_force_fluctuation_per_s": {
+        "mean": 5.744047288608764,
+        "sd": 0.021721963781660716
+       },
+       "grip_force_to_weight": {
+        "mean": 15.772647054772671,
+        "sd": 0.1439272739089175
+       },
+       "human_fingertip_error_cm": {
+        "mean": 0.9073400211810135,
+        "sd": 0.003584794273817673
+       },
+       "human_wrist_position_error_cm": {
+        "mean": 1.910507142602111,
+        "sd": 0.002422500075205974
+       },
+       "human_wrist_orientation_error_deg": {
+        "mean": 2.9948600178258187,
+        "sd": 0.005669112389235183
+       },
+       "add_auc_10_all_pct": {
+        "mean": 93.56678227528576,
+        "sd": 0.10958612188807805
+       },
+       "add_auc_10_success_pct": {
+        "mean": 93.56678227528576,
+        "sd": 0.10958612188807805
+       },
+       "synthesis_time_ratio": {
+        "mean": 18.03528066292151,
+        "sd": null
+       }
+      },
+      "taco": {
+       "object_position_error_cm": {
+        "mean": 0.8867967157877411,
+        "sd": 0.015413529408345823
+       },
+       "object_orientation_error_deg": {
+        "mean": 3.2026175053601365,
+        "sd": 0.07531710286127972
+       },
+       "articulation_joint_error_deg": {
+        "mean": null,
+        "sd": null,
+        "note": "Not applicable to these tasks"
+       },
+       "surface_position_error_cm": {
+        "mean": 0.9691582090336635,
+        "sd": 0.015584549532477074
+       },
+       "surface_velocity_error_m_s": {
+        "mean": 0.05714909729741089,
+        "sd": 0.0005116830824656117
+       },
+       "success_rate_pct": {
+        "mean": 99.0,
+        "sd": 3.1622776601683795
+       },
+       "max_success_rate_pct": {
+        "mean": 99.0,
+        "sd": 3.1622776601683795
+       },
+       "object_mean_success_rate_pct": {
+        "mean": 100.0,
+        "sd": 0.0
+       },
+       "mean_success_rate_pct": {
+        "mean": 100.0,
+        "sd": 0.0
+       },
+       "wrist_translation_jerk_m_s3": {
+        "mean": 34.686577637172654,
+        "sd": 0.5222835752498173
+       },
+       "wrist_rotation_jerk_rad_s3": {
+        "mean": 274.08986746199713,
+        "sd": 0.23593318124848406
+       },
+       "finger_joint_jerk_rad_s3": {
+        "mean": 847.0186720418776,
+        "sd": 11.603373726408124
+       },
+       "hand_keypoint_jerk_m_s3": {
+        "mean": 78.01805338920234,
+        "sd": 1.0157102150839008
+       },
+       "wrist_translation_acceleration_m_s2": {
+        "mean": 1.7546125466195988,
+        "sd": 0.010048290956131542
+       },
+       "wrist_rotation_acceleration_rad_s2": {
+        "mean": 17.032000223117972,
+        "sd": 0.009217230108889007
+       },
+       "finger_joint_acceleration_rad_s2": {
+        "mean": 20.968141202377954,
+        "sd": 0.24098246650615723
+       },
+       "hand_keypoint_acceleration_m_s2": {
+        "mean": 2.8797607490902672,
+        "sd": 0.014676512483106273
+       },
+       "contact_chattering_rate_200ms": {
+        "mean": 0.7519105437448513,
+        "sd": 0.01504017900240207
+       },
+       "contact_coverage_pct": {
+        "mean": 73.59092611817645,
+        "sd": 0.18963475805747335
+       },
+       "contact_force_fluctuation_per_s": {
+        "mean": 7.606897843474188,
+        "sd": 0.17483289730024906
+       },
+       "grip_force_to_weight": {
+        "mean": 10.057573081493688,
+        "sd": 0.12801856560492827
+       },
+       "human_fingertip_error_cm": {
+        "mean": 1.2852713903909954,
+        "sd": 0.006243606100344541
+       },
+       "human_wrist_position_error_cm": {
+        "mean": 1.7949400882240802,
+        "sd": 0.008698728773243274
+       },
+       "human_wrist_orientation_error_deg": {
+        "mean": 4.445760467567847,
+        "sd": 0.011637501615110025
+       },
+       "add_auc_10_all_pct": {
+        "mean": 90.28512840092577,
+        "sd": 0.1079538080008314
+       },
+       "add_auc_10_success_pct": {
+        "mean": 90.30841790966336,
+        "sd": 0.1558454953247763
+       },
+       "synthesis_time_ratio": {
+        "mean": 91.71662575569772,
+        "sd": null
+       }
+      },
+      "dexterhand": {
+       "object_position_error_cm": {
+        "mean": 0.7282017417935779,
+        "sd": 0.044575097382232746
+       },
+       "object_orientation_error_deg": {
+        "mean": 3.5595833526865848,
+        "sd": 0.10681179343085834
+       },
+       "articulation_joint_error_deg": {
+        "mean": null,
+        "sd": null,
+        "note": "Not applicable to these tasks"
+       },
+       "surface_position_error_cm": {
+        "mean": 0.7668651069899091,
+        "sd": 0.044339577962808734
+       },
+       "surface_velocity_error_m_s": {
+        "mean": 0.06766645850230371,
+        "sd": 0.002183884149016117
+       },
+       "success_rate_pct": {
+        "mean": 95.0,
+        "sd": 5.270462766947299
+       },
+       "max_success_rate_pct": {
+        "mean": 95.0,
+        "sd": 5.270462766947299
+       },
+       "object_mean_success_rate_pct": {
+        "mean": 100.0,
+        "sd": 0.0
+       },
+       "mean_success_rate_pct": {
+        "mean": 100.0,
+        "sd": 0.0
+       },
+       "wrist_translation_jerk_m_s3": {
+        "mean": 18.610793170274892,
+        "sd": 0.13309083066126548
+       },
+       "wrist_rotation_jerk_rad_s3": {
+        "mean": 122.64419133700414,
+        "sd": 0.11466661319111264
+       },
+       "finger_joint_jerk_rad_s3": {
+        "mean": 894.6984961129631,
+        "sd": 6.230515419147218
+       },
+       "hand_keypoint_jerk_m_s3": {
+        "mean": 70.16227727536067,
+        "sd": 0.7455978640755629
+       },
+       "wrist_translation_acceleration_m_s2": {
+        "mean": 0.7565796347951879,
+        "sd": 0.005707827690805492
+       },
+       "wrist_rotation_acceleration_rad_s2": {
+        "mean": 7.798673645682736,
+        "sd": 0.008167671796390306
+       },
+       "finger_joint_acceleration_rad_s2": {
+        "mean": 22.721172539063314,
+        "sd": 0.12930296657212795
+       },
+       "hand_keypoint_acceleration_m_s2": {
+        "mean": 1.8800500588678646,
+        "sd": 0.01201808957400916
+       },
+       "contact_chattering_rate_200ms": {
+        "mean": 1.271118530884808,
+        "sd": 0.044446240513639414
+       },
+       "contact_coverage_pct": {
+        "mean": 98.69866444073458,
+        "sd": 0.06539681898431211
+       },
+       "contact_force_fluctuation_per_s": {
+        "mean": 7.849923365405205,
+        "sd": 0.0641090876559851
+       },
+       "grip_force_to_weight": {
+        "mean": 22.714962221526854,
+        "sd": 0.22071647227491906
+       },
+       "human_fingertip_error_cm": {
+        "mean": 1.070167317437091,
+        "sd": 0.0045487613875742445
+       },
+       "human_wrist_position_error_cm": {
+        "mean": 1.9938604757273233,
+        "sd": 0.0033600224563725264
+       },
+       "human_wrist_orientation_error_deg": {
+        "mean": 3.3616568218777303,
+        "sd": 0.009222208189363005
+       },
+       "add_auc_10_all_pct": {
+        "mean": 91.97840409469995,
+        "sd": 0.0347780483191183
+       },
+       "add_auc_10_success_pct": {
+        "mean": 92.33134893010092,
+        "sd": 0.44339577962808796
+       },
+       "synthesis_time_ratio": {
+        "mean": 22.382347840397298,
+        "sd": null
+       }
+      }
+     },
+     "build": {
+      "reported_by": "authors",
+      "gpus": [],
+      "n_cases": 50,
+      "n_recorded": 50,
+      "n_checkpoint_verified": 50
+     },
+     "n_cases": 50,
+     "ranked": true,
+     "release": "leaderboard-v0.4-spider-cpu-ours-r1",
+     "frozen": "2026-12-20"
     }
    ]
   },
