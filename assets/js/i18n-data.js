@@ -133,6 +133,15 @@
     "board.col.contact_coverage_pct": "Coverage",
     "board.col.grip_force_to_weight": "Grip force",
     "board.col.synthesis_time_ratio": "Processing time",
+    "board.col.online_control_time_ratio": "Online control time",
+    "board.def.online_control_time_ratio":
+      "The server measures the wait from observation to command in one episode per case. " +
+      "Total wait is divided by total executed task time. Both totals exclude the first control step of each episode. " +
+      "Above 1 means the controller cannot keep up with real time on average.",
+    "board.timing.coverage": "{n}/{total} cases timed",
+    "board.timing.self": "Reported by the authors on their hardware.",
+    "board.timing.bench": "Measured by the maintainers on their hardware.",
+    "board.timing.cores": "{n} logical CPUs",
     "board.col.hardware": "Hardware",
     "board.col.training_seed": "Training seed",
 
@@ -355,6 +364,13 @@
     "board.col.contact_coverage_pct": "接触覆盖率",
     "board.col.grip_force_to_weight": "握持力",
     "board.col.synthesis_time_ratio": "处理时间",
+    "board.col.online_control_time_ratio": "在线控制时间",
+    "board.def.online_control_time_ratio":
+      "每个案例单独运行一个回合，服务器测量从发出观测到收到下一条命令的等待时间。总等待时间除以实际执行的任务总时长，两者都扣除每个回合的第一步。大于 1 表示平均跟不上实时。",
+    "board.timing.coverage": "已计时 {n}/{total} 个案例",
+    "board.timing.self": "由作者在自己的机器上测量并自报。",
+    "board.timing.bench": "由维护者在复评机器上测量。",
+    "board.timing.cores": "{n} 个逻辑核",
     "board.col.hardware": "硬件",
     "board.col.training_seed": "训练种子",
 
