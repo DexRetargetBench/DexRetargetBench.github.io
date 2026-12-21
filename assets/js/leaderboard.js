@@ -1436,7 +1436,7 @@ window.DRB_LEADERBOARD = {
      "frozen": "2026-12-16"
     },
     {
-     "name": "SPIDER",
+     "name": "SPIDER (Online MPC)",
      "links": {
       "paper": "https://arxiv.org/abs/2511.09484",
       "code": "https://github.com/jc-bao/spider-facebookresearch/tree/c24d16342e47855add39165f7138ef45ce81f85a"
