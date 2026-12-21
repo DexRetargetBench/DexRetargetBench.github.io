@@ -46,7 +46,7 @@
       "submission": "https://github.com/DexRetargetBench/h2r-bench/issues/11"
     },
     "spider-cpu-ours": {
-      "name": "SPIDER",
+      "name": "SPIDER (Online MPC)",
       "links": {
         "paper": "https://arxiv.org/abs/2511.09484",
         "code": "https://github.com/jc-bao/spider-facebookresearch/tree/c24d16342e47855add39165f7138ef45ce81f85a"
