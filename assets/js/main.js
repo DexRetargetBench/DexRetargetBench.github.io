@@ -538,7 +538,7 @@
           def: "Wall-clock time to build the method's controllers (preparation and training) per second of demonstration. Reported by the submitters in their build records, also for bench-evaluated entries: the bench does not re-run training." },
         { field: "online_control_time_ratio", set: "set1", core: true, name: "Online control time",
           unit: "× task", better: "down", digits: 1,
-          def: "Server wait for commands per executed second in a single episode. Above 1 is slower than real time on average." },
+          def: "Server wait per executed task second in one episode per case. Both totals exclude the first step of each episode. Above 1 is slower than real time on average." },
         { field: "hardware", core: true, name: "Hardware", text: true, def: "What the build ran on, as the submitters state it; otherwise the GPUs their build records name." },
         { field: "training_seed", core: true, name: "Training seed", text: true, def: "Seed of the build." },
       ],
