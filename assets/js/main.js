@@ -533,7 +533,7 @@
       name: "Efficiency",
       intro: "the cost of turning demonstrations into robot actions.",
       columns: [
-        { field: "synthesis_time_ratio", core: true, name: "Processing time", unit: "× demo", better: "down", digits: 1,
+        { field: "synthesis_time_ratio", core: true, name: "Offline time", unit: "× demo", better: "down", digits: 1,
           selfReported: true,
           def: "Wall-clock time to build the method's controllers (preparation and training) per second of demonstration. Reported by the submitters in their build records, also for bench-evaluated entries: the bench does not re-run training." },
         { field: "online_control_time_ratio", set: "set1", core: true, name: "Online control time",
@@ -591,7 +591,8 @@
     const source = t(["bench", "reproduced"].includes(entry.tier) ? "board.timing.bench" : "board.timing.self");
     const cores = info.cpu_count && t("board.timing.cores", { n: info.cpu_count });
     const hardware = [info.cpu, cores, ...(info.gpus || [])].filter(Boolean).join(" · ");
-    return el("details", {}, el("summary", { text: coverage }), source, el("div", { text: hardware }));
+    const note = isZh() && entry.timing_note_zh ? entry.timing_note_zh : entry.timing_note;
+    return el("details", {}, el("summary", { text: coverage }), source, el("div", { text: hardware }), note || "");
   }
 
   function methodCell(entry, group) {
