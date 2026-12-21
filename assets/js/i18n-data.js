@@ -135,8 +135,9 @@
     "board.col.synthesis_time_ratio": "Processing time",
     "board.col.online_control_time_ratio": "Online control time",
     "board.def.online_control_time_ratio":
-      "The server times the wait from each observation to the next command in one episode per case. " +
-      "Total wait divided by executed task time. Above 1 means the controller cannot keep up with real time on average.",
+      "The server measures the wait from observation to command in one episode per case. " +
+      "Total wait is divided by total executed task time. Both totals exclude the first control step of each episode. " +
+      "Above 1 means the controller cannot keep up with real time on average.",
     "board.timing.coverage": "{n}/{total} cases timed",
     "board.timing.self": "Reported by the authors on their hardware.",
     "board.timing.bench": "Measured by the maintainers on their hardware.",
@@ -365,7 +366,7 @@
     "board.col.synthesis_time_ratio": "处理时间",
     "board.col.online_control_time_ratio": "在线控制时间",
     "board.def.online_control_time_ratio":
-      "每个案例单独运行一个回合，服务器测量从发出观测到收到下一条命令的等待时间。总等待时间除以实际执行的任务时长，大于 1 表示平均跟不上实时。",
+      "每个案例单独运行一个回合，服务器测量从发出观测到收到下一条命令的等待时间。总等待时间除以实际执行的任务总时长，两者都扣除每个回合的第一步。大于 1 表示平均跟不上实时。",
     "board.timing.coverage": "已计时 {n}/{total} 个案例",
     "board.timing.self": "由作者在自己的机器上测量并自报。",
     "board.timing.bench": "由维护者在复评机器上测量。",
