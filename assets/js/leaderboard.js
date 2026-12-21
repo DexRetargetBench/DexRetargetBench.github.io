@@ -35,6 +35,8 @@ window.DRB_LEADERBOARD = {
      "tier": "bench",
      "evaluated": "2026-12-09",
      "submission": "https://github.com/DexRetargetBench/h2r-bench/issues/1",
+     "timing_note": "The controller used one of the server’s eight RTX 5090 GPUs. Other jobs shared that GPU during part of the measurement.",
+     "timing_note_zh": "控制器使用服务器 8 张 RTX 5090 中的 1 张，部分计时期间有其他任务共用这张卡。",
      "method": "baseline",
      "training_seed": 42,
      "results": {
@@ -146,6 +148,10 @@ window.DRB_LEADERBOARD = {
        "synthesis_time_ratio": {
         "mean": 452.5235004515946,
         "sd": null
+       },
+       "online_control_time_ratio": {
+        "mean": 0.27875217880489445,
+        "sd": null
        }
       },
       "arctic": {
@@ -256,6 +262,10 @@ window.DRB_LEADERBOARD = {
        "synthesis_time_ratio": {
         "mean": 252.9438115964759,
         "sd": null
+       },
+       "online_control_time_ratio": {
+        "mean": 0.25396892801399273,
+        "sd": null
        }
       },
       "oakink2": {
@@ -365,6 +375,10 @@ window.DRB_LEADERBOARD = {
        },
        "synthesis_time_ratio": {
         "mean": 491.7549073858276,
+        "sd": null
+       },
+       "online_control_time_ratio": {
+        "mean": 0.31708030604199994,
         "sd": null
        }
       },
@@ -477,6 +491,10 @@ window.DRB_LEADERBOARD = {
        "synthesis_time_ratio": {
         "mean": 824.831714003298,
         "sd": null
+       },
+       "online_control_time_ratio": {
+        "mean": 0.29745408422470443,
+        "sd": null
        }
       },
       "taco": {
@@ -587,6 +605,10 @@ window.DRB_LEADERBOARD = {
        },
        "synthesis_time_ratio": {
         "mean": 1703.2395122789555,
+        "sd": null
+       },
+       "online_control_time_ratio": {
+        "mean": 0.2682326491162346,
         "sd": null
        }
       },
@@ -699,8 +721,21 @@ window.DRB_LEADERBOARD = {
        "synthesis_time_ratio": {
         "mean": 244.3702264842134,
         "sd": null
+       },
+       "online_control_time_ratio": {
+        "mean": 0.268303243949947,
+        "sd": null
        }
       }
+     },
+     "online": {
+      "n_cases": 50,
+      "n_timed": 50,
+      "cpu": "Intel(R) Xeon(R) Platinum 8380 CPU @ 2.30GHz",
+      "cpu_count": 160,
+      "gpus": [
+       "8 × NVIDIA GeForce RTX 5090"
+      ]
      },
      "build": {
       "reported_by": "authors",
@@ -713,8 +748,8 @@ window.DRB_LEADERBOARD = {
      },
      "n_cases": 50,
      "ranked": true,
-     "release": "leaderboard-v0.4-r3",
-     "frozen": "2026-12-11"
+     "release": "leaderboard-v0.4-r4",
+     "frozen": "2026-12-21"
     },
     {
      "name": "ConTrack",
