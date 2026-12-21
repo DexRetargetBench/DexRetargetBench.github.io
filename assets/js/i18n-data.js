@@ -54,7 +54,7 @@
     "board.note.releases": "Each entry is taken from its own frozen result release, named under Details.",
     "board.note.selfSim": "Self-reported results from a method's own simulator are not listed.",
     "board.note.selfReportedStar":
-      "* Processing time is reported by the submitters from their build records; the bench does not re-run training.",
+      "* Submitters report offline time from their build records. The bench does not re-run training.",
     "board.badge.self": "Self-evaluated",
     "board.badge.bench": "Bench-evaluated",
     "board.badge.reproduced": "Training-reproduced",
@@ -132,7 +132,7 @@
     "board.col.contact_force_fluctuation_per_s": "Force fluct.",
     "board.col.contact_coverage_pct": "Coverage",
     "board.col.grip_force_to_weight": "Grip force",
-    "board.col.synthesis_time_ratio": "Processing time",
+    "board.col.synthesis_time_ratio": "Offline time",
     "board.col.online_control_time_ratio": "Online control time",
     "board.def.online_control_time_ratio":
       "The server measures the wait from observation to command in one episode per case. " +
@@ -290,7 +290,7 @@
     "board.note.frozen": "，冻结于 {date}",
     "board.note.releases": "每个条目取自各自冻结的结果版本，见“详情”。",
     "board.note.selfSim": "来自方法自有仿真器的自报结果不予收录。",
-    "board.note.selfReportedStar": "* 处理时间由提交者根据构建记录自报，基准不重新运行训练。",
+    "board.note.selfReportedStar": "* 离线时间由提交者根据构建记录自报，基准不重新运行训练。",
     "board.badge.self": "自评",
     "board.badge.bench": "基准复评",
     "board.badge.reproduced": "训练复现",
@@ -363,7 +363,7 @@
     "board.col.contact_force_fluctuation_per_s": "接触力波动",
     "board.col.contact_coverage_pct": "接触覆盖率",
     "board.col.grip_force_to_weight": "握持力",
-    "board.col.synthesis_time_ratio": "处理时间",
+    "board.col.synthesis_time_ratio": "离线时间",
     "board.col.online_control_time_ratio": "在线控制时间",
     "board.def.online_control_time_ratio":
       "每个案例单独运行一个回合，服务器测量从发出观测到收到下一条命令的等待时间。总等待时间除以实际执行的任务总时长，两者都扣除每个回合的第一步。大于 1 表示平均跟不上实时。",

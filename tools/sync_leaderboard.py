@@ -16,6 +16,7 @@ exactly the given exports. What a release does not record is in tools/leaderboar
          "name": "Display name", "links": {"paper": "https://...", "code": "https://..."},
          "kind": "Per-task RL", "contributor": {"name": "Bench Team", "role": "authors" | "bench-team" | "community"},
          "tier": "self" | "bench" | "reproduced", "evaluated": "YYYY-MM-DD", "data_public": true,
+         "timing_note": "The controller used one GPU.", "timing_note_zh": "...",
          "hardware": "1x L40S", "submission": "https://github.com/DexRetargetBench/h2r-bench/issues/...",
          "suites": {"<suite version>": {"evaluated": "...", "submission": "..."}}}}}
 
@@ -39,7 +40,8 @@ TARGET = SITE / "assets/js/leaderboard.js"
 METADATA = SITE / "tools/leaderboard.json"
 FORMATS = ("h2r-leaderboard-v1", "h2r-leaderboard-v2")
 BACKENDS = {"mujoco": "MuJoCo", "mjwarp": "MJWarp"}
-DISPLAY = ("name", "links", "kind", "contributor", "tier", "evaluated", "data_public", "hardware", "submission")
+DISPLAY = ("name", "links", "kind", "contributor", "tier", "evaluated", "data_public", "hardware", "submission",
+           "timing_note", "timing_note_zh")
 ROLES = ("authors", "bench-team", "community")
 TIERS = ("self", "bench", "reproduced")
 # What the entries of one group must share to be listed in one table.
@@ -65,7 +67,10 @@ def merged(current, new):
     replaced = sorted(methods & {entry["method"] for entry in current["entries"]})
     print(f"{new['id']}: kept {len(kept)} entries, replaced {', '.join(replaced) or 'none'}, "
           f"added {', '.join(sorted(methods - set(replaced))) or 'none'}")
-    return {**new, "entries": kept + new["entries"]}
+    # Keep updated methods in place so ties retain their order on the page.
+    order = {entry["method"]: i for i, entry in enumerate(current["entries"])}
+    entries = sorted(kept + new["entries"], key=lambda e: order.get(e["method"], len(current["entries"])))
+    return {**new, "entries": entries}
 
 
 def main():

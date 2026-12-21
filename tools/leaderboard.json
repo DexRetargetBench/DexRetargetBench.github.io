@@ -15,7 +15,13 @@
       },
       "tier": "bench",
       "evaluated": "2026-12-09",
-      "submission": "https://github.com/DexRetargetBench/h2r-bench/issues/1"
+      "submission": "https://github.com/DexRetargetBench/h2r-bench/issues/1",
+      "suites": {
+        "v0.4": {
+          "timing_note": "The controller used one of the server’s eight RTX 5090 GPUs. Other jobs shared that GPU during part of the measurement.",
+          "timing_note_zh": "控制器使用服务器 8 张 RTX 5090 中的 1 张，部分计时期间有其他任务共用这张卡。"
+        }
+      }
     },
     "baseline-generalist": {
       "name": "Baseline",
