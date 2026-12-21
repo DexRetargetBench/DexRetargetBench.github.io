@@ -536,6 +536,9 @@
         { field: "synthesis_time_ratio", core: true, name: "Processing time", unit: "× demo", better: "down", digits: 1,
           selfReported: true,
           def: "Wall-clock time to build the method's controllers (preparation and training) per second of demonstration. Reported by the submitters in their build records, also for bench-evaluated entries: the bench does not re-run training." },
+        { field: "online_control_time_ratio", set: "set1", core: true, name: "Online control time",
+          unit: "× task", better: "down", digits: 1,
+          def: "Server wait per executed task second in one episode per case. Both totals exclude the first step of each episode. Above 1 is slower than real time on average." },
         { field: "hardware", core: true, name: "Hardware", text: true, def: "What the build ran on, as the submitters state it; otherwise the GPUs their build records name." },
         { field: "training_seed", core: true, name: "Training seed", text: true, def: "Seed of the build." },
       ],
@@ -558,7 +561,8 @@
     full: false, // all metrics of the tab, or only its key ones
   };
   // The columns shown: a tab's key metrics, or all of them once expanded.
-  const shownColumns = (tab) => (board.full ? tab.columns : tab.columns.filter((c) => c.core));
+  const availableColumns = (tab) => tab.columns.filter((c) => !c.set || c.set === setOfSuite(board.suite)?.key);
+  const shownColumns = (tab) => availableColumns(tab).filter((c) => board.full || c.core);
   const allColumns = BOARD_TABS.flatMap((tab) => tab.columns);
 
   function metricValue(entry, field) {
@@ -578,6 +582,16 @@
       if (x == null || y == null) return (x == null) - (y == null); // missing values last
       return desc ? y - x : x - y;
     });
+  }
+
+  function timingDetails(entry) {
+    const info = entry.online;
+    const coverage = t("board.timing.coverage", { n: info?.n_timed ?? 0, total: info?.n_cases ?? entry.n_cases });
+    if (!info?.n_timed) return el("span", { text: coverage });
+    const source = t(["bench", "reproduced"].includes(entry.tier) ? "board.timing.bench" : "board.timing.self");
+    const cores = info.cpu_count && t("board.timing.cores", { n: info.cpu_count });
+    const hardware = [info.cpu, cores, ...(info.gpus || [])].filter(Boolean).join(" · ");
+    return el("details", {}, el("summary", { text: coverage }), source, el("div", { text: hardware }));
   }
 
   function methodCell(entry, group) {
@@ -608,6 +622,8 @@
     if (entry.links?.code) meta.append(el("a", { href: entry.links.code, rel: "noopener", text: t("board.code") }));
     if (entry.submission)
       meta.append(el("a", { href: entry.submission, rel: "noopener", text: t("board.details"), title: releaseText(entry) }));
+    if (shownColumns(board.tab).some((c) => c.field === "online_control_time_ratio"))
+      meta.append(timingDetails(entry));
     return el("th", { scope: "row", class: "method" }, title, meta);
   }
 
@@ -746,7 +762,7 @@
     // The set's rollouts, compared task by task, open from here.
     $("#board-compare").hidden = !D.rollouts?.sets?.[board.suite];
     $("#board-compare").title = t("board.compareTitle");
-    const hidden = board.tab.columns.length - board.tab.columns.filter((c) => c.core).length;
+    const hidden = availableColumns(board.tab).filter((c) => !c.core).length;
     // .seg sets display, which would override the hidden attribute.
     $("#board-full").style.display = hidden === 0 ? "none" : "";
     fullButton.setAttribute("aria-pressed", String(board.full));
@@ -759,7 +775,7 @@
     const tab = board.tab;
     $("#board-defs-intro").textContent = t("board.defsIntro", { name: tabName(tab), intro: tabIntro(tab) });
     $("#board-defs").replaceChildren(
-      ...tab.columns.flatMap((column) => {
+      ...availableColumns(tab).flatMap((column) => {
         const dir = column.better ? (column.better === "up" ? " ↑" : " ↓") : "";
         return [
           el("dt", {}, colName(column) + dir, column.unit ? el("span", { class: "col-unit", text: column.unit }) : ""),
@@ -835,6 +851,8 @@
     (suite) => {
       board.suite = suite;
       board.groups = groupsOf(suite);
+      if (board.sort.field === "online_control_time_ratio" && setOfSuite(suite)?.key !== "set1")
+        board.sort = { field: "mean_success_rate_pct", better: "up", desc: true };
       datasetTabs();
       renderGroupLine();
     },
