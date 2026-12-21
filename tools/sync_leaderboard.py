@@ -106,6 +106,7 @@ def main():
                                      f"({', '.join(ROLES)})")
                 entries.append({**{k: info[k] for k in DISPLAY if k in info}, "method": entry["method"],
                                 "training_seed": entry["training_seed"], "results": entry["results"],
+                                **({"online": entry["online"]} if "online" in entry else {}),
                                 "build": entry["build"], "n_cases": entry["n_cases"],
                                 "ranked": entry.get("ranked", True), "release": export["release"],
                                 "frozen": export["frozen"][:10]})
