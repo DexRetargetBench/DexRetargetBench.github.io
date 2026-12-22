@@ -1485,6 +1485,8 @@ window.DRB_LEADERBOARD = {
      "evaluated": "2026-12-20",
      "hardware": "CPU only",
      "submission": "https://github.com/DexRetargetBench/h2r-bench/issues/20",
+     "timing_note": "6 planner threads per episode, no GPU. 12 of the 50 plans are replayed and 38 are tracked by the online MPC. The machine was shared with other small workloads.",
+     "timing_note_zh": "每个 episode 使用 6 个规划线程，不用 GPU。50 个案例中 12 个直接回放规划结果，38 个由在线 MPC 跟踪。测量期间机器上有其他小型任务。",
      "method": "spider-cpu-ours",
      "training_seed": null,
      "results": {
@@ -1596,6 +1598,10 @@ window.DRB_LEADERBOARD = {
        "synthesis_time_ratio": {
         "mean": 30.922537945588495,
         "sd": null
+       },
+       "online_control_time_ratio": {
+        "mean": 40.03808892356154,
+        "sd": null
        }
       },
       "arctic": {
@@ -1706,6 +1712,10 @@ window.DRB_LEADERBOARD = {
        "synthesis_time_ratio": {
         "mean": 25.169716116442995,
         "sd": null
+       },
+       "online_control_time_ratio": {
+        "mean": 53.83679297792384,
+        "sd": null
        }
       },
       "oakink2": {
@@ -1815,6 +1825,10 @@ window.DRB_LEADERBOARD = {
        },
        "synthesis_time_ratio": {
         "mean": 40.02290245170393,
+        "sd": null
+       },
+       "online_control_time_ratio": {
+        "mean": 27.838465363473446,
         "sd": null
        }
       },
@@ -1927,6 +1941,10 @@ window.DRB_LEADERBOARD = {
        "synthesis_time_ratio": {
         "mean": 18.03528066292151,
         "sd": null
+       },
+       "online_control_time_ratio": {
+        "mean": 26.464031094814647,
+        "sd": null
        }
       },
       "taco": {
@@ -2037,6 +2055,10 @@ window.DRB_LEADERBOARD = {
        },
        "synthesis_time_ratio": {
         "mean": 91.71662575569772,
+        "sd": null
+       },
+       "online_control_time_ratio": {
+        "mean": 51.44037024780885,
         "sd": null
        }
       },
@@ -2149,8 +2171,19 @@ window.DRB_LEADERBOARD = {
        "synthesis_time_ratio": {
         "mean": 22.382347840397298,
         "sd": null
+       },
+       "online_control_time_ratio": {
+        "mean": 34.23184651435418,
+        "sd": null
        }
       }
+     },
+     "online": {
+      "n_cases": 50,
+      "n_timed": 50,
+      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "cpu_count": 384,
+      "gpus": []
      },
      "build": {
       "reported_by": "authors",
@@ -2161,8 +2194,8 @@ window.DRB_LEADERBOARD = {
      },
      "n_cases": 50,
      "ranked": true,
-     "release": "leaderboard-v0.4-spider-cpu-ours-r1",
-     "frozen": "2026-12-20"
+     "release": "leaderboard-v0.4-spider-cpu-ours-r2",
+     "frozen": "2026-12-22"
     }
    ]
   },
