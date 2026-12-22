@@ -67,6 +67,10 @@
       "hardware": "CPU only",
       "submission": "https://github.com/DexRetargetBench/h2r-bench/issues/20",
       "suites": {
+        "v0.4": {
+          "timing_note": "6 planner threads per episode, no GPU. 12 of the 50 plans are replayed and 38 are tracked by the online MPC. The machine was shared with other small workloads.",
+          "timing_note_zh": "每个 episode 使用 6 个规划线程，不用 GPU。50 个案例中 12 个直接回放规划结果，38 个由在线 MPC 跟踪。测量期间机器上有其他小型任务。"
+        },
         "set3-v0.1": {
           "evaluated": "2026-12-20",
           "submission": "https://github.com/DexRetargetBench/h2r-bench/issues/21"
