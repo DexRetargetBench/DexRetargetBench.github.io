@@ -618,7 +618,7 @@
     if (entry.data_public === false)
       meta.append(el("span", { class: "badge private", text: t("board.dataPrivate"), title: t("board.dataPrivateTitle") }));
     // On narrow screens the contributor column is hidden and its name shown here instead.
-    if (entry.contributor?.name) meta.append(el("span", { class: "contributor-inline", text: entry.contributor.name }));
+    if (entry.contributor?.name) meta.append(el("span", { class: "contributor-inline", text: contributorName(entry.contributor) }));
     if (entry.kind) meta.append(el("span", { text: entry.kind }));
     if (entry.links?.code) meta.append(el("a", { href: entry.links.code, rel: "noopener", text: t("board.code") }));
     if (entry.submission)
@@ -628,9 +628,14 @@
     return el("th", { scope: "row", class: "method" }, title, meta);
   }
 
+  // An official entry says that it comes from the method's authors; the name stays on one line.
+  function contributorName(c) {
+    return c.role === "authors" ? t("board.contributorAuthors", { name: c.name.replaceAll(" ", "\u00a0") }) : c.name;
+  }
+
   function contributorCell(entry) {
     const c = entry.contributor || {};
-    return el("td", { class: "text contributor", text: c.name || "—", title: c.role ? t(`board.role.${c.role}`) : null });
+    return el("td", { class: "text contributor", text: c.name ? contributorName(c) : "—", title: c.role ? t(`board.role.${c.role}`) : null });
   }
 
   // Best mean of a ranked column among the entries, compared at the precision shown.
