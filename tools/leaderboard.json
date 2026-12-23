@@ -92,6 +92,28 @@
       "evaluated": "2026-12-20",
       "hardware": "CPU only",
       "submission": "https://github.com/DexRetargetBench/h2r-bench/issues/22"
+    },
+    "flashdexretarget": {
+      "name": "FlashDexRetarget",
+      "links": {
+        "paper": "https://arxiv.org/abs/2610.01849",
+        "code": "https://github.com/dex-synth/FlashDexRetarget/tree/1b0e5ed590af47aac5eb27c1eb96e3a3c417f362"
+      },
+      "kind": "Multi-reference RL (one policy per dataset)",
+      "contributor": {
+        "name": "Bench Team",
+        "role": "bench-team"
+      },
+      "tier": "self",
+      "evaluated": "2026-12-23",
+      "hardware": "1× RTX 5090",
+      "submission": "https://github.com/DexRetargetBench/h2r-bench/issues/31",
+      "suites": {
+        "v0.4": {
+          "timing_note": "The policy and its observations are computed on the CPU with one thread. Other users’ jobs ran on the server during the measurement.",
+          "timing_note_zh": "策略和观测在 CPU 上用 1 个线程计算。测量期间服务器上有其他用户的任务。"
+        }
+      }
     }
   }
 }
