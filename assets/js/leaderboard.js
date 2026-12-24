@@ -2205,7 +2205,7 @@ window.DRB_LEADERBOARD = {
      "name": "FlashDexRetarget",
      "links": {
       "paper": "https://arxiv.org/abs/2610.01849",
-      "code": "https://github.com/dex-synth/FlashDexRetarget/tree/1b0e5ed590af47aac5eb27c1eb96e3a3c417f362"
+      "code": "https://github.com/DexRetargetBench/FlashDexRetarget/tree/1b0e5ed590af47aac5eb27c1eb96e3a3c417f362"
      },
      "kind": "Multi-reference RL (one policy per dataset)",
      "contributor": {
