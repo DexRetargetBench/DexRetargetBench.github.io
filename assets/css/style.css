@@ -1780,6 +1780,12 @@ h2 {
   color: var(--muted);
 }
 
+/* Which rollouts a metric averages. */
+.defs dd strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
 .defs-more {
   margin-top: 14px;
   font-size: 0.8125rem;
