@@ -49,6 +49,7 @@
     "board.defsIntro": "{name}: {intro} ↑ higher is better, ↓ lower is better.",
     "board.note.seeds": "Mean ± s.d. over the {n} evaluation seeds; tasks weighted equally within a seed.",
     "board.note.sortedBy": "Sorted by {name}.",
+    "board.note.sortedByTies": "Sorted by {name}; ties by AUC10-All.",
     "board.note.release": "Result release {release}",
     "board.note.frozen": ", frozen {date}",
     "board.note.releases": "Each entry is taken from its own frozen result release, named under Details.",
@@ -102,7 +103,12 @@
     "board.tabIntro.success":
       "whether the task succeeded. SR-Mean and SR-Max also require the robot hands to stay near the human hand; " +
       "SR-Obj-Mean and SR-Obj-Max judge only the objects. Crashes and early terminations are failures.",
-    "board.tabIntro.tracking": "how closely the objects follow the demonstration. \"Successful\" means SR-Obj-Max.",
+    "board.tabIntro.tracking":
+      "how closely the objects follow the demonstration. Only AUC10-All counts every rollout. The other metrics " +
+      "average successful rollouts only (SR-Obj-Max), so they leave out a method's failures: read them together " +
+      "with its success rate.",
+    "board.scope.all": "All rollouts, failures included.",
+    "board.scope.success": "Successful rollouts only.",
     "board.tabIntro.hand":
       "how far the robot hand is from the demonstrated human hand, under the bench's fingertip and wrist " +
       "correspondence, over rollouts that ran the whole task, successful or not. Context only, not ranked: a " +
@@ -166,18 +172,18 @@
     "board.def.human_wrist_orientation_error_deg":
       "Mean rotation angle between the robot wrist and the human wrist; hands weighted equally.",
     "board.def.add_auc_10_all_pct":
-      "How close the objects stay to their reference over the whole task, over all rollouts: each frame scores " +
+      "How close the objects stay to their reference over the whole task: each frame scores " +
       "1 − d / 10 cm (at least 0), with d the mean surface-point distance; frames after a failure score 0. " +
       "100% is exact tracking.",
-    "board.def.add_auc_10_success_pct": "AUC10 over successful rollouts only.",
+    "board.def.add_auc_10_success_pct": "The same score as AUC10-All, without the failed rollouts.",
     "board.def.surface_position_error_cm":
-      "Mean distance of object surface points from their reference positions; successful rollouts.",
+      "Mean distance of object surface points from their reference positions.",
     "board.def.surface_velocity_error_m_s":
-      "Mean difference between surface-point velocities and their reference velocities; successful rollouts.",
+      "Mean difference between surface-point velocities and their reference velocities.",
     "board.def.object_orientation_error_deg":
-      "Mean rotation angle of each object part relative to its reference; successful rollouts.",
+      "Mean rotation angle of each object part relative to its reference.",
     "board.def.articulation_joint_error_deg":
-      "Mean hinge-angle error of articulated objects; successful rollouts of tasks with a moving object joint.",
+      "Mean hinge-angle error of articulated objects, on tasks with a moving object joint.",
     "board.def.hand_keypoint_acceleration_m_s2": "RMS acceleration of points along the wrist and fingers.",
     "board.def.hand_keypoint_jerk_m_s3": "RMS jerk of the same points.",
     "board.def.wrist_translation_jerk_m_s3": "RMS jerk of the wrist position.",
@@ -191,8 +197,8 @@
     "board.def.contact_coverage_pct":
       "Context, not ranked: share of the task with a finger on the object. Read CCR with it.",
     "board.def.grip_force_to_weight":
-      "Context, not ranked: summed finger force while in contact, over the object's weight. " +
-      "Read force fluctuation with it.",
+      "Summed finger force while in contact, over the object's weight; lower is a gentler grip. Force " +
+      "fluctuation is relative to the mean force, so read the two together.",
     "board.def.synthesis_time_ratio":
       "Wall-clock time to build the method's controllers (preparation and training) per second of demonstration. " +
       "Reported by the submitters in their build records, also for bench-evaluated entries: the bench does not " +
@@ -287,6 +293,7 @@
     "board.defsIntro": "{name}：{intro} ↑ 数值越高越好，↓ 数值越低越好。",
     "board.note.seeds": "对 {n} 个评测种子取均值 ± 标准差；同一批内各任务等权。",
     "board.note.sortedBy": "按 {name} 排序。",
+    "board.note.sortedByTies": "按 {name} 排序；相同时比较 AUC10-All。",
     "board.note.release": "结果版本 {release}",
     "board.note.frozen": "，冻结于 {date}",
     "board.note.releases": "每个条目取自各自冻结的结果版本，见“详情”。",
@@ -335,7 +342,10 @@
     "board.tabName.efficiency": "效率",
     "board.tabIntro.success":
       "衡量任务是否成功。SR-Mean 与 SR-Max 还要求机器人手保持在人手附近；SR-Obj-Mean 与 SR-Obj-Max 只评判物体。崩溃与提前终止计为失败。",
-    "board.tabIntro.tracking": "衡量物体对演示的跟随程度。“成功”指 SR-Obj-Max 成功。",
+    "board.tabIntro.tracking":
+      "衡量物体对演示的跟随程度。只有 AUC10-All 统计全部推演；其余指标只在成功（SR-Obj-Max）的推演上取平均，不反映失败的情况，请结合成功率一起看。",
+    "board.scope.all": "统计全部推演，包括失败的。",
+    "board.scope.success": "仅统计成功的推演。",
     "board.tabIntro.hand":
       "按基准规定的指尖与手腕对应关系，衡量机器人手与演示人手的距离，在跑完整个任务的推演上计算，无论成功与否。" +
       "仅作参考、不参与排名：方法可以合理地采用与人手不同的动作。",
@@ -390,13 +400,13 @@
     "board.def.human_wrist_position_error_cm": "机器人手腕到人手手腕的距离均值；双手等权。",
     "board.def.human_wrist_orientation_error_deg": "机器人手腕与人手手腕之间旋转角的均值；双手等权。",
     "board.def.add_auc_10_all_pct":
-      "全部推演中物体在整个任务期间与参考位姿的接近程度：每一帧得分 1 − d / 10 cm（下限为 0），d 为" +
+      "物体在整个任务期间与参考位姿的接近程度：每一帧得分 1 − d / 10 cm（下限为 0），d 为" +
       "表面点平均距离；失败之后的帧记 0 分。100% 表示完全精确的跟踪。",
-    "board.def.add_auc_10_success_pct": "仅在成功的推演上计算的 AUC10。",
-    "board.def.surface_position_error_cm": "成功推演中，物体表面点到其参考位置的距离均值。",
-    "board.def.surface_velocity_error_m_s": "成功推演中，表面点速度与其参考速度之差的均值。",
-    "board.def.object_orientation_error_deg": "成功推演中，每个物体部件相对其参考朝向的旋转角均值。",
-    "board.def.articulation_joint_error_deg": "成功推演中，含运动关节物体任务的铰链角误差均值。",
+    "board.def.add_auc_10_success_pct": "算法与 AUC10-All 相同，但不含失败的推演。",
+    "board.def.surface_position_error_cm": "物体表面点到其参考位置的距离均值。",
+    "board.def.surface_velocity_error_m_s": "表面点速度与其参考速度之差的均值。",
+    "board.def.object_orientation_error_deg": "每个物体部件相对其参考朝向的旋转角均值。",
+    "board.def.articulation_joint_error_deg": "含运动关节物体任务的铰链角误差均值。",
     "board.def.hand_keypoint_acceleration_m_s2": "手腕与手指各点的加速度均方根。",
     "board.def.hand_keypoint_jerk_m_s3": "同一些点的 jerk（加加速度）均方根。",
     "board.def.wrist_translation_jerk_m_s3": "手腕位置的 jerk（加加速度）均方根。",
@@ -406,7 +416,7 @@
       "接触抖动率：手指与物体之间短暂接触与短暂脱离接触（33–200 ms）的频次，按每手指每秒计。",
     "board.def.contact_force_fluctuation_per_s": "承载手指的接触力相对其均值的变化速率。",
     "board.def.contact_coverage_pct": "背景指标，不参与排名：任务期间手指接触物体的时长占比。建议与 CCR 一并解读。",
-    "board.def.grip_force_to_weight": "背景指标，不参与排名：接触期间手指合力与物体重量之比。建议与接触力波动一并解读。",
+    "board.def.grip_force_to_weight": "接触期间手指合力与物体重量之比，越低表示抓握越轻。接触力波动是相对平均力计算的，建议两者一并解读。",
     "board.def.synthesis_time_ratio":
       "构建该方法控制器（准备与训练）的墙钟时间，按每秒演示计。由提交者在构建记录中自报，基准复评的" +
       "条目同样如此：基准不重新运行训练。",
