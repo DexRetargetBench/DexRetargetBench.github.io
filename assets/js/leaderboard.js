@@ -26,8 +26,12 @@ window.DRB_LEADERBOARD = {
    "protocol_id": "53b3862a3ce287904811ec134a3bf0f65209e03e3f604c30519ba3aaa216f4c3",
    "entries": [
     {
-     "name": "Baseline",
-     "kind": "Per-task RL (process test)",
+     "name": "FlashCHORD",
+     "links": {
+      "paper": "https://arxiv.org/abs/2607.00033",
+      "code": "https://github.com/dex-synth/video_to_data/tree/5076cb6e488967b98ee1085ae4df1f92666de378/robotic_grounding/flash_chord"
+     },
+     "kind": "Per-task RL",
      "contributor": {
       "name": "Bench Team",
       "role": "bench-team"
