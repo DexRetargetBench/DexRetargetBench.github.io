@@ -118,6 +118,24 @@
           "timing_note_zh": "策略和观测在 CPU 上用 1 个线程计算。测量期间服务器上有其他用户的任务。"
         }
       }
+    },
+    "leanretarget": {
+      "name": "LeanRetarget",
+      "kind": "Per-task RL",
+      "contributor": {
+        "name": "Mingrui Yu",
+        "role": "authors"
+      },
+      "tier": "self",
+      "evaluated": "2026-12-25",
+      "hardware": "1× RTX 5090",
+      "submission": "https://github.com/DexRetargetBench/h2r-bench/issues/33",
+      "suites": {
+        "v0.4": {
+          "timing_note": "The policy and its observations are computed on the CPU with two threads. Other users’ jobs ran on the server during the measurement.",
+          "timing_note_zh": "策略和观测在 CPU 上用 2 个线程计算。测量期间服务器上有其他用户的任务。"
+        }
+      }
     }
   }
 }
