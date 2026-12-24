@@ -62,6 +62,8 @@
   };
   const colName = (c) => dictOr(`board.col.${c.field}`, c.name);
   const colDef = (c) => dictOr(`board.def.${c.field}`, c.def);
+  const colScope = (c) => (c.scope ? t(`board.scope.${c.scope}`) : "");
+  const colHint = (c) => [colScope(c), colDef(c)].filter(Boolean).join(" ");
   const tabName = (tab) => dictOr(`board.tabName.${tab.key}`, tab.name);
   const tabIntro = (tab) => dictOr(`board.tabIntro.${tab.key}`, tab.intro);
   const groupRobotLabel = (g) => (isZh() && g.robot_label_zh ? g.robot_label_zh : g.robot_label);
@@ -455,6 +457,7 @@
 
   // Columns per metric group. field matches the bench's summary fields (reporting.METRIC_GROUPS);
   // better is "up" or "down"; a context metric has no direction and is not sortable.
+  // scope says which rollouts a metric averages, where the metrics of a group differ: "all" or "success".
   const BOARD_TABS = [
     {
       key: "success",
@@ -474,33 +477,20 @@
     {
       key: "tracking",
       name: "Object tracking",
-      intro: "how closely the objects follow the demonstration. \"Successful\" means SR-Obj-Max.",
+      intro: "how closely the objects follow the demonstration. Only AUC10-All counts every rollout. The other metrics average successful rollouts only (SR-Obj-Max), so they leave out a method's failures: read them together with its success rate.",
       columns: [
-        { field: "add_auc_10_all_pct", core: true, name: "AUC10-All", unit: "%", better: "up", digits: 1,
-          def: "How close the objects stay to their reference over the whole task, over all rollouts: each frame scores 1 − d / 10 cm (at least 0), with d the mean surface-point distance; frames after a failure score 0. 100% is exact tracking." },
-        { field: "add_auc_10_success_pct", core: true, name: "AUC10-SR", unit: "%", better: "up", digits: 1,
-          def: "AUC10 over successful rollouts only." },
-        { field: "surface_position_error_cm", core: true, name: "Surface position", unit: "cm", better: "down", digits: 2,
-          def: "Mean distance of object surface points from their reference positions; successful rollouts." },
-        { field: "surface_velocity_error_m_s", name: "Surface velocity", unit: "m/s", better: "down", digits: 3,
-          def: "Mean difference between surface-point velocities and their reference velocities; successful rollouts." },
-        { field: "object_orientation_error_deg", core: true, name: "Orientation", unit: "°", better: "down", digits: 1,
-          def: "Mean rotation angle of each object part relative to its reference; successful rollouts." },
-        { field: "articulation_joint_error_deg", name: "Articulation", unit: "°", better: "down", digits: 1,
-          def: "Mean hinge-angle error of articulated objects; successful rollouts of tasks with a moving object joint." },
-      ],
-    },
-    {
-      key: "hand",
-      name: "Human hand fidelity",
-      intro: "how far the robot hand is from the demonstrated human hand, under the bench's fingertip and wrist correspondence, over rollouts that ran the whole task, successful or not. Context only, not ranked: a method may rightly move differently from the human hand.",
-      columns: [
-        { field: "human_fingertip_error_cm", core: true, name: "Fingertip vs human", unit: "cm", digits: 2,
-          def: "Mean distance of each robot fingertip from the corresponding human fingertip, over frames and fingertips; hands weighted equally." },
-        { field: "human_wrist_position_error_cm", core: true, name: "Wrist pos. vs human", unit: "cm", digits: 2,
-          def: "Mean distance of the robot wrist from the human wrist; hands weighted equally." },
-        { field: "human_wrist_orientation_error_deg", core: true, name: "Wrist rot. vs human", unit: "°", digits: 1,
-          def: "Mean rotation angle between the robot wrist and the human wrist; hands weighted equally." },
+        { field: "add_auc_10_all_pct", core: true, name: "AUC10-All", unit: "%", better: "up", digits: 1, scope: "all",
+          def: "How close the objects stay to their reference over the whole task: each frame scores 1 − d / 10 cm (at least 0), with d the mean surface-point distance; frames after a failure score 0. 100% is exact tracking." },
+        { field: "add_auc_10_success_pct", core: true, name: "AUC10-SR", unit: "%", better: "up", digits: 1, scope: "success",
+          def: "The same score as AUC10-All, without the failed rollouts." },
+        { field: "surface_position_error_cm", core: true, name: "Surface position", unit: "cm", better: "down", digits: 2, scope: "success",
+          def: "Mean distance of object surface points from their reference positions." },
+        { field: "surface_velocity_error_m_s", name: "Surface velocity", unit: "m/s", better: "down", digits: 3, scope: "success",
+          def: "Mean difference between surface-point velocities and their reference velocities." },
+        { field: "object_orientation_error_deg", core: true, name: "Orientation", unit: "°", better: "down", digits: 1, scope: "success",
+          def: "Mean rotation angle of each object part relative to its reference." },
+        { field: "articulation_joint_error_deg", name: "Articulation", unit: "°", better: "down", digits: 1, scope: "success",
+          def: "Mean hinge-angle error of articulated objects, on tasks with a moving object joint." },
       ],
     },
     {
@@ -524,8 +514,8 @@
           def: "How fast a loaded finger's contact force changes, relative to its mean force." },
         { field: "contact_coverage_pct", name: "Coverage", unit: "%", digits: 1,
           def: "Context, not ranked: share of the task with a finger on the object. Read CCR with it." },
-        { field: "grip_force_to_weight", core: true, name: "Grip force", unit: "× weight", digits: 2,
-          def: "Context, not ranked: summed finger force while in contact, over the object's weight. Read force fluctuation with it." },
+        { field: "grip_force_to_weight", core: true, name: "Grip force", unit: "× weight", better: "down", digits: 2,
+          def: "Summed finger force while in contact, over the object's weight; lower is a gentler grip. Force fluctuation is relative to the mean force, so read the two together." },
       ],
     },
     {
@@ -543,6 +533,19 @@
         { field: "training_seed", core: true, name: "Training seed", text: true, def: "Seed of the build." },
       ],
     },
+    {
+      key: "hand",
+      name: "Human hand fidelity",
+      intro: "how far the robot hand is from the demonstrated human hand, under the bench's fingertip and wrist correspondence, over rollouts that ran the whole task, successful or not. Context only, not ranked: a method may rightly move differently from the human hand.",
+      columns: [
+        { field: "human_fingertip_error_cm", core: true, name: "Fingertip vs human", unit: "cm", digits: 2,
+          def: "Mean distance of each robot fingertip from the corresponding human fingertip, over frames and fingertips; hands weighted equally." },
+        { field: "human_wrist_position_error_cm", core: true, name: "Wrist pos. vs human", unit: "cm", digits: 2,
+          def: "Mean distance of the robot wrist from the human wrist; hands weighted equally." },
+        { field: "human_wrist_orientation_error_deg", core: true, name: "Wrist rot. vs human", unit: "°", digits: 1,
+          def: "Mean rotation angle between the robot wrist and the human wrist; hands weighted equally." },
+      ],
+    },
   ];
 
   const L = window.DRB_LEADERBOARD;
@@ -551,13 +554,15 @@
   const groupsOf = (suite) => L.groups.filter((g) => g.suite === suite);
   const SUBMIT_URL = "https://github.com/DexRetargetBench/h2r-bench/blob/main/docs/evaluation/leaderboard.md";
   const ISSUES_URL = "https://github.com/DexRetargetBench/h2r-bench/issues";
+  // AUC10-All orders the table until a column is picked, and entries equal in a picked column.
+  const DEFAULT_SORT = { field: "add_auc_10_all_pct", better: "up", desc: true };
   const board = {
     tables: $("#board-tables"),
     suite: boardSuites[0],
     groups: groupsOf(boardSuites[0]),
     tab: BOARD_TABS[0],
     dataset: "all",
-    sort: { field: "mean_success_rate_pct", better: "up", desc: true },
+    sort: { ...DEFAULT_SORT },
     full: false, // all metrics of the tab, or only its key ones
   };
   // The columns shown: a tab's key metrics, or all of them once expanded.
@@ -579,8 +584,10 @@
       if ((a.ranked === false) !== (b.ranked === false)) return (a.ranked === false) - (b.ranked === false);
       const x = mean(a);
       const y = mean(b);
-      if (x == null || y == null) return (x == null) - (y == null); // missing values last
-      return desc ? y - x : x - y;
+      if ((x == null) !== (y == null)) return (x == null) - (y == null); // missing values last
+      if (x != null && x !== y) return desc ? y - x : x - y;
+      const auc = (entry) => metricValue(entry, DEFAULT_SORT.field)?.mean ?? -1;
+      return auc(b) - auc(a);
     });
   }
 
@@ -689,7 +696,7 @@
       );
     }
     const active = board.sort.field === column.field;
-    const button = el("button", { type: "button", class: "col-label", title: colDef(column) || t("board.sortBy", { name: colName(column) }) }, ...label);
+    const button = el("button", { type: "button", class: "col-label", title: colHint(column) || t("board.sortBy", { name: colName(column) }) }, ...label);
     button.addEventListener("click", () => {
       // First click puts the best values on top; a second click reverses.
       const desc = active ? !board.sort.desc : column.better === "up";
@@ -758,7 +765,7 @@
     const sortColumn = allColumns.find((c) => c.field === board.sort.field);
     const note = [
       t("board.note.seeds", { n: g.seeds.length }),
-      t("board.note.sortedBy", { name: colName(sortColumn) }),
+      t(sortColumn.field === DEFAULT_SORT.field ? "board.note.sortedBy" : "board.note.sortedByTies", { name: colName(sortColumn) }),
       t("board.note.releases"),
       t("board.note.selfSim"),
       // Explains the asterisk of self-reported columns, whose tooltip phones cannot show.
@@ -785,7 +792,7 @@
         const dir = column.better ? (column.better === "up" ? " ↑" : " ↓") : "";
         return [
           el("dt", {}, colName(column) + dir, column.unit ? el("span", { class: "col-unit", text: column.unit }) : ""),
-          el("dd", { text: colDef(column) }),
+          el("dd", {}, column.scope ? el("strong", { text: colScope(column) }) : "", " ", colDef(column)),
         ];
       })
     );
@@ -858,7 +865,7 @@
       board.suite = suite;
       board.groups = groupsOf(suite);
       if (board.sort.field === "online_control_time_ratio" && setOfSuite(suite)?.key !== "set1")
-        board.sort = { field: "mean_success_rate_pct", better: "up", desc: true };
+        board.sort = { ...DEFAULT_SORT };
       datasetTabs();
       renderGroupLine();
     },
