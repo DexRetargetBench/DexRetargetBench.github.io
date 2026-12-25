@@ -126,7 +126,7 @@
         "name": "Mingrui Yu",
         "role": "authors"
       },
-      "tier": "self",
+      "tier": "bench",
       "evaluated": "2026-12-25",
       "hardware": "1× RTX 5090",
       "submission": "https://github.com/DexRetargetBench/h2r-bench/issues/33",
