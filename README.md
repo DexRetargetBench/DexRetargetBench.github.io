@@ -26,7 +26,7 @@ python3 -m http.server 8000   # then open http://localhost:8000
 | `tools/web3d_preview.html` | Development page: one 3D scene at a fixed size and frame, for comparing with the rendered video |
 | `tools/sync_rollouts.py` | Registers the rollout media of a leaderboard release: copies the robot assets into `assets/media/web3d/robots/` and rewrites `rollouts.js` |
 | `tools/sync_leaderboard.py` | Rewrites `leaderboard.js` from `h2r-bench export-leaderboard` files; method names, links and who evaluated them are in `tools/leaderboard.json` |
-| `assets/img/logos/` | Affiliation seals shown under the title (UC Berkeley, Tsinghua, Stanford) |
+| `assets/img/logos/` | Affiliation and organization logos shown under the title (UC Berkeley, Tsinghua, Stanford, Motphys) |
 | `assets/fonts/` | Self-hosted Source Serif 4, IBM Plex Sans and IBM Plex Mono (SIL OFL 1.1) |
 
 ## Adding videos

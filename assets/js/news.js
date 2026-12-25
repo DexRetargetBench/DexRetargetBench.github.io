@@ -15,6 +15,12 @@ window.DRB_NEWS = [
     link: { href: "https://github.com/DexRetargetBench/h2r-bench/blob/main/docs/suites/set1.md", label: "Set 1", label_zh: "Set 1" },
   },
   {
+    date: "2026-12-25",
+    text: "We are delighted to welcome Motphys, a leader in simulation infrastructure for embodied AI, to the ongoing development and day-to-day maintenance of DexRetargetBench.",
+    text_zh: "很高兴与具身智能仿真基础设施的领军企业 Motphys 携手，共同推进 DexRetargetBench 的后续开发与日常维护。",
+    link: { href: "https://www.motphys.com/en", label: "Motphys", label_zh: "Motphys" },
+  },
+  {
     date: "2026-12-12",
     text: "Set 3 is out: 10,037 tasks from Dexify's human clips, rebuilt from five datasets.",
     text_zh: "Set 3 发布：10,037 个任务，来自 Dexify 的人手片段，从五个数据集重建。",
