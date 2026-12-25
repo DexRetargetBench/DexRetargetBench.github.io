@@ -193,12 +193,13 @@
       "Contact chattering rate: brief touches and brief losses of contact (33–200 ms) between a finger and the " +
       "object, per finger and second.",
     "board.def.contact_force_fluctuation_per_s":
-      "How fast a loaded finger's contact force changes, relative to its mean force.",
+      "How fast a loaded finger's contact force changes, relative to its mean force. " +
+      "Squeezing harder lowers it even if the force varies just as much, so read it with Grip force.",
     "board.def.contact_coverage_pct":
       "Context, not ranked: share of the task with a finger on the object. Read CCR with it.",
     "board.def.grip_force_to_weight":
-      "Summed finger force while in contact, over the object's weight; lower is a gentler grip. Force " +
-      "fluctuation is relative to the mean force, so read the two together.",
+      "Summed finger force while in contact, over the object's weight; lower is a gentler grip. " +
+      "A high grip force lowers Force fluct., so read the two together.",
     "board.def.synthesis_time_ratio":
       "Wall-clock time to build the method's controllers (preparation and training) per second of demonstration. " +
       "Reported by the submitters in their build records, also for bench-evaluated entries: the bench does not " +
@@ -414,9 +415,10 @@
     "board.def.finger_joint_jerk_rad_s3": "手指关节角的 jerk（加加速度）均方根。",
     "board.def.contact_chattering_rate_200ms":
       "接触抖动率：手指与物体之间短暂接触与短暂脱离接触（33–200 ms）的频次，按每手指每秒计。",
-    "board.def.contact_force_fluctuation_per_s": "承载手指的接触力相对其均值的变化速率。",
+    "board.def.contact_force_fluctuation_per_s":
+      "承载手指的接触力相对其均值的变化速率。即使力的变化幅度相同，握得越紧该值也越低，因此需结合握持力一并解读。",
     "board.def.contact_coverage_pct": "背景指标，不参与排名：任务期间手指接触物体的时长占比。建议与 CCR 一并解读。",
-    "board.def.grip_force_to_weight": "接触期间手指合力与物体重量之比，越低表示抓握越轻。接触力波动是相对平均力计算的，建议两者一并解读。",
+    "board.def.grip_force_to_weight": "接触期间手指合力与物体重量之比，越低表示抓握越轻。握持力大会使接触力波动偏低，因此两者需一并解读。",
     "board.def.synthesis_time_ratio":
       "构建该方法控制器（准备与训练）的墙钟时间，按每秒演示计。由提交者在构建记录中自报，基准复评的" +
       "条目同样如此：基准不重新运行训练。",
