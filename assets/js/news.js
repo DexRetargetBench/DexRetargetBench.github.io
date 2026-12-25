@@ -9,12 +9,6 @@
  */
 window.DRB_NEWS = [
   {
-    date: "2026-12-25",
-    text: "Set 1 now supports evaluation with Wuji Hand 2.2 Glove.",
-    text_zh: "Set 1 新增 Wuji Hand 2.2 Glove 测评机器人支持。",
-    link: { href: "https://github.com/DexRetargetBench/h2r-bench/blob/main/docs/suites/set1.md", label: "Set 1", label_zh: "Set 1" },
-  },
-  {
     date: "2026-12-12",
     text: "Set 3 is out: 10,037 tasks from Dexify's human clips, rebuilt from five datasets.",
     text_zh: "Set 3 发布：10,037 个任务，来自 Dexify 的人手片段，从五个数据集重建。",
