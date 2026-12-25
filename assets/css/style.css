@@ -303,7 +303,7 @@ h1 {
 
 .affiliations {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(96px, 1.5fr);
   justify-items: center;
   align-items: center;
   gap: 8px;
@@ -313,6 +313,12 @@ h1 {
   width: clamp(60px, 6vw, 76px);
   height: clamp(60px, 6vw, 76px);
   object-fit: contain;
+}
+.affiliations .logo-motphys {
+  width: clamp(96px, 10vw, 128px);
+}
+:root[data-theme="dark"] .affiliations .logo-motphys {
+  filter: invert(1);
 }
 
 .links {
