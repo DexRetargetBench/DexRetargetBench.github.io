@@ -603,8 +603,9 @@
   }
 
   function methodCell(entry, group) {
-    const name = entry.links?.paper
-      ? el("a", { href: entry.links.paper, rel: "noopener", text: entry.name })
+    const { project, paper } = entry.links || {};
+    const name = project || paper
+      ? el("a", { href: project || paper, rel: "noopener", text: entry.name })
       : el("span", { text: entry.name });
     const tier = ["self", "bench", "reproduced"].includes(entry.tier) ? entry.tier : "self";
     const badge = el("span", {
@@ -627,9 +628,12 @@
     // On narrow screens the contributor column is hidden and its name shown here instead.
     if (entry.contributor?.name) meta.append(el("span", { class: "contributor-inline", text: contributorName(entry.contributor) }));
     if (entry.kind) meta.append(el("span", { text: entry.kind }));
-    if (entry.links?.code) meta.append(el("a", { href: entry.links.code, rel: "noopener", text: t("board.code") }));
-    if (entry.submission)
-      meta.append(el("a", { href: entry.submission, rel: "noopener", text: t("board.details"), title: releaseText(entry) }));
+    const links = [
+      project && paper && el("a", { href: paper, rel: "noopener", text: t("board.paper") }),
+      entry.links?.code && el("a", { href: entry.links.code, rel: "noopener", text: t("board.code") }),
+      entry.submission && el("a", { href: entry.submission, rel: "noopener", text: t("board.details"), title: releaseText(entry) }),
+    ].filter(Boolean);
+    if (links.length) meta.append(el("span", { class: "method-links" }, ...links));
     if (shownColumns(board.tab).some((c) => c.field === "online_control_time_ratio"))
       meta.append(timingDetails(entry));
     return el("th", { scope: "row", class: "method" }, title, meta);

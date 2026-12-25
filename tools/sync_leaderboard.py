@@ -13,7 +13,7 @@ exactly the given exports. What a release does not record is in tools/leaderboar
 
     {"robots": {"<robot name>": "label shown on the page"}, "robots_zh": {"<robot name>": "Chinese label"},
      "methods": {"<method identity>": {
-         "name": "Display name", "links": {"paper": "https://...", "code": "https://..."},
+         "name": "Display name", "links": {"project": "https://...", "paper": "https://...", "code": "https://..."},
          "kind": "Per-task RL", "contributor": {"name": "Bench Team", "role": "authors" | "bench-team" | "community"},
          "tier": "self" | "bench" | "reproduced", "evaluated": "YYYY-MM-DD", "data_public": true,
          "timing_note": "The controller used one GPU.", "timing_note_zh": "...",
@@ -21,7 +21,8 @@ exactly the given exports. What a release does not record is in tools/leaderboar
          "suites": {"<suite version>": {"evaluated": "...", "submission": "..."}}}}}
 
 Every method of an export needs an entry there; links, hardware and submission may be left out (without hardware,
-the page shows the GPUs the build records name). `tier` is how far the maintainers verified the entry
+the page shows the GPUs the build records name). The method's name links to its project page, or to the paper without
+one. `tier` is how far the maintainers verified the entry
 (docs/evaluation/leaderboard.md of h2r-bench): self-evaluated, bench-evaluated or training-reproduced.
 `data_public: false` marks a submission whose package is not public yet. `submission` links the submission issue,
 shown as the entry's details. `contributor` is who integrated, trained and submitted the entry: the method's authors
