@@ -28,6 +28,7 @@ window.DRB_LEADERBOARD = {
     {
      "name": "FlashCHORD",
      "links": {
+      "project": "https://nvidia-isaac.github.io/video_to_data/chord/",
       "paper": "https://arxiv.org/abs/2607.00033",
       "code": "https://github.com/DexRetargetBench/video_to_data/tree/7836987ceea2f9ee5e54f72faac1b57b5f2b1c8d/robotic_grounding/flash_chord"
      },
@@ -758,6 +759,7 @@ window.DRB_LEADERBOARD = {
     {
      "name": "ConTrack",
      "links": {
+      "project": "https://www.lyt0112.com/projects/ConTrack",
       "paper": "https://arxiv.org/abs/2606.03177",
       "code": "https://github.com/DexRetargetBench/ConTrack/tree/cdb7cf94ca6540db9e786eb737bd657d17501af1"
      },
@@ -1477,6 +1479,7 @@ window.DRB_LEADERBOARD = {
     {
      "name": "SPIDER (Online MPC)",
      "links": {
+      "project": "https://jc-bao.github.io/spider-project/",
       "paper": "https://arxiv.org/abs/2511.09484",
       "code": "https://github.com/jc-bao/spider-facebookresearch/tree/c24d16342e47855add39165f7138ef45ce81f85a"
      },
@@ -2204,6 +2207,7 @@ window.DRB_LEADERBOARD = {
     {
      "name": "FlashDexRetarget",
      "links": {
+      "project": "https://holiday-robot.github.io/FlashDexRetarget/",
       "paper": "https://arxiv.org/abs/2610.01849",
       "code": "https://github.com/DexRetargetBench/FlashDexRetarget/tree/1b0e5ed590af47aac5eb27c1eb96e3a3c417f362"
      },
@@ -2940,6 +2944,11 @@ window.DRB_LEADERBOARD = {
     },
     {
      "name": "LeanRetarget",
+     "links": {
+      "project": "https://lean-retarget.github.io/",
+      "paper": "https://arxiv.org/abs/2612.40583",
+      "code": "https://github.com/lean-retarget/lean-retarget"
+     },
      "kind": "Per-task RL",
      "contributor": {
       "name": "Mingrui Yu",
@@ -5112,6 +5121,7 @@ window.DRB_LEADERBOARD = {
     {
      "name": "SPIDER",
      "links": {
+      "project": "https://jc-bao.github.io/spider-project/",
       "paper": "https://arxiv.org/abs/2511.09484",
       "code": "https://github.com/jc-bao/spider-facebookresearch/tree/c24d16342e47855add39165f7138ef45ce81f85a"
      },
@@ -5815,6 +5825,7 @@ window.DRB_LEADERBOARD = {
     {
      "name": "SPIDER (loop)",
      "links": {
+      "project": "https://jc-bao.github.io/spider-project/",
       "paper": "https://arxiv.org/abs/2511.09484",
       "code": "https://github.com/jc-bao/spider-facebookresearch/tree/c24d16342e47855add39165f7138ef45ce81f85a"
      },
