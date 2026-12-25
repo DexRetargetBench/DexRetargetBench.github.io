@@ -511,11 +511,11 @@
         { field: "contact_chattering_rate_200ms", core: true, name: "CCR", unit: "1/(finger·s)", better: "down", digits: 3,
           def: "Contact chattering rate: brief touches and brief losses of contact (33–200 ms) between a finger and the object, per finger and second." },
         { field: "contact_force_fluctuation_per_s", core: true, name: "Force fluct.", unit: "1/s", better: "down", digits: 2,
-          def: "How fast a loaded finger's contact force changes, relative to its mean force." },
+          def: "How fast a loaded finger's contact force changes, relative to its mean force. Squeezing harder lowers it even if the force varies just as much, so read it with Grip force." },
         { field: "contact_coverage_pct", name: "Coverage", unit: "%", digits: 1,
           def: "Context, not ranked: share of the task with a finger on the object. Read CCR with it." },
         { field: "grip_force_to_weight", core: true, name: "Grip force", unit: "× weight", better: "down", digits: 2,
-          def: "Summed finger force while in contact, over the object's weight; lower is a gentler grip. Force fluctuation is relative to the mean force, so read the two together." },
+          def: "Summed finger force while in contact, over the object's weight; lower is a gentler grip. A high grip force lowers Force fluct., so read the two together." },
       ],
     },
     {
