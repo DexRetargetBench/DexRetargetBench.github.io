@@ -2857,7 +2857,7 @@ window.DRB.rollouts = {
     },
     "leanretarget": {
      "path": "v0.4/leanretarget",
-     "release": "leaderboard-v0.4-leanretarget-r1",
+     "release": "leaderboard-v0.4-leanretarget-r2",
      "cases": {
       "arctic/s01-box_use_01": {
        "seed": 4,
@@ -3830,8 +3830,8 @@ window.DRB.rollouts = {
   }
  },
  "hosts": [
-  "https://huggingface.co/datasets/unilabsim/DexRetargetBench-media/resolve/cfa913cd34081c55c93dc3f57c9fe73f653d256f",
-  "https://hf-mirror.com/datasets/unilabsim/DexRetargetBench-media/resolve/cfa913cd34081c55c93dc3f57c9fe73f653d256f"
+  "https://huggingface.co/datasets/unilabsim/DexRetargetBench-media/resolve/5ac7ad52c6196b37a0833e8ba9f2a8659d344df1",
+  "https://hf-mirror.com/datasets/unilabsim/DexRetargetBench-media/resolve/5ac7ad52c6196b37a0833e8ba9f2a8659d344df1"
  ],
  "dataset": "https://huggingface.co/datasets/unilabsim/DexRetargetBench-media"
 };
