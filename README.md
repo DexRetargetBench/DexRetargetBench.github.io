@@ -15,7 +15,7 @@ python3 -m http.server 8000   # then open http://localhost:8000
 | `index.html` | Page structure and its fixed text: the case for a common benchmark (with the table of how existing methods were evaluated), getting started and how it works |
 | `assets/css/style.css` | Styles; the light and dark palettes are the two token blocks at the top |
 | `assets/js/tasks.js` | Task sets: their datasets and tasks (id, attributes, duration), or examples and totals for a large set; the comparison and the media switches |
-| `assets/js/leaderboard.js` | Leaderboard data: one comparison group per table, its entries and their results |
+| `assets/js/leaderboard.js` | Leaderboard data: one comparison group per table (suite version, robot and split), its entries and their results |
 | `assets/js/news.js` | News under the overview, newest first; the page shows the latest three |
 | `assets/js/main.js` | Theme toggle, human/robot comparison, leaderboard and its metric definitions, task set tabs, task gallery and viewer (3D or video) |
 | `assets/js/scene3d.js` | The task viewer's 3D playback: real-time rendering lit like the videos, path tracing once the view rests |
