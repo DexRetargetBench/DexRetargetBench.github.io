@@ -10,8 +10,8 @@
 window.DRB_NEWS = [
   {
     date: "2026-12-25",
-    text: "Set 1 now supports evaluation with Wuji Hand 2.2 Glove.",
-    text_zh: "Set 1 新增 Wuji Hand 2.2 Glove 测评机器人支持。",
+    text: "Wuji Hand 2.2 Glove joins Set 1 as a test version: for trial use only, its parameters may still change, and it does not count for the leaderboard yet.",
+    text_zh: "Wuji Hand 2.2 Glove 已加入 Set 1 测试版：仅供试用，参数仍可能调整，暂不计入排行榜。",
     link: { href: "https://github.com/DexRetargetBench/h2r-bench/blob/main/docs/suites/set1.md", label: "Set 1", label_zh: "Set 1" },
   },
   {
