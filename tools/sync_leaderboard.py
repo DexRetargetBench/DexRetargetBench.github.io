@@ -4,7 +4,8 @@
     python3 tools/sync_leaderboard.py [--keep-existing] release-a.json [release-b.json ...]
 
 Each export is written by `h2r-bench export-leaderboard <frozen release> --output release-a.json` and holds one
-group per evaluation mode, and for a suite with a train/test split one per mode and split. Each entry has its own
+group per evaluation mode, and for a suite with a train/test split one per mode and split. An export is of one robot;
+each robot of a suite version has its own groups. Each entry has its own
 release (one per method and update), so an export usually holds one method. `--keep-existing` merges the exports into
 the current page data entry by entry: a method an export holds replaces the page's entry of that method in the same
 group, and every other entry and group stays as it is (exports made on other machines need not be at hand). A group
@@ -49,12 +50,18 @@ TIERS = ("self", "bench", "reproduced")
 SAME = ("suite", "suite_id", "robot", "condition", "split", "backend", "seeds", "n_cases", "protocol_id")
 
 
+def identity(group):
+    """What tells the tables of the page apart; written as the group's id."""
+    return "-".join(filter(None, (group["suite"], group["robot"], group.get("split"), group["condition"],
+                                  group["backend"].lower())))
+
+
 def with_entry_releases(group):
     """A group whose entries each name their release; page data written before entries did names it per group."""
     release, frozen = group.pop("release", None), group.pop("frozen", None)
     entries = [{**entry, **({"release": release} if release and "release" not in entry else {}),
                 **({"frozen": frozen} if frozen and "frozen" not in entry else {})} for entry in group["entries"]]
-    return {**group, "entries": entries}
+    return {**group, "id": identity(group), "entries": entries}
 
 
 def merged(current, new):
@@ -91,10 +98,6 @@ def main():
             raise SystemExit(f"Robot {robot} has no label in {METADATA.name}")
         for group in export["groups"]:
             split = group.get("split")
-            identity = "-".join(filter(None, (export["suite"]["version"], split, group["condition"], export["backend"])))
-            if identity in ids:
-                raise SystemExit(f"Two exports hold the group {identity}")
-            ids.add(identity)
             entries = []
             for entry in group["entries"]:
                 info = metadata["methods"].get(entry["method"])
@@ -116,7 +119,7 @@ def main():
                                 "build": entry["build"], "n_cases": entry["n_cases"],
                                 "ranked": entry.get("ranked", True), "release": export["release"],
                                 "frozen": export["frozen"][:10]})
-            groups.append({"id": identity, "suite": export["suite"]["version"], "suite_id": export["suite"]["suite_id"],
+            groups.append({"id": None, "suite": export["suite"]["version"], "suite_id": export["suite"]["suite_id"],
                            "robot": robot, "robot_label": metadata["robots"][robot],
                            **({"robot_label_zh": metadata["robots_zh"][robot]} if robot in metadata.get("robots_zh", {})
                               else {}),
@@ -124,6 +127,10 @@ def main():
                            "backend": BACKENDS.get(export["backend"], export["backend"]), "seeds": export["seeds"],
                            "n_cases": group.get("n_cases", export.get("n_cases")),
                            "protocol_id": group["protocol_id"], "entries": entries})
+            groups[-1]["id"] = identity(groups[-1])
+            if groups[-1]["id"] in ids:
+                raise SystemExit(f"Two exports hold the group {groups[-1]['id']}")
+            ids.add(groups[-1]["id"])
     if args.keep_existing and TARGET.is_file():
         text = TARGET.read_text()
         current = [with_entry_releases(g) for g in json.loads(text[text.index("=") + 1:].strip().rstrip(";"))["groups"]]
