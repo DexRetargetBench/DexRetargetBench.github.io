@@ -549,7 +549,8 @@
   ];
 
   const L = window.DRB_LEADERBOARD;
-  // Task sets with results, in page order; a set with a train/test split has one group per part (train first).
+  // Task sets with results, in page order; a set has one group per robot, and with a train/test split one per
+  // part (train first).
   const boardSuites = [...new Set(L.groups.map((g) => g.suite))];
   const groupsOf = (suite) => L.groups.filter((g) => g.suite === suite);
   const SUBMIT_URL = "https://github.com/DexRetargetBench/h2r-bench/blob/main/docs/evaluation/leaderboard.md";
@@ -746,9 +747,11 @@
     }
     table.append(el("tbody", {}, ...rows));
     const parts = [];
-    // The train and test cases of a split set are separate tables, each with its own heading.
-    if (group.split)
-      parts.push(el("h3", { class: "board-split" }, t(`board.split.${group.split}`),
+    // The robots of a set and the train and test cases of a split set are separate tables, each with its own heading.
+    const several = new Set(board.groups.map((g) => g.robot)).size > 1;
+    const heading = [several && groupRobotLabel(group), group.split && t(`board.split.${group.split}`)].filter(Boolean);
+    if (heading.length)
+      parts.push(el("h3", { class: "board-split" }, heading.join(" · "),
         el("span", { class: "board-split-count", text: t("board.split.cases", { n: fmtInt(group.n_cases ?? 0) }) })));
     parts.push(el("div", { class: "board-scroll" }, table));
     return parts;
@@ -827,9 +830,12 @@
       g.seeds.length > 1
         ? t("board.group.seeds", { a: g.seeds[0], b: g.seeds[g.seeds.length - 1] })
         : t("board.group.seed", { a: g.seeds[0] });
-    const parts = [suiteLabel(g.suite), groupRobotLabel(g), g.condition, g.backend, seeds];
-    if (g.protocol_id) parts.push(t("board.group.protocol", { id: g.protocol_id.slice(0, 8) }));
-    $("#board-group").textContent = parts.join(" · ");
+    // With several robots, each table's heading names its robot.
+    const shared = (value) => new Set(board.groups.map(value)).size === 1;
+    const parts = [suiteLabel(g.suite), shared((x) => x.robot) && groupRobotLabel(g), g.condition, g.backend, seeds];
+    if (g.protocol_id && shared((x) => x.protocol_id))
+      parts.push(t("board.group.protocol", { id: g.protocol_id.slice(0, 8) }));
+    $("#board-group").textContent = parts.filter(Boolean).join(" · ");
   }
 
   const fullButton = el("button", { class: "seg-btn", type: "button" });
