@@ -10,6 +10,12 @@
 window.DRB_NEWS = [
   {
     date: "2026-12-25",
+    text: "Wuji Hand 2.2 Glove joins Set 1 as a test version: for trial use only, its parameters may still change, and it does not count for the leaderboard yet.",
+    text_zh: "Wuji Hand 2.2 Glove 已加入 Set 1 测试版：仅供试用，参数仍可能调整，暂不计入排行榜。",
+    link: { href: "https://github.com/DexRetargetBench/h2r-bench/blob/main/docs/suites/set1.md", label: "Set 1", label_zh: "Set 1" },
+  },
+  {
+    date: "2026-12-25",
     text: "We are delighted to welcome Motphys, a leader in simulation infrastructure for embodied AI, to the ongoing development and day-to-day maintenance of DexRetargetBench.",
     text_zh: "很高兴与具身智能仿真基础设施的领军企业 Motphys 携手，共同推进 DexRetargetBench 的后续开发与日常维护。",
     link: { href: "https://www.motphys.com/en", label: "Motphys", label_zh: "Motphys" },
